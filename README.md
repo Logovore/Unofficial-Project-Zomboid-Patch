@@ -145,21 +145,18 @@ be gone.
 | Farm plants that the game draws in every frame | 2,371 pictures without the mod, 0 with it |
 | Messages of a server about 175 plants in 12 hours of dry weather | 12,600 without the mod, 1,348 with it |
 | The same in two hours of rain | 2,100 without the mod, 760 with it |
-| The real game in single player, with version 0.1.4 and seven other mods | All 28 checks pass |
-| The real game on a server with two players, with version 0.1.4 and seven other mods | All 58 checks pass, also after a player has left and come back, and after a restart |
+| The real game in single player, with version 0.2.0 and seven other mods | 45 of 46 checks passed at once, and the last one after the test was corrected |
+| The real game on a server with two players, with version 0.2.0 and seven other mods | 75 of 76 checks passed at once, and the last one after the test was corrected. They also pass after a player has left and come back, and after a restart |
 | The same with version 0.1.2 and twelve other mods | 53 of 54 checks passed at once, and the last one after the test was corrected. An error in the log came from the mod, and version 0.1.4 repairs it |
 | 2,000 hard landings of animals in the real game, with version 0.2.0 | 499 errors without the fix, none with it |
-| 30 cows that fall in the real game, with version 0.2.0 | Without the fix, the game goes back to the main menu in single player, and a server with two players gets five errors. With it, all cows land without an error |
-| Water containers in the real game, with version 0.2.0, in single player and on a server with two players | Without the fix, none of them takes water any more after their file is gone. With it, all of them do, for the server and for both players |
-| Drying racks in the real game, with version 0.2.0, in single player | Without the fix, they are useless after their file is gone. With it, they work |
+| 30 cows that fall in the real game, with version 0.2.0 | Without the fix, the game goes back to the main menu in single player, and a server gets errors, 5 in one test and 14 in another. With it, all cows land without an error |
+| Water containers and drying racks in the real game, with version 0.2.0, in single player and on a server with two players | Without the fix, none of them works any more after their file is gone. With it, all of them do, for the server and for both players |
 | Time that the mod takes for each piece of land that loads in the real game | About 0.14 milliseconds |
 
-In the real game, most checks look at the bug with the fix off as well. The fixes from before version 0.2.0 haven't changed since
-version 0.1.4. These things haven't been tested:
+In the real game, most checks look at the bug with the fix off as well. These things haven't been tested:
 
 - **Mods by others:** all other mods in the tests are by the same author.
 - **A real crash:** the tests take away the file `entity_data.bin`, which a crash can leave without its newest data.
-- **Drying racks on a server:** they have only been tried in single player.
 - **Frame rate:** how much faster the game is near a big farm. The checks count the pictures instead.
 - **Controllers:** everything was done with mouse and keyboard.
 
