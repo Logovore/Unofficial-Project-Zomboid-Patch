@@ -1,0 +1,6 @@
+0.3.1: fixes one more bug of the game.
+
+Multiplayer:
+- A translation or an add-on in your main menu can get you kicked from servers
+
+The loading screen then says "File doesn't exist on the client" or "File doesn't exist on the server", although you have the same files as the server. When the server has this mod, you get in, and your translation still works.
