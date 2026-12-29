@@ -259,8 +259,8 @@ be gone.
 | Joining a server with translations and add-ons in the main menu, outside the game | Without the fix, the server kicks the player in 17 of 22 cases. With it, that happens only in the one case that [the limits](#know-the-limits) describe |
 | The same with the add-ons of Improved Hair Menu and More Traits Definitive Edition | Without the fix, the server kicks the player in 4 of 4 cases. With it, in none |
 | The same in the real game, on a server with two players and small test mods | Without the fix, 4 of 6 joins end with a kick. With it, all 8 joins work |
-| Land that never arrives, in the real game on a server with one player | Without the fix, 101 of 361 parts of the map stay missing. With it, the game asks for them again after ten seconds, and all of them are there 2 to 13 seconds later |
-| 15,000 tiles of driving there while nothing goes wrong | The fix never asks again without need, and land loads as fast as without the mod |
+| Land that never arrives, in the real game on a server with one and with two players | Without the fix, 101 of 361 parts of the map stay missing. With it, the game asks for them again after ten seconds, and all of them are there 2 to 13 seconds later |
+| 15,000 tiles of driving there while nothing goes wrong, and 1,500 in single player | The fix never asks again without need, and land loads as fast as without the mod |
 | The real game in single player, with version 0.3.0 and seven other mods | 83 of 91 checks passed at once, and the other 8 after the test was corrected |
 | The same with version 0.3.1, a short test | All 9 checks passed |
 | The real game on a server with two players, with version 0.3.0 | 102 of 111 checks passed at once, and the other 9 after corrections: 8 in the test, and 1 in a text of the mod. The fix for XP boosts came later, and all its checks passed at once |
