@@ -27,7 +27,7 @@
 
 [h2]Good to know[/h2]
 [list]
-[*][b]Switches:[/b] each fix except the masks has its own on the page [b]Everyday Bug Fixes[/b] of the sandbox settings. On a server, they count for everyone. In single player, you can only change them when you start a new world.
+[*][b]Switches:[/b] each fix except the masks has its own in the sandbox settings. On a server, they count for everyone. In single player, you can only change them when you start a new world.
 [*][b]Add or remove it anytime:[/b] it works in your current save. It adds no items and no tiles.
 [*][b]Other mods:[/b] no Java, no replaced game files, and no known conflicts.
 [*][b]Tested:[/b] on Build 42.23, in single player and on a server with two players.

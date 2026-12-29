@@ -3,8 +3,8 @@
 
 usage: python3 scripts/workshop_folder.py OUTPUT
 
-OUTPUT must not exist yet. In the folder Zomboid/Workshop, it has to be called "Everyday Bug Fixes". While Steam is running, the game also
-loads the mod from there, before it looks in Zomboid/mods. The folder gets:
+OUTPUT must not exist yet. In the folder Zomboid/Workshop, it has to be called "Unofficial Project Zomboid Patch". While Steam is
+running, the game also loads the mod from there, before it looks in Zomboid/mods. The folder gets:
 
 - workshop.txt: the title, the description, the tags, and who can see the page
 - preview.png: the picture on the Workshop
@@ -25,10 +25,10 @@ from pathlib import Path
 import check_texts
 
 REPOSITORY = Path(__file__).resolve().parent.parent
-MOD = REPOSITORY / "mod" / "EverydayBugFixes"
+MOD = REPOSITORY / "mod" / "UnofficialProjectZomboidPatch"
 PAGE = REPOSITORY / "workshop"
 
-TITLE = "Everyday Bug Fixes"
+TITLE = "Unofficial Project Zomboid Patch"
 TAGS = ("Build 42", "Animals", "Farming", "Food", "Multiplayer", "QoL")
 VISIBILITY = "public"
 # The number of the mod's page on Steam. Without it, an upload makes a new page. So it has to go in here after the first upload.

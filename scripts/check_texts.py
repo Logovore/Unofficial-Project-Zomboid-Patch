@@ -10,7 +10,7 @@ REPORT = re.compile(r"https://theindiestone\.com/forums/topic/(\d+)-x/")
 
 MOST_BYTES = 8000
 # The game's uploader adds these two lines to the description. A number on the Workshop has ten digits.
-ADDED_LINES = "\n\nWorkshop ID: 0000000000\nMod ID: EverydayBugFixes"
+ADDED_LINES = "\n\nWorkshop ID: 0000000000\nMod ID: UnofficialProjectZomboidPatch"
 # The two lines land beside the picture of the license, because its table stays open.
 LICENSE = re.compile(r"\[table\]\[tr\]\[td\]\[url=https://theindiestone\.com/forums/topic/103789-mod-permissions/\].*\[/url\]\[/td\]\[td\]")
 
@@ -21,7 +21,7 @@ def check(repository, mod, report):
     dead_links = [f"{name}: {link}" for name in pages for link in find_dead_links(repository, pages, name)]
     report("the links in the Markdown files lead to a file or a heading", not dead_links, str(dead_links))
 
-    rows = [line for line in pages["README.md"].splitlines() if line.startswith("| ") and "(mod/EverydayBugFixes/42/media/" in line]
+    rows = [line for line in pages["README.md"].splitlines() if line.startswith("| ") and "(mod/UnofficialProjectZomboidPatch/42/media/" in line]
     rows = [row for row in rows if row.count(" | ") == 4]
     fix_files = [path for path in sorted((mod / "42/media").rglob("*")) if is_fix(path)]
     without_row = [path.name for path in fix_files if sum(f"]({path.relative_to(repository).as_posix()})" in row for row in rows) != 1]

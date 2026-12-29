@@ -1,0 +1,177 @@
+VERSION = 1,
+
+option UnofficialProjectZomboidPatch.FarmWeather
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_FarmWeather,
+}
+
+option UnofficialProjectZomboidPatch.Greenhouses
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_Greenhouses,
+}
+
+option UnofficialProjectZomboidPatch.QueuedFarmJobs
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_QueuedFarmJobs,
+}
+
+option UnofficialProjectZomboidPatch.DeadPlantSeeds
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_DeadPlantSeeds,
+}
+
+option UnofficialProjectZomboidPatch.FarmDrawing
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_FarmDrawing,
+}
+
+option UnofficialProjectZomboidPatch.FarmUpdates
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_FarmUpdates,
+}
+
+option UnofficialProjectZomboidPatch.ForagingOdds
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_ForagingOdds,
+}
+
+option UnofficialProjectZomboidPatch.ForagingInTheDark
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_ForagingInTheDark,
+}
+
+option UnofficialProjectZomboidPatch.BabyAnimalsOnWater
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_BabyAnimalsOnWater,
+}
+
+option UnofficialProjectZomboidPatch.FullHutch
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_FullHutch,
+}
+
+option UnofficialProjectZomboidPatch.KnifeDefense
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_KnifeDefense,
+}
+
+option UnofficialProjectZomboidPatch.PowerShutoff
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_PowerShutoff,
+}
+
+option UnofficialProjectZomboidPatch.OpenAndEat
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_OpenAndEat,
+}
+
+option UnofficialProjectZomboidPatch.LootNames
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_LootNames,
+}
+
+option UnofficialProjectZomboidPatch.ClickedFuel
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_ClickedFuel,
+}
+
+option UnofficialProjectZomboidPatch.ConsolidateAll
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_ConsolidateAll,
+}
+
+option UnofficialProjectZomboidPatch.VehicleMechanics
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_VehicleMechanics,
+}
+
+option UnofficialProjectZomboidPatch.RaceCarRadio
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_RaceCarRadio,
+}
+
+option UnofficialProjectZomboidPatch.BeltTooltips
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_BeltTooltips,
+}
+
+option UnofficialProjectZomboidPatch.HeadacheWithSpear
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_HeadacheWithSpear,
+}
+
+option UnofficialProjectZomboidPatch.RadioAtLogin
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_RadioAtLogin,
+}
+
+option UnofficialProjectZomboidPatch.MapLeftovers
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_MapLeftovers,
+}

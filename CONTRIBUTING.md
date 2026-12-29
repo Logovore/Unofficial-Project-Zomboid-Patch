@@ -1,8 +1,8 @@
-# How to contribute to Everyday Bug Fixes
+# How to contribute to the Unofficial Project Zomboid Patch
 
 This page tells you how to report a bug, how to send a fix, and what happens to it then.
 
-- **Date:** 29 December 2026, for version 0.1.2 of the mod and version 42.23.0 of the game
+- **Date:** 29 December 2026, for version 0.1.3 of the mod and version 42.23.0 of the game
 - **Readers:** players who have found a bug, and modders who want to repair one
 - **To install the mod or to switch a fix off:** read the [README](README.md) instead
 
@@ -29,7 +29,7 @@ Contents:
 forms:
 
 - **Bug of the game:** something goes wrong without any mods, and this mod doesn't repair it yet.
-- **Problem with this mod:** something goes wrong only while Everyday Bug Fixes is on.
+- **Problem with this mod:** something goes wrong only while this mod is on.
 
 Write one issue for each bug. Please report a bug of the game on [the forum of The Indie Stone](https://theindiestone.com/forums/) too.
 Then the developers can repair it for everyone, and the mod can link to your report.
@@ -50,17 +50,18 @@ If you aren't sure, open an issue before you write the fix.
 ## Write the fix
 
 Each fix is one Lua file. It keeps the game's function in a local, puts its own function in that place, and calls the game's function
-from there. This is a whole fix, [DeadPlantSeeds.lua](mod/EverydayBugFixes/42/media/lua/server/EverydayBugFixes/DeadPlantSeeds.lua):
+from there. This is a whole fix,
+[DeadPlantSeeds.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/server/UnofficialProjectZomboidPatch/DeadPlantSeeds.lua):
 
 ```lua
--- Everyday Bug Fixes: a dead plant doesn't claim to have seeds.
+-- Unofficial Project Zomboid Patch: a dead plant doesn't claim to have seeds.
 --
 -- SPlantGlobalObject:deadPlant() writes "hasSeeds", but the game reads "hasSeed".
 
 if isClient() then return end
 
 require("Farming/SPlantGlobalObject")
-local Switches = require("EverydayBugFixes/Switches")
+local Switches = require("UnofficialProjectZomboidPatch/Switches")
 
 local originalDeadPlant = SPlantGlobalObject.deadPlant
 
@@ -75,13 +76,13 @@ To write your own:
 
 1. Fork this repository, and create a branch for the fix.
 2. Choose a name for the fix, such as `DeadPlantSeeds`. The file, the switch and the check all have this name.
-3. Put the file into the folder `EverydayBugFixes` in `shared`, `client` or `server`. The table below shows which one.
+3. Put the file into the folder `UnofficialProjectZomboidPatch` in `shared`, `client` or `server`. The table below shows which one.
 4. Start the file with a comment that explains the bug, its cause, and the fix.
 5. Ask `Switches.isOn()` when the fix is about to do something, and not while the file loads. The game doesn't know the settings
    earlier.
 6. Make sure that the fix does no harm when an update of the game has repaired the bug.
-7. Add the switch to [sandbox-options.txt](mod/EverydayBugFixes/42/media/sandbox-options.txt), and its name and explanation to
-   [Sandbox.json](mod/EverydayBugFixes/42/media/lua/shared/Translate/EN/Sandbox.json).
+7. Add the switch to [sandbox-options.txt](mod/UnofficialProjectZomboidPatch/42/media/sandbox-options.txt), and its name and
+   explanation to [Sandbox.json](mod/UnofficialProjectZomboidPatch/42/media/lua/shared/Translate/EN/Sandbox.json).
 8. Add a row for the bug to the table in the [README](README.md#what-the-mod-repairs). Logovore adds it to the text for the Workshop.
 
 | Folder | Where the game loads it |
@@ -98,7 +99,7 @@ Please follow these rules for the code:
 - **Annotate functions:** a named function has `---@param` for each parameter, and `---@return` for its result.
 - **Use numbered loops:** write `for i = 1, #list do` instead of `ipairs`, and `list[#list + 1] = value` instead of `table.insert`.
 - **Explain the reason:** a comment says why the code does something. It doesn't repeat what the line says.
-- **Write useful messages:** a message starts with `[EverydayBugFixes]`, names the problem, and says what to do.
+- **Write useful messages:** a message starts with `[UnofficialProjectZomboidPatch]`, names the problem, and says what to do.
 
 ## Write a check for it
 

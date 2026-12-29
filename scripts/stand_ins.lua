@@ -34,7 +34,7 @@ end
 function SAME(label, value) print("SAME " .. label .. ": " .. tostring(value)) end
 
 function loadFix()
-    if HAS_MOD then require("EverydayBugFixes/" .. FIX) end
+    if HAS_MOD then require("UnofficialProjectZomboidPatch/" .. FIX) end
 end
 
 -- ---------------------------------------------------------------- this game, and its settings
@@ -56,7 +56,7 @@ for _, name in pairs({ "ClimbThroughWindowState", "ClimbOverFenceState", "ClimbO
     _G[name] = { instance = function() return name end }
 end
 
-SandboxVars = { EverydayBugFixes = { [FIX] = RUN ~= "with the fix off" } }
+SandboxVars = { UnofficialProjectZomboidPatch = { [FIX] = RUN ~= "with the fix off" } }
 ---The IDs of the other mods that are active.
 otherMods = {}
 function getActivatedMods()

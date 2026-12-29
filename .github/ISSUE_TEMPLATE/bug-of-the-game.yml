@@ -1,5 +1,5 @@
 name: Bug of the game
-description: Something goes wrong without any mods, and Everyday Bug Fixes doesn't repair it yet.
+description: Something goes wrong without any mods, and this mod doesn't repair it yet.
 body:
   - type: markdown
     attributes:

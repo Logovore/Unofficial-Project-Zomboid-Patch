@@ -7,13 +7,13 @@ import re
 import xml.etree.ElementTree as ElementTree
 from pathlib import Path
 
-PREFIX = "EverydayBugFixes"
+PREFIX = "UnofficialProjectZomboidPatch"
 
 
 def check(mod_media, game_media, report):
     """Reports through report(label, is_right, detail)."""
     files = sorted((mod_media / "AnimSets").rglob("*.xml"))
-    switches = dict(re.findall(r'(\w+) = "(\w+)",', (mod_media / "lua/client/EverydayBugFixes/AnimationSwitches.lua").read_text("utf-8")))
+    switches = dict(re.findall(r'(\w+) = "(\w+)",', (mod_media / "lua/client/UnofficialProjectZomboidPatch/AnimationSwitches.lua").read_text("utf-8")))
     used_switches = set()
     known_animations = set(re.findall(r"<m_AnimName>(\w+)</m_AnimName>", "".join(
         path.read_text("utf-8", "replace") for path in (game_media / "AnimSets" / "player").rglob("*.xml"))))
@@ -41,7 +41,7 @@ def check_knife_defense(mod_media, game_media, switch, report):
     report("the game's bug: it has an animation of the defense against a bite for other weapons, but not for knives",
            len(defenses) > 4 and "knife" not in defenses, str(sorted(map(str, defenses))))
     empty_hands = defenses.get("") or {}
-    own = read_node(mod_media / "AnimSets/player/hitreaction-biteGeneric/EverydayBugFixesBiteDefended.xml")
+    own = read_node(mod_media / "AnimSets/player/hitreaction-biteGeneric/UnofficialProjectZomboidPatchBiteDefended.xml")
     report("fixed: knives get the game's animation for empty hands",
            without(own, "m_Name", "conditions") == without(empty_hands, "m_Name", "conditions")
            and own["conditions"] == [("hitreaction", "STRING", "BiteDefended"), (switch, "BOOL", "false")], str(own))
@@ -51,7 +51,7 @@ def check_headache_with_spear(mod_media, game_media, switch, report):
     original = read_node(game_media / "AnimSets/player/ext/Ext_PainHead_Spear.xml")
     report("the game's bug: the animation of a headache with a spear waits for a misspelled variable", ("Waepon", "STRING", "spear") in original["conditions"],
            str(original["conditions"]))
-    own = read_node(mod_media / "AnimSets/player/ext/EverydayBugFixesPainHeadSpear.xml")
+    own = read_node(mod_media / "AnimSets/player/ext/UnofficialProjectZomboidPatchPainHeadSpear.xml")
     corrected = [("Weapon", kind, value) if name == "Waepon" else (name, kind, value) for name, kind, value in original["conditions"]]
     report("fixed: the mod has the same animation with the right variable",
            without(own, "m_Name", "conditions") == without(original, "m_Name", "conditions")

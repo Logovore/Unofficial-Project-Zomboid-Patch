@@ -1,11 +1,11 @@
-# License of Everyday Bug Fixes
+# License of the Unofficial Project Zomboid Patch
 
-This license says what you may do with the mod Everyday Bug Fixes, and what you must ask for first. It is written for players, for
-people who run a server, and for modders.
+This license says what you may do with the Unofficial Project Zomboid Patch, and what you must ask for first. It is written for
+players, for people who run a server, and for modders.
 
 - **Date:** 29 December 2026
-- **What it covers:** "the mod" means all files in this repository, and every version of Everyday Bug Fixes that Logovore publishes
-  elsewhere.
+- **What it covers:** "the mod" means all files in this repository, and every version of the mod that Logovore publishes elsewhere. Its
+  name was Everyday Bug Fixes until version 0.1.2.
 - **Kind of license:** "Ask For Permission", one of the
   [mod permissions on the forum of The Indie Stone](https://theindiestone.com/forums/topic/103789-mod-permissions/)
 

@@ -64,7 +64,7 @@ end
 startWorld()
 if SIDE ~= "server" then
     check("the big farms are ready for the screen", changedTiles > 1000, changedTiles)
-    check("the player can defend with a knife", player.variables.EverydayBugFixesNoKnifeDefense == false)
+    check("the player can defend with a knife", player.variables.UnofficialProjectZomboidPatchNoKnifeDefense == false)
 end
 check("the power stays on", shutoff == 1000000, shutoff)
 check("only the side with the loot tables corrects them", isParsed == (SIDE ~= "client"))
@@ -98,10 +98,10 @@ if farm then
 end
 
 -- ---------------------------------------------------------------- the same with everything switched off
-errors, SandboxVars.EverydayBugFixes = {}, setmetatable({}, { __index = function() return false end })
+errors, SandboxVars.UnofficialProjectZomboidPatch = {}, setmetatable({}, { __index = function() return false end })
 isParsed, shutoff, changedTiles = false, 2147483647, 0
 startWorld()
 passDays(1)
 check("with all switches off, the mod does nothing", not isParsed and shutoff == 2147483647 and changedTiles == 0)
-if SIDE ~= "server" then check("also the animations are off", player.variables.EverydayBugFixesNoKnifeDefense and player.variables.EverydayBugFixesNoHeadacheWithSpear) end
+if SIDE ~= "server" then check("also the animations are off", player.variables.UnofficialProjectZomboidPatchNoKnifeDefense and player.variables.UnofficialProjectZomboidPatchNoHeadacheWithSpear) end
 check("and the world runs without an error", #errors == 0, errors[1])

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks Everyday Bug Fixes without starting the game.
+"""Checks the mod without starting the game.
 
 usage: python3 scripts/check_mod.py GAME [FIX ...] [--all-lines] [--accept]
 
@@ -32,12 +32,12 @@ import game_map
 
 SCRIPTS = Path(__file__).resolve().parent
 REPOSITORY = SCRIPTS.parent
-MOD = REPOSITORY / "mod" / "EverydayBugFixes"
+MOD = REPOSITORY / "mod" / "UnofficialProjectZomboidPatch"
 MOD_MEDIA = MOD / "42" / "media"
 MOD_LUA = MOD_MEDIA / "lua"
 CHECKS = SCRIPTS / "checks"
 GAME_FUNCTIONS = SCRIPTS / "game_functions.json"
-PREFIX = "EverydayBugFixes"
+PREFIX = "UnofficialProjectZomboidPatch"
 
 FIX_RUNS = ("without the mod", "with the fix", "with the fix off")
 # Switches.lua isn't a fix, and WholeMod.lua loads all files of the mod together.
