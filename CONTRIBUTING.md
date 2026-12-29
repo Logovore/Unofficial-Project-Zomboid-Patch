@@ -2,7 +2,7 @@
 
 This page tells you how to report a bug, how to send a fix, and what happens to it then.
 
-- **Date:** 29 December 2026, for version 0.2.0 of the mod and version 42.23.0 of the game
+- **Date:** 29 December 2026, for version 0.3.0 of the mod and version 42.23.0 of the game
 - **Readers:** players who have found a bug, and modders who want to repair one
 - **To install the mod or to switch a fix off:** read the [README](README.md) instead
 
@@ -120,6 +120,18 @@ also gives you these functions:
 | `check(label, isRight, detail)` | This has to be right in all three runs. |
 | `SAME(label, value)` | The value has to be the same in all three runs. |
 
+Does your fix change an item, a recipe or a dish? Then load [game_items.lua](scripts/game_items.lua) in your check. It reads the game's
+own scripts, and a character can craft and cook with them. Each run takes about ten seconds longer then.
+[RecipeContainers.lua](scripts/checks/RecipeContainers.lua) is an example. These are the main functions:
+
+| Function | What it is for |
+| --- | --- |
+| `startGameWorld()` | Starts a world, after `loadFix()`. The fixes for recipes do their work at that moment. |
+| `newGameCharacter()` | Returns a character with empty pockets. |
+| `give(character, itemName, count)` | Puts items into the pockets. |
+| `craft(character, recipeName)` | Lets the character craft once with everything in the pockets. |
+| `addToDish(character, dishName, base, item)` | Lets the character add an ingredient to a dish. |
+
 Then tell the checks which functions of the game your fix counts on. After an update of the game, they show which fixes somebody has to
 look at again:
 
@@ -132,7 +144,7 @@ You don't know how to write a check? Send the fix without one, and say so in the
 
 You need:
 
-- **The game:** your own copy of version 42.23.0. The script only reads it.
+- **The game:** your own complete copy of version 42.23.0. The script only reads it.
 - **Python:** version 3.10 or later.
 - **Java:** the Java Development Kit, version 21 or later.
 - **For the type check, if you like:** [EmmyLua's emmylua_check](https://github.com/EmmyLuaLs/emmylua-analyzer-rust/releases) on the
@@ -145,7 +157,7 @@ Run this in the folder of the repository. `GAME` stands for the folder of the ga
 python3 scripts/check_mod.py GAME
 ```
 
-The last line has to be `FAILURES: 0`. To check only one fix and see every line, use its name:
+This takes several minutes. The last line has to be `FAILURES: 0`. To check only one fix and see every line, use its name:
 
 ```
 python3 scripts/check_mod.py GAME DeadPlantSeeds --all-lines

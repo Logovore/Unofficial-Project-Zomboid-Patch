@@ -16,6 +16,22 @@ option UnofficialProjectZomboidPatch.Greenhouses
     translation = UnofficialProjectZomboidPatch_Greenhouses,
 }
 
+option UnofficialProjectZomboidPatch.SeedPackets
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_SeedPackets,
+}
+
+option UnofficialProjectZomboidPatch.FarmingAbundance
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_FarmingAbundance,
+}
+
 option UnofficialProjectZomboidPatch.QueuedFarmJobs
 {
     type = boolean,
@@ -96,12 +112,36 @@ option UnofficialProjectZomboidPatch.KnifeDefense
     translation = UnofficialProjectZomboidPatch_KnifeDefense,
 }
 
+option UnofficialProjectZomboidPatch.ZombiesGettingUp
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_ZombiesGettingUp,
+}
+
 option UnofficialProjectZomboidPatch.PowerShutoff
 {
     type = boolean,
     default = true,
     page = UnofficialProjectZomboidPatch,
     translation = UnofficialProjectZomboidPatch_PowerShutoff,
+}
+
+option UnofficialProjectZomboidPatch.RecipeContainers
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_RecipeContainers,
+}
+
+option UnofficialProjectZomboidPatch.EmptyCans
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_EmptyCans,
 }
 
 option UnofficialProjectZomboidPatch.OpenAndEat
@@ -112,12 +152,36 @@ option UnofficialProjectZomboidPatch.OpenAndEat
     translation = UnofficialProjectZomboidPatch_OpenAndEat,
 }
 
+option UnofficialProjectZomboidPatch.UsedUpSpices
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_UsedUpSpices,
+}
+
+option UnofficialProjectZomboidPatch.CakeMilk
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_CakeMilk,
+}
+
 option UnofficialProjectZomboidPatch.LootNames
 {
     type = boolean,
     default = true,
     page = UnofficialProjectZomboidPatch,
     translation = UnofficialProjectZomboidPatch_LootNames,
+}
+
+option UnofficialProjectZomboidPatch.TailorShops
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_TailorShops,
 }
 
 option UnofficialProjectZomboidPatch.ClickedFuel
@@ -128,6 +192,30 @@ option UnofficialProjectZomboidPatch.ClickedFuel
     translation = UnofficialProjectZomboidPatch_ClickedFuel,
 }
 
+option UnofficialProjectZomboidPatch.BrokenWaterContainers
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_BrokenWaterContainers,
+}
+
+option UnofficialProjectZomboidPatch.SwitchOutfit
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_SwitchOutfit,
+}
+
+option UnofficialProjectZomboidPatch.IronIngots
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_IronIngots,
+}
+
 option UnofficialProjectZomboidPatch.ConsolidateAll
 {
     type = boolean,
@@ -136,12 +224,52 @@ option UnofficialProjectZomboidPatch.ConsolidateAll
     translation = UnofficialProjectZomboidPatch_ConsolidateAll,
 }
 
-option UnofficialProjectZomboidPatch.BrokenWaterContainers
+option UnofficialProjectZomboidPatch.LighterRefill
 {
     type = boolean,
     default = true,
     page = UnofficialProjectZomboidPatch,
-    translation = UnofficialProjectZomboidPatch_BrokenWaterContainers,
+    translation = UnofficialProjectZomboidPatch_LighterRefill,
+}
+
+option UnofficialProjectZomboidPatch.FavoriteBlowTorch
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_FavoriteBlowTorch,
+}
+
+option UnofficialProjectZomboidPatch.DiamondJewelry
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_DiamondJewelry,
+}
+
+option UnofficialProjectZomboidPatch.DoubleForgeRecipe
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_DoubleForgeRecipe,
+}
+
+option UnofficialProjectZomboidPatch.MixedStacks
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_MixedStacks,
+}
+
+option UnofficialProjectZomboidPatch.SmokingUnhappiness
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_SmokingUnhappiness,
 }
 
 option UnofficialProjectZomboidPatch.VehicleMechanics
@@ -168,6 +296,14 @@ option UnofficialProjectZomboidPatch.BeltTooltips
     translation = UnofficialProjectZomboidPatch_BeltTooltips,
 }
 
+option UnofficialProjectZomboidPatch.CraftingTime
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_CraftingTime,
+}
+
 option UnofficialProjectZomboidPatch.HeadacheWithSpear
 {
     type = boolean,
@@ -176,12 +312,36 @@ option UnofficialProjectZomboidPatch.HeadacheWithSpear
     translation = UnofficialProjectZomboidPatch_HeadacheWithSpear,
 }
 
+option UnofficialProjectZomboidPatch.ModSettings
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_ModSettings,
+}
+
 option UnofficialProjectZomboidPatch.RadioAtLogin
 {
     type = boolean,
     default = true,
     page = UnofficialProjectZomboidPatch,
     translation = UnofficialProjectZomboidPatch_RadioAtLogin,
+}
+
+option UnofficialProjectZomboidPatch.HelicopterVisits
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_HelicopterVisits,
+}
+
+option UnofficialProjectZomboidPatch.GeneratorLoad
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_GeneratorLoad,
 }
 
 option UnofficialProjectZomboidPatch.MapLeftovers

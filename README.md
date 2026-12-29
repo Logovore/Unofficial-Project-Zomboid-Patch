@@ -3,19 +3,21 @@
 The Unofficial Project Zomboid Patch is a mod. It repairs bugs of the game itself, and it makes big farms faster. This page tells you
 what the mod repairs, how to install it, how to switch a fix off, and what has been tested.
 
-- **Version:** 0.2.0 of 29 December 2026, for version 42.23.0 of the game
+- **Version:** 0.3.0 of 29 December 2026, for version 42.23.0 of the game
 - **Readers:** players, and people who run a server
 - **To get the mod:** go to [its page on the Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3865878566)
 - **To report a bug or send a fix:** read [How to contribute](CONTRIBUTING.md) instead
 
 ## Overview
 
-- **What it repairs:** 23 bugs of the game, and two causes of lag near big farms. The worst of them cost you a save, an animal or
+- **What it repairs:** 43 bugs of the game, and two causes of lag near big farms. The worst of them cost you a save, an animal or
   a harvest.
 - **Where it works:** in single player and multiplayer, in new saves and in running ones.
 - **What it needs:** nothing else. It is written in Lua, and it replaces no file of the game. If a later fix needs Java, it will use the
   mod [ZombieBuddy](https://steamcommunity.com/sharedfiles/filedetails/?id=3619862853), and simply do nothing without it.
-- **What it leaves alone:** it adds no items and no tiles, and it doesn't change the balance of the game.
+- **What it leaves alone:** it adds no items, no recipes and no tiles.
+- **What it does to the difficulty:** you will notice two fixes the most. Without the power grid, a generator always needs its normal
+  fuel, and the helicopter comes only once on its day.
 - **What you can choose:** each fix has its own switch, except the one for the masks.
 - **Why it is unofficial:** a player makes it, and not The Indie Stone, who make the game.
 
@@ -32,16 +34,16 @@ Contents:
 
 ## What the mod repairs
 
-The bugs are sorted into categories: [Animals](#animals), [Characters](#characters), [Farming](#farming),
-[Food and items](#food-and-items), [Foraging](#foraging), [Performance](#performance), [Vehicles](#vehicles) and [World](#world).
-In each category, the worst bugs come first.
+The bugs are sorted into categories: [Animals](#animals), [Characters and combat](#characters-and-combat), [Crafting](#crafting),
+[Farming](#farming), [Food](#food), [Foraging](#foraging), [Loot](#loot), [Performance](#performance), [Vehicles](#vehicles),
+[Windows and menus](#windows-and-menus) and [World](#world). In each category, the worst bugs come first.
 
 Two columns need an explanation:
 
 - **Technically:** the last lines link to the file of the fix. The name of that file is also the name of the switch in a server's
   settings.
 - **Report:** the link leads to a bug report on the forum of The Indie Stone, the makers of the game, or on Steam. The developers have
-  already announced a repair for foraging in the dark and for the radio of race cars.
+  already announced a repair for foraging in the dark, the radio of race cars, the iron ingots and the crafting time.
 
 ### Animals
 
@@ -51,14 +53,26 @@ Two columns need an explanation:
 | The game fails when an animal lands hard after a fall | In single player, you are back in the main menu. It can come out of nowhere, for example near the church in Rosewood, where rats fall from the tower. A server gets an error and goes on. | Animals land safely from any height. | After one in four hard falls, `IsoGameCharacter.fallenOnKnees()` tears a hole into the clothes, and an animal has none. Levels in Nimble make the hole less likely, so the mod gives each animal two billion of them. The game doesn't save them. [FallingAnimals.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/server/UnofficialProjectZomboidPatch/FallingAnimals.lua) | [Report on Steam](https://steamcommunity.com/app/108600/discussions/6/837251322967281952/) |
 | A chicken vanishes when you put it into a full hutch | The chicken is gone for good. | It stays in your hands, and your character says that the hutch is full. | `ISPutAnimalInHutch:complete()` ignores that `IsoHutch.addAnimalInside()` says no. The mod looks for a free place first. [FullHutch.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/shared/UnofficialProjectZomboidPatch/FullHutch.lua) | [Report 104363](https://theindiestone.com/forums/topic/104363-x/) |
 
-### Characters
+### Characters and combat
 
 | The bug | What it does to you | What the mod does | Technically | Report |
 | --- | --- | --- | --- | --- |
 | You get stuck after you fend off a bite with a knife or screwdriver | You can't move or defend yourself any more. | You push the zombie off and can move again. | Knives and screwdrivers have no animation for the moment after the bite, so the character goes through three animation states in a circle. The mod adds an animation for `BiteDefended` that ends it. [UnofficialProjectZomboidPatchBiteDefended.xml](mod/UnofficialProjectZomboidPatch/42/media/AnimSets/player/hitreaction-biteGeneric/UnofficialProjectZomboidPatchBiteDefended.xml), switch `KnifeDefense` | [Report 103907](https://theindiestone.com/forums/topic/103907-x/) |
-| Belt tooltips vanish after a drive or Esc | You can't look up what is on your belt. | They come back. | The tooltip has left the screen for good, but `ISHotbar` keeps it. The mod lets `ISHotbar:update()` create a new one. [BeltTooltips.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/client/UnofficialProjectZomboidPatch/BeltTooltips.lua) | [Report 104129](https://theindiestone.com/forums/topic/104129-x/) |
-| The masks of doctors and engineers count as hats | You look for them in vain under "Mask" when you create a character. | They are in the list of masks. | The mod moves them from `Hat` to `Mask` in `ClothingSelectionDefinitions`. [CharacterMasks.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/shared/UnofficialProjectZomboidPatch/CharacterMasks.lua), no switch | [Report 104117](https://theindiestone.com/forums/topic/104117-x/) |
+| A push doesn't stagger a zombie that gets up after sitting or eating | Your push seems to do nothing. When it takes effect, the zombie already stands and attacks. | The zombie staggers at once. | Two of the game's rules for zombies ask for the variable `useRagdollVehicle`, but its name is `useRagdollVehicleCollision`. So these rules never apply. The game reads them only from its own folder, so the mod sets the missing variable when somebody hits a zombie. [ZombiesGettingUp.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/client/UnofficialProjectZomboidPatch/ZombiesGettingUp.lua) | [Report 103965](https://theindiestone.com/forums/topic/103965-x/) |
+| "Switch Outfit" at a mannequin goes wrong when you have a wound or a bandage | On a server, it stops halfway, and your own clothes stay in your bag. In single player, the wound or the bandage moves to the mannequin. | Only clothes change places. | The game keeps wounds and bandages among the clothes that a character wears. The mod takes them out while `MannequinSwitchOutfit` lists the steps. On a server, `ISUnequipAction:complete()` also fails for an item that the server can't find, and the mod lets it go on. [SwitchOutfit.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/client/UnofficialProjectZomboidPatch/SwitchOutfit.lua) and [UnequipOnServer.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/shared/UnofficialProjectZomboidPatch/UnequipOnServer.lua) | [Report on Steam](https://steamcommunity.com/app/108600/discussions/6/564798511301865918/) |
+| Smoking hardly helps smokers against unhappiness | A cigarette takes away 5% of the stress, but only 0.05% of the unhappiness. | It takes away 5% of both. A pipe takes away 15%, and chewing tobacco 10%. | `RecipeCodeOnEat.consumeNicotineLogic()` uses the same number for both. But stress goes up to 1, and unhappiness goes up to 100. [SmokingUnhappiness.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/shared/UnofficialProjectZomboidPatch/SmokingUnhappiness.lua) | [Report 104149](https://theindiestone.com/forums/topic/104149-x/) |
 | The headache animation for spears never plays | You take one hand off the spear. | Both hands stay on the spear. | The animation asks for the variable `Waepon`, which is misspelled. The mod adds the same animation with `Weapon`. [UnofficialProjectZomboidPatchPainHeadSpear.xml](mod/UnofficialProjectZomboidPatch/42/media/AnimSets/player/ext/UnofficialProjectZomboidPatchPainHeadSpear.xml), switch `HeadacheWithSpear` | [Report 103959](https://theindiestone.com/forums/topic/103959-x/) |
+
+### Crafting
+
+| The bug | What it does to you | What the mod does | Technically | Report |
+| --- | --- | --- | --- | --- |
+| A hacksaw cuts steel ingots into blocks, but not iron ingots | The recipe doesn't take your iron ingots. | It takes both. | The recipe `SawIngotIntoBlocks` has a result for iron, but its list of ingots names only the steel one. The mod adds the iron ingot. [IronIngots.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/shared/UnofficialProjectZomboidPatch/IronIngots.lua) | [Report 103137](https://theindiestone.com/forums/topic/103137-x/) |
+| Silver jewelry with a diamond gives no diamond when you take it apart | The diamonds of four rings and of a long necklace are lost. | You get the diamond. | These five items have the tag `DiamondScrap`, but `RecipeCodeOnCreate.scrapJewellery()` looks for `DiamondJewellery`. The mod adds the right tag. [DiamondJewelry.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/shared/UnofficialProjectZomboidPatch/DiamondJewelry.lua) | [Report on Steam](https://steamcommunity.com/app/108600/discussions/6/586188069723663039/) |
+| You can't refill a propane torch that is marked as a favorite | The recipe doesn't find your torch. | You can refill it, and it stays a favorite. | The recipe `RefillBlowTorch` swaps the old torch for a full one, and recipes don't use up favorites. The mod gives the torch the flags `AllowFavorite` and `InheritFavorite`. [FavoriteBlowTorch.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/shared/UnofficialProjectZomboidPatch/FavoriteBlowTorch.lua) | [Report 104009](https://theindiestone.com/forums/topic/104009-x/) |
+| "Consolidate all" stops after the first full item | You have to start it again and again. | It goes on until all items are combined. | `ISConsolidateDrainable:runAgain()` tries to fill the item that has just been used up. The mod takes the next one. [ConsolidateAll.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/shared/UnofficialProjectZomboidPatch/ConsolidateAll.lua) | [Report 102181](https://theindiestone.com/forums/topic/102181-x/) |
+| Refilling a lighter can leave less in it than before | When your can of lighter fluid is nearly empty, you lose what was in the lighter. | A refill always adds at least 30%, up to a full lighter. | `RecipeCodeOnCreate.refillLighter()` sets the lighter to the level of the can plus 30%. The mod looks at the level of the lighter, too, and takes the higher result. [LighterRefill.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/shared/UnofficialProjectZomboidPatch/LighterRefill.lua) | [Report 104179](https://theindiestone.com/forums/topic/104179-x/) |
+| A primitive forge has a second, worse recipe for iron from a bloom | It takes 18 pieces of charcoal instead of 4, and it gives no experience. The names are nearly the same. | The forge offers only the better one. | `ExtractIronFromIronBloom` and `ExtractIronFromBloom` give the same iron. The mod hides the first one with `OnAddToMenu`. [DoubleForgeRecipe.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/client/UnofficialProjectZomboidPatch/DoubleForgeRecipe.lua) | [Report on Steam](https://steamcommunity.com/app/108600/discussions/6/563671129707852439/) |
 
 ### Farming
 
@@ -66,19 +80,21 @@ Two columns need an explanation:
 | --- | --- | --- | --- | --- |
 | For crops, it's always sunny and -1 °C (30 °F) | Most crops suffer from the cold all year. Aphids, flies and slugs never come. | Crops feel the real temperature and the real sunshine. | Farming still reads `season.currentTemp` and `getWorld():getWeather()`, which nothing updates any more. The mod sets both from the climate, before `SFarmingSystem:EveryTenMinutes()`. [FarmWeather.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/server/UnofficialProjectZomboidPatch/FarmWeather.lua) | [Report 100057](https://theindiestone.com/forums/topic/100057-x/) |
 | Greenhouses don't count while nobody is near | With "Kill Crops Grown Inside" on, your crops wither while you are away. | Greenhouses count from any distance. | `SFarmingSystem:changeHealth()` finds the room by its square, which exists only while the land is loaded. The mod asks the `MetaGrid`, the map of all rooms. [Greenhouses.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/server/UnofficialProjectZomboidPatch/Greenhouses.lua) | [Report 100765](https://theindiestone.com/forums/topic/100765-x/) |
+| A seed packet takes 25 pumpkin or sunflower seeds, and gives back 5 | You lose 20 seeds with each packet that you fill and open again. | Five seeds fill a packet, as with all other seeds. | The recipe `PutSeedsInPacket` takes 25 of these two kinds, but `OpenPacketOfSeeds` gives 5 of any kind. The mod changes the first recipe, because the packets that you find have 5 seeds in them, too. [SeedPackets.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/shared/UnofficialProjectZomboidPatch/SeedPackets.lua) | [Report 100669](https://theindiestone.com/forums/topic/100669-x/) |
 | Servers drop queued farm jobs | You queue three furrows and get one. The same happens when you sow, water, fertilize, cure, harvest or dig up plants. | All of them get done. | The new furrow arrives before the word that the job is done. So `isValid()` fails, and the game empties the queue. The mod waits up to a second for that word. [QueuedFarmJobs.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/shared/UnofficialProjectZomboidPatch/QueuedFarmJobs.lua) | None known |
+| The sandbox setting "Farming Abundance" does nothing | You get a normal harvest, whatever you have chosen. | The setting changes the harvest. | `getVegetablesNumber()` multiplies the harvest with `FarmingAmountNew`, but it returns the number from before. The mod returns the right one. [FarmingAbundance.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/server/UnofficialProjectZomboidPatch/FarmingAbundance.lua) | [Report 103949](https://theindiestone.com/forums/topic/103949-x/) |
 | Dead plants claim to have seeds | The farm window says that they are in bloom. | It doesn't any more. | `SPlantGlobalObject:deadPlant()` sets `hasSeeds`, but the game reads `hasSeed`. The mod sets the right one. [DeadPlantSeeds.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/server/UnofficialProjectZomboidPatch/DeadPlantSeeds.lua) | [Report 103977](https://theindiestone.com/forums/topic/103977-x/) |
 
-### Food and items
+### Food
 
 | The bug | What it does to you | What the mod does | Technically | Report |
 | --- | --- | --- | --- | --- |
-| A crash breaks water containers and drying racks | After a crash of the game or the server, barrels, wells, troughs and pots on the ground lose their options and take no water, for good. | They work again as if they were new, once their land has loaded. | While land isn't loaded, the game keeps the components of these objects in `entity_data.bin`. When they are missing there, it never makes new ones. The mod does that with `GameEntityFactory`, and a joined player's game asks the server for them. [BrokenWaterContainers.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/server/UnofficialProjectZomboidPatch/BrokenWaterContainers.lua) | [Report on Steam](https://steamcommunity.com/app/108600/discussions/6/691996377956426825/) |
 | Fridges ignore "Electricity Shutoff: Disabled" | Food in them spoils as if the power were out. | Fridges and freezers keep food fresh. | The game saves 2,147,483,647 days for "Disabled". `Food.updateAge()` turns them into hours, and the number overflows. The mod sets 1,000,000 days. [PowerShutoff.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/shared/UnofficialProjectZomboidPatch/PowerShutoff.lua) | [Report 102691](https://theindiestone.com/forums/topic/102691-x/) |
-| 15 misspelled items never turn up where they should | Some places never have boxes of .308 rounds, car magazines, books about flint knapping and more. | They turn up where the game means them to. | The loot tables have wrong names for these items, and the game skips them without a word. The mod corrects the names and lets the game read its tables again with `IsoWorld.parseDistributions()`. [LootNames.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/server/UnofficialProjectZomboidPatch/LootNames.lua) | [Report 103973](https://theindiestone.com/forums/topic/103973-x/) |
-| Fires can burn another item than the one you click | You click the broken bat, and the good one burns. | The one you click burns. | The menu keeps only the type of an item, and both bats have the same. The mod also looks at the name, in `ISCampingMenu.isValidFuel()` and `isValidTinder()`. [ClickedFuel.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/client/UnofficialProjectZomboidPatch/ClickedFuel.lua) | [Report 103937](https://theindiestone.com/forums/topic/103937-x/) |
+| The can, pot or bowl of an ingredient vanishes in nine recipes | A bowl of beans costs you the empty can. A cake with sugar from beets costs you the cooking pot. | You get the empty container back. | While you craft, the game doesn't hand out containers (`ItemUser.UseItem()`). So a recipe has to name them as results, and these nine don't. The mod hands them out after `ISHandcraftAction:performRecipe()`. [RecipeContainers.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/shared/UnofficialProjectZomboidPatch/RecipeContainers.lua) | [Report on Steam](https://steamcommunity.com/app/108600/discussions/6/581690910205572426/) and [another one](https://steamcommunity.com/app/108600/discussions/6/581690910205718902/) |
 | "Open and Eat" rounds a half or a quarter down to nothing | In single player, you open the can, but you eat nothing. | You eat the share that you have picked. | `RecipeCodeOnCreate.openAndEat()` divides 50 or 25 by 100 as whole numbers. The mod hands the right share to `ISEatFoodAction:new()`. [OpenAndEat.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/shared/UnofficialProjectZomboidPatch/OpenAndEat.lua) | [Report 103179](https://theindiestone.com/forums/topic/103179-x/) |
-| "Consolidate all" stops after the first full item | You have to start it again and again. | It goes on until all items are combined. | `ISConsolidateDrainable:runAgain()` tries to fill the item that has just been used up. The mod takes the next one. [ConsolidateAll.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/shared/UnofficialProjectZomboidPatch/ConsolidateAll.lua) | [Report 102181](https://theindiestone.com/forums/topic/102181-x/) |
+| A can of old food gives an empty can with each dish | One can of old tomatoes gives you three empty cans or more. | You get one empty can when the food is used up. | After a dish, `EvolvedRecipe.addItem()` uses a little more of food that is rotten or nearly gone. Each time, `InventoryItem.Use()` hands out an empty can. The mod prevents that, and hands out the can itself at the end. [EmptyCans.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/shared/UnofficialProjectZomboidPatch/EmptyCans.lua) | [Report on Steam](https://steamcommunity.com/app/108600/discussions/6/586188528590947577/) |
+| The last bit of a spice can last forever | You can season with it without end, and it weighs less than nothing. | It's gone when you have used it up. | When there is less than a portion left, `EvolvedRecipe.useSpice()` takes a whole one anyway. The amount falls below zero, and the game ignores the sign. The mod removes such an item. [UsedUpSpices.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/shared/UnofficialProjectZomboidPatch/UsedUpSpices.lua) | [Report 104181](https://theindiestone.com/forums/topic/104181-x/) and [one on Steam](https://steamcommunity.com/app/108600/discussions/6/586188069723600362/) |
+| The batters for cakes and muffins take only cow's milk | Milk from sheep, milk from powder and mixed milk don't work, although other recipes take them. | The batters take all kinds of animal milk, also mixed. | `MakeCakeBatter` and `PrepareMuffins` name only the fluid `CowMilk`. The mod adds `SheepMilk` and `AnimalMilk`. [CakeMilk.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/shared/UnofficialProjectZomboidPatch/CakeMilk.lua) | [Report 102643](https://theindiestone.com/forums/topic/102643-x/) |
 
 ### Foraging
 
@@ -86,6 +102,13 @@ Two columns need an explanation:
 | --- | --- | --- | --- | --- |
 | Foraging uses the odds for the night all day | You never find some items, such as sunflower heads. | By day, foraging uses the odds for the day. | `forageSystem.getTimeOfDayBonus()` expects true or false, but gets the text `isDay` or `isNight`. The mod translates it. [ForagingOdds.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/shared/UnofficialProjectZomboidPatch/ForagingOdds.lua) | [Report 101325](https://theindiestone.com/forums/topic/101325-x/) |
 | Foraging in the dark ignores your occupation | Park rangers, veterans, burglars and seven other occupations miss their bonus. | They get it. | `forageSystem.getDarknessEffectReduction()` looks for an object in a list that is sorted by names. The mod puts the entry where the function looks. [ForagingInTheDark.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/shared/UnofficialProjectZomboidPatch/ForagingInTheDark.lua) | [Report 103785](https://theindiestone.com/forums/topic/103785-x/) |
+
+### Loot
+
+| The bug | What it does to you | What the mod does | Technically | Report |
+| --- | --- | --- | --- | --- |
+| 15 misspelled items never turn up where they should | Some places never have boxes of .308 rounds, car magazines, books about flint knapping and more. | They turn up where the game means them to. | The loot tables have wrong names for these items, and the game skips them without a word. The mod corrects the names and lets the game read its tables again with `IsoWorld.parseDistributions()`. [LootNames.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/server/UnofficialProjectZomboidPatch/LootNames.lua) | [Report 103973](https://theindiestone.com/forums/topic/103973-x/) |
+| The tailor's shops in Muldraugh and Rosewood have the loot of any room | You find hardly anything there that a tailor needs. | They have the loot of a tailor. | The map calls their rooms `tailorworkshop` and `tailorstorage`, but the loot tables know only `tailoringworkshop`. The mod adds the two names. [TailorShops.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/server/UnofficialProjectZomboidPatch/TailorShops.lua) | [Report 102435](https://theindiestone.com/forums/topic/102435-x/) |
 
 ### Performance
 
@@ -101,10 +124,24 @@ Two columns need an explanation:
 | "Vehicle Mechanics" fails at trailers and burnt cars | You get an error, and your character walks somewhere else. | Your character walks to the vehicle. | `PathFindBehavior2.pathToVehicleAdjacent()` searches on the floor of the last walk. The mod sets the right floor in `ISPathFindAction:start()`. [VehicleMechanics.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/client/UnofficialProjectZomboidPatch/VehicleMechanics.lua) | [Report 104391](https://theindiestone.com/forums/topic/104391-x/) |
 | Race car radios cause an error | You get an error for each race car. | There is no error any more. | The script of their radio asks for `Vehicles.Init.Radio()`, which doesn't exist. The mod adds this function, and it does nothing. [RaceCarRadio.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/server/UnofficialProjectZomboidPatch/RaceCarRadio.lua) | [Report 103707](https://theindiestone.com/forums/topic/103707-x/) |
 
+### Windows and menus
+
+| The bug | What it does to you | What the mod does | Technically | Report |
+| --- | --- | --- | --- | --- |
+| A right-click opens no menu when a stack has food and something else in it | You get an error instead of the menu. It happens when both have the same name. | The menu opens. It has everything except "Eat". | `ISInventoryPaneContextMenu.createMenu()` looks only at the first item of a stack to find out whether it is food. The mod puts the other item first. [MixedStacks.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/client/UnofficialProjectZomboidPatch/MixedStacks.lua) | [Report 104317](https://theindiestone.com/forums/topic/104317-x/) |
+| Mods can lose their settings when you save the game's options | Mods that are switched off at that moment start with their default settings the next time. | Their settings stay in the file. | All mods share one file. `PZAPI.ModOptions:save()` needs the lines of the other mods from an earlier `load()`, which doesn't always run, and it writes them without line breaks. The mod reads the lines right before the game saves. [ModSettings.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/client/UnofficialProjectZomboidPatch/ModSettings.lua) | [Report 103801](https://theindiestone.com/forums/topic/103801-x/) and [report 103593](https://theindiestone.com/forums/topic/103593-x/) |
+| Belt tooltips vanish after a drive or Esc | You can't look up what is on your belt. | They come back. | The tooltip has left the screen for good, but `ISHotbar` keeps it. The mod lets `ISHotbar:update()` create a new one. [BeltTooltips.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/client/UnofficialProjectZomboidPatch/BeltTooltips.lua) | [Report 104129](https://theindiestone.com/forums/topic/104129-x/) |
+| The masks of doctors and engineers count as hats | You look for them in vain under "Mask" when you create a character. | They are in the list of masks. | The mod moves them from `Hat` to `Mask` in `ClothingSelectionDefinitions`. [CharacterMasks.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/shared/UnofficialProjectZomboidPatch/CharacterMasks.lua), no switch | [Report 104117](https://theindiestone.com/forums/topic/104117-x/) |
+| The crafting window can show a minute too much | A minute and a half is "02m 30s" there. | It is "01m 30s". | `ISWidgetHandCraftControl:prerender()` rounds the minutes to the nearest number before it adds the seconds. The mod rounds them down. [CraftingTime.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/client/UnofficialProjectZomboidPatch/CraftingTime.lua) | [Report 104453](https://theindiestone.com/forums/topic/104453-x/) and [report 103641](https://theindiestone.com/forums/topic/103641-x/) |
+
 ### World
 
 | The bug | What it does to you | What the mod does | Technically | Report |
 | --- | --- | --- | --- | --- |
+| A crash breaks water containers and drying racks | After a crash of the game or the server, barrels, wells, troughs and pots on the ground lose their options and take no water, for good. | They work again as if they were new, once their land has loaded. | While land isn't loaded, the game keeps the components of these objects in `entity_data.bin`. When they are missing there, it never makes new ones. The mod does that with `GameEntityFactory`, and a joined player's game asks the server for them. [BrokenWaterContainers.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/server/UnofficialProjectZomboidPatch/BrokenWaterContainers.lua) | [Report on Steam](https://steamcommunity.com/app/108600/discussions/6/691996377956426825/) |
+| The helicopter can come several times on its day | It comes back again and again for up to four hours, and each time it draws zombies to you. | It comes once. This makes the game a little easier. | `GameTime.update()` should end the helicopter's hours when it comes, but the line that does it changes nothing. The mod ends them. [HelicopterVisits.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/server/UnofficialProjectZomboidPatch/HelicopterVisits.lua) | [Report 104085](https://theindiestone.com/forums/topic/104085-x/) |
+| A generator that is running when the power goes out needs next to no fuel | Its fuel lasts for months, until something near it is switched on or off, or until you come back from a trip. | It needs its normal amount of fuel. This makes the game a little harder. | A generator counts only what the power grid doesn't supply. It doesn't count again when the grid ends, so the mod calls `IsoGenerator.setSurroundingElectricity()`. [GeneratorLoad.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/shared/UnofficialProjectZomboidPatch/GeneratorLoad.lua) | [Report 101555](https://theindiestone.com/forums/topic/101555-x/) |
+| Fires can burn another item than the one you click | You click the broken bat, and the good one burns. | The one you click burns. | The menu keeps only the type of an item, and both bats have the same. The mod also looks at the name, in `ISCampingMenu.isValidFuel()` and `isValidTinder()`. [ClickedFuel.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/client/UnofficialProjectZomboidPatch/ClickedFuel.lua) | [Report 103937](https://theindiestone.com/forums/topic/103937-x/) |
 | Radios and TVs cause server errors while players are joining | The server's log gets an error each time a radio or TV speaks at that moment. | Radios wait until the player is there. | The game compares the squares of the radio and the player, but a player who is still joining has none yet. The mod checks that first, in `ISRadioInteractions`. [RadioAtLogin.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/shared/UnofficialProjectZomboidPatch/RadioAtLogin.lua) | None known |
 | A triangle of grass is left over on a road in Ekron | It catches your eye when you pass x 815, y 9673. | The triangle is gone. | The map covers this corner of the lawn twice, with grass on the road and with road on the lawn. So the grass doesn't touch the lawn any more. The mod removes it from the floor when the land loads. [MapLeftovers.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/client/UnofficialProjectZomboidPatch/MapLeftovers.lua) | None known |
 
@@ -143,8 +180,12 @@ server, they count for all players.
 | Server that is running | In the admin panel, under "Sandbox Options" |
 | Server that is stopped | In the file `Zomboid/Server/NAME_SandboxVars.lua`, in the part `UnofficialProjectZomboidPatch`. `NAME` is the name of your server |
 
-Most switches count at once. `FarmDrawing`, `LootNames`, `RaceCarRadio`, `KnifeDefense` and `HeadacheWithSpear` count from the next
-start of the game or the server.
+Most switches count at once. These eleven count from the next start of the game or the server, because the game reads its recipes,
+loot tables and animations only then:
+
+- **Recipes:** `CakeMilk`, `DiamondJewelry`, `FavoriteBlowTorch`, `IronIngots` and `SeedPackets`
+- **Loot tables:** `LootNames` and `TailorShops`
+- **Others:** `FarmDrawing`, `HeadacheWithSpear`, `KnifeDefense` and `RaceCarRadio`
 
 ## Use it with other mods
 
@@ -166,7 +207,11 @@ player in another way. Both repairs should work side by side, but that hasn't be
 
 ## Know the limits
 
-- **Loot:** `LootNames` can't change a container that already has its loot.
+- **Loot:** `LootNames` and `TailorShops` can't change a container that already has its loot.
+- **Settings of other mods:** in the main menu, `ModSettings` works only while this mod is switched on there, and its switch doesn't
+  count there.
+- **Wounds on mannequins:** when the game has already moved a wound or a bandage to a mannequin, it stays there. "Switch Outfit" ignores
+  it from then on.
 - **Weather for crops:** `FarmWeather` repairs the temperature and the sunshine. The phase of the moon still has no effect on new
   crops ([Report 100197](https://theindiestone.com/forums/topic/100197-x/)).
 - **Broken water containers:** what was in them is lost. A well starts with 20 to 100 percent of its water, and the others are empty or

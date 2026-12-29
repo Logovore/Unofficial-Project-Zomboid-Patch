@@ -3,12 +3,22 @@
 The map consists of cells with 256 x 256 squares. Each cell has two files: X_Y.lotheader has the names of its tiles, and world_X_Y.lotpack
 says which of them lie on each square, chunk by chunk. A chunk has 8 x 8 squares on each level.
 """
+import re
 import struct
 
 MAP = "media/maps/Muldraugh, KY"
 CELL = 256
 CHUNK = 8
 CHUNKS_IN_CELL = CELL // CHUNK
+
+
+def find_rooms(game, beginning):
+    """The names of all rooms on the map that begin like this."""
+    pattern = re.compile(rb"(?<!\w)" + beginning.encode() + rb"\w*")
+    names = set()
+    for path in (game / MAP).glob("*.lotheader"):
+        names.update(name.decode() for name in pattern.findall(path.read_bytes()))
+    return sorted(names)
 
 
 def read_ground(game, places):

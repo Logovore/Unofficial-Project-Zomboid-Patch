@@ -14,10 +14,11 @@ function getISUIStackTrace() return "" end
 function getMouseX() return 0 end
 function getMouseY() return 0 end
 function getCore()
-    return {
-        getDebug = function() return false end, getOptionTimedActionGameSpeedReset = function() return false end, isTutorial = function() return false end,
+    local known = {
         getScreenWidth = function() return 1920 end, getScreenHeight = function() return 1080 end, getOptionContextMenuFont = function() return "Medium" end,
     }
+    -- All other options are off, and so are the debug mode and the tutorial.
+    return setmetatable(known, { __index = function() return function() return false end end })
 end
 
 ---The part of a window that is Java code. Only its place and whether it shows matter here.

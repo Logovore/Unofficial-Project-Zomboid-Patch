@@ -22,6 +22,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import xml.etree.ElementTree as ElementTree
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -40,9 +41,13 @@ GAME_FUNCTIONS = SCRIPTS / "game_functions.json"
 PREFIX = "UnofficialProjectZomboidPatch"
 
 FIX_RUNS = ("without the mod", "with the fix", "with the fix off")
-# Switches.lua isn't a fix, and WholeMod.lua loads all files of the mod together.
+# WholeMod.lua loads all files of the mod together.
 WHOLE_MOD_RUNS = ("single-player", "server", "client")
-HELPERS = {"Switches", "AnimationSwitches"}
+# These files aren't fixes. The checks of the fixes that use them look at them, too.
+HELPERS = {"Switches", "AnimationSwitches", "LootTables", "RecipeInputs"}
+
+# The game's own files ask for these, but it has no such files.
+MISSING_IN_THE_GAME = {"MISSING ISUI/ISVehicleMenu"}
 
 failures = []
 
@@ -80,7 +85,7 @@ def main():
         print("The animations")
         check_animations.check(MOD_MEDIA, game / "media", report)
         print("The texts")
-        check_texts.check(REPOSITORY, MOD, report)
+        check_texts.check(REPOSITORY, MOD, HELPERS, report)
     print("The game's functions that the fixes rely on")
     check_game_functions(game, options.fixes)
     print("The fixes, on the game's own code")
@@ -243,13 +248,16 @@ def run_check(game, scratch, fix, run):
         f"MOD_FILES = {to_lua_list(mod_files)}",
     ]) + "\n", "utf-8")
     files = [scratch / "game_data.lua", start, SCRIPTS / "stand_ins.lua", CHECKS / f"{fix}.lua"]
-    command = ["java", "-Djava.awt.headless=true", "-cp", str(scratch), "LuaHost", str(game / "projectzomboid.jar"), folders, *map(str, files)]
+    # Each run is short, so Java shouldn't spend several processors on making its code faster and on cleaning up its memory.
+    command = ["java", "-XX:TieredStopAtLevel=1", "-XX:+UseSerialGC", "-Djava.awt.headless=true", f"-Djava.io.tmpdir={scratch}", "-cp", str(scratch),
+               "LuaHost", str(game / "projectzomboid.jar"), folders, *map(str, files)]
     # The interpreter loads its own standard library from the folder that it is started in.
     done = subprocess.run(command, cwd=game, capture_output=True, text=True, encoding="utf-8", timeout=900)
     lines = done.stdout.splitlines()
     if done.returncode != 0:
-        # Java writes a line like this when the computer has settings for it in the environment.
-        error = [line for line in done.stderr.splitlines() if not line.startswith("Picked up ")]
+        # Java writes the first line when the computer has settings for it in the environment. The game writes the second one for each piece of
+        # clothing, because there is no screen that needs its model.
+        error = [line for line in done.stderr.splitlines() if not line.startswith(("Picked up ", "Failed to load ClothingItem: "))]
         lines.append("FAIL the check stops with an error   " + "\n".join(error[-12:]))
     return lines
 
@@ -257,7 +265,7 @@ def run_check(game, scratch, fix, run):
 def report_check(fix, runs, all_lines):
     counts, wrong = [], []
     for run, lines in runs:
-        results = [line for line in lines if line.startswith(("PASS ", "FAIL ", "MISSING "))]
+        results = [line for line in lines if line.startswith(("PASS ", "FAIL ", "MISSING ")) and line not in MISSING_IN_THE_GAME]
         counts.append(f"{len(results)} {run}")
         wrong += [f"{run}: {line}" for line in results if not line.startswith("PASS ")]
         if not results:
@@ -294,7 +302,24 @@ def get_game_data(game):
         f"ITEMS = {to_lua_list(sorted(items))}",
         f"TRANSLUCENT_TILES = {to_lua_list(read_translucent_tiles(game))}",
         f"MAP_CORNER = {{ {', '.join(map_corner)} }}",
+        f"TAILOR_ROOMS = {to_lua_list(game_map.find_rooms(game, 'tailor'))}",
+        f"ZOMBIE_RULES = {{ {', '.join(read_zombie_rules(game))} }}",
     ]) + "\n"
+
+
+def read_zombie_rules(game):
+    """The game's rules that lead a zombie from one state to another, as Lua tables."""
+    rules = []
+    folder = game / "media" / "actiongroups" / "zombie"
+    for path in sorted(folder.glob("*/*.xml")):
+        for transition in ElementTree.fromstring(path.read_bytes()).iter("transition"):
+            conditions = transition.find("conditions")
+            conditions = [] if conditions is None else [(condition.tag, (condition.text or "").strip()) for condition in conditions]
+            waits = any(tag not in ("isTrue", "isFalse") for tag, _ in conditions)
+            rules.append(f'{{ from = {json.dumps(path.parent.name)}, to = {json.dumps((transition.findtext("transitionTo") or "").strip())}, '
+                         f'waitsForEvent = {str(waits).lower()}, isTrue = {to_lua_list([name for tag, name in conditions if tag == "isTrue"])}, '
+                         f'isFalse = {to_lua_list([name for tag, name in conditions if tag == "isFalse"])} }}')
+    return rules
 
 
 def read_translucent_tiles(game):
