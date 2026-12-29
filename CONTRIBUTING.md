@@ -156,7 +156,7 @@ You need:
 
 - **The game:** your own complete copy of version 42.23.0. The script only reads it.
 - **Python:** version 3.10 or later.
-- **Java:** the Java Development Kit, version 21 or later.
+- **Java:** the Java Development Kit, version 22 or later. The game itself uses version 25.
 - **For the type check, if you like:** [EmmyLua's emmylua_check](https://github.com/EmmyLuaLs/emmylua-analyzer-rust/releases) on the
   `PATH`, and [Umbrella](https://github.com/PZ-Umbrella/Umbrella/releases). The environment variable `PZ_UMBRELLA` holds the path of
   Umbrella's folder `library`. The script leaves this part out if one of them is missing.
