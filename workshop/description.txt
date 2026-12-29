@@ -94,6 +94,7 @@
 [h3]Multiplayer[/h3]
 [list]
 [*]A translation or an add-on in your main menu can get you kicked from servers
+[*]The map can stop loading on a server
 [/list]
 
 [h3]Performance[/h3]

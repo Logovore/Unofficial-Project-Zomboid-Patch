@@ -241,6 +241,28 @@
                 "RemoveAttachedAnim": "d461ff45d994"
             }
         },
+        "MissingLand": {
+            "zombie.iso.WorldStreamer": {
+                "updateMain": "4da69f73c0fb",
+                "sendRequests": "576ad5ed9d9e",
+                "shouldSendChunk": "0779d7a9b4cf",
+                "loadReceivedChunks": "4c91cd45f6bb",
+                "cancelOutOfBoundsRequests": "c35438f8c921",
+                "receiveChunkPart": "b53677b01db9",
+                "receiveNotRequired": "5cdefe70f19d",
+                "receiveChunkNotReady": "f452c04e960b",
+                "udpUpdate": "5ec4b85271d6"
+            },
+            "zombie.iso.IsoChunkMap": {
+                "LoadChunkForLater": "d9bae09207db",
+                "removeChunk": "b0e721629d85",
+                "updateInternal": "ed7a660c9373"
+            },
+            "zombie.iso.IsoCell": {
+                "getChunk": "521948c57f77",
+                "getChunkIsCorrupt": "1d6618376bed"
+            }
+        },
         "MixedStacks": {
             "client/ISUI/ISInventoryPaneContextMenu.lua": {
                 "ISInventoryPaneContextMenu.createMenu": "8e9fb535ae48"

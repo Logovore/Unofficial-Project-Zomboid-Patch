@@ -82,6 +82,8 @@
     "Sandbox_UnofficialProjectZomboidPatch_ModSettings_tooltip": "When the game saves its options, the settings of mods that are switched off stay in their file. Without this fix, they can get lost. In the main menu, this fix is always on.",
     "Sandbox_UnofficialProjectZomboidPatch_XpBoosts": "Screen: XP boosts",
     "Sandbox_UnofficialProjectZomboidPatch_XpBoosts_tooltip": "The game shows how much of the XP you really get with a boost from your occupation and traits. Without this fix, it shows 75, 100 and 125 percent instead of 100, 133 and 166.",
+    "Sandbox_UnofficialProjectZomboidPatch_MissingLand": "Servers: missing land",
+    "Sandbox_UnofficialProjectZomboidPatch_MissingLand_tooltip": "When land is missing around a player and none arrives for ten seconds, the game asks the server for it again. Without this fix, the map can stop loading until the player joins again.",
     "Sandbox_UnofficialProjectZomboidPatch_RadioAtLogin": "Servers: radios during login",
     "Sandbox_UnofficialProjectZomboidPatch_RadioAtLogin_tooltip": "A radio or TV that speaks while a player joins a server doesn't cause an error any more.",
     "Sandbox_UnofficialProjectZomboidPatch_HelicopterVisits": "World: helicopter",

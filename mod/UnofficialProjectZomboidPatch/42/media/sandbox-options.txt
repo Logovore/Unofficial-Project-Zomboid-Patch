@@ -328,6 +328,14 @@ option UnofficialProjectZomboidPatch.XpBoosts
     translation = UnofficialProjectZomboidPatch_XpBoosts,
 }
 
+option UnofficialProjectZomboidPatch.MissingLand
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_MissingLand,
+}
+
 option UnofficialProjectZomboidPatch.RadioAtLogin
 {
     type = boolean,
