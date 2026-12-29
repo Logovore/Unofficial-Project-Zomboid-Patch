@@ -57,29 +57,22 @@ local function takeOffWater(animal)
     end
 end
 
----@param animals ArrayList<IsoAnimal>|List<IsoAnimal>
-local function takeAllOffWater(animals)
+---After its first moment on loaded land, an animal grows up only when a new hour begins. The game calls this just before.
+local function checkAllAnimals()
+    if not Switches.isOn("BabyAnimalsOnWater") then return end
+
+    local animals = getCell():getAnimals()
     for i = 0, animals:size() - 1 do
         takeOffWater(animals:get(i))
     end
 end
 
----An animal can grow up in its first moment on loaded land.
+---An animal that was old enough while nobody was near grows up in the frame in which its land loads. No other event comes in time.
+---The frame rate dips while land loads, so this has to be quick. Most land has no water. For the rest, the game's list of animals is
+---much quicker than a search on 64 squares.
 ---@param chunk IsoChunk
 local function checkLoadedLand(chunk)
-    if not chunk:hasWaterSquare() or not Switches.isOn("BabyAnimalsOnWater") then return end
-
-    for x = 0, 7 do
-        for y = 0, 7 do
-            local square = chunk:getGridSquare(x, y, 0)
-            if square and square:isWaterSquare() then takeAllOffWater(square:getAnimals()) end
-        end
-    end
-end
-
----After that, animals grow up only when a new hour begins. The game calls this just before.
-local function checkAllAnimals()
-    if Switches.isOn("BabyAnimalsOnWater") then takeAllOffWater(getCell():getAnimals()) end
+    if chunk:hasWaterSquare() then checkAllAnimals() end
 end
 
 Events.LoadChunk.Add(checkLoadedLand)

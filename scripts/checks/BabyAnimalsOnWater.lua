@@ -9,12 +9,11 @@ local function setLand(getKind)
     for x = 0, WIDTH - 1 do
         for y = 0, WIDTH - 1 do
             local kind = getKind(x, y)
-            local square = { x = x, y = y, animals = {} }
+            local square = { x = x, y = y }
             function square:getX() return self.x end
             function square:getY() return self.y end
             function square:isWaterSquare() return kind == "~" end
             function square:isFree() return kind ~= "#" end
-            function square:getAnimals() return javaList(self.animals) end
             squares[x .. " " .. y] = square
         end
     end
@@ -47,8 +46,6 @@ local function newAnimal(x, y, isBaby, isOnHook)
     function animal:getData() return {} end
     function animal:setHoursSurvived(hours) self.hours = hours end
     animals[#animals + 1] = animal
-    local square = squares[x .. " " .. y]
-    square.animals[#square.animals + 1] = animal
     return animal
 end
 ---Follows IsoAnimal and AnimalData.grow(): an animal that is old enough and not on a hook grows up, and that fails on water.
@@ -69,7 +66,7 @@ checkBug("a baby that grows up in shallow water stops the game", doesGrowingFail
 if IS_FIXED then check("it stands on the nearest dry square, in its middle", place(calf) == "10 18" and calf.x == 10.5 and calf.square ~= nil, place(calf)) end
 
 local function newChunk(hasWater)
-    return { hasWaterSquare = function() return hasWater end, getGridSquare = function(_, x, y, z) return getSquare(x + 4, y + 16, z) end }
+    return { hasWaterSquare = function() return hasWater end }
 end
 animals = {}
 setLand(shore)
