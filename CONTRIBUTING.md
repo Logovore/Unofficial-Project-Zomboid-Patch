@@ -25,7 +25,7 @@ Contents:
 
 ## Report a bug
 
-[Open a new issue](https://github.com/Logovore/Project-Zomboid-Everyday-Bug-Fixes-Mod/issues/new/choose) and choose one of the two
+[Open a new issue](https://github.com/Logovore/Unofficial-Project-Zomboid-Patch/issues/new/choose) and choose one of the two
 forms:
 
 - **Bug of the game:** something goes wrong without any mods, and this mod doesn't repair it yet.

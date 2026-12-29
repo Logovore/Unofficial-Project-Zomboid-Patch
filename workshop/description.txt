@@ -34,7 +34,7 @@
 [/list]
 
 [h2]Join in[/h2]
-Do you know another bug, or have a fix? The code is on [url=https://github.com/Logovore/Project-Zomboid-Everyday-Bug-Fixes-Mod]GitHub[/url], with a guide for contributors.
+Do you know another bug, or have a fix? The code is on [url=https://github.com/Logovore/Unofficial-Project-Zomboid-Patch]GitHub[/url], with a guide for contributors.
 
 [h2]Credit[/h2]
 Thanks to everyone who reported these bugs, and to The Indie Stone for creating Project Zomboid. This is an unofficial fan production for non-commercial purposes made under the [url=https://projectzomboid.com/blog/support/terms-conditions/]Indie Stone Terms[/url].
