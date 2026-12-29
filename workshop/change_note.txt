@@ -1,6 +1,6 @@
-0.3.1: fixes one more bug of the game.
+0.3.2: fixes one more bug of the game.
 
 Multiplayer:
-- A translation or an add-on in your main menu can get you kicked from servers
+- The map can stop loading on a server
 
-The loading screen then says "File doesn't exist on the client" or "File doesn't exist on the server", although you have the same files as the server. When the server has this mod, you get in, and your translation still works.
+The land then ends in a straight edge, and nothing loads behind it any more. With this fix, your game asks the server for the land again when none has arrived for ten seconds. The fix has its own switch in the sandbox settings.
