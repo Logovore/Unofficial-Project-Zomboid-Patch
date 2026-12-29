@@ -83,9 +83,9 @@
     "Sandbox_UnofficialProjectZomboidPatch_RadioAtLogin": "Servers: radios during login",
     "Sandbox_UnofficialProjectZomboidPatch_RadioAtLogin_tooltip": "A radio or TV that speaks while a player joins a server doesn't cause an error any more.",
     "Sandbox_UnofficialProjectZomboidPatch_HelicopterVisits": "World: helicopter",
-    "Sandbox_UnofficialProjectZomboidPatch_HelicopterVisits_tooltip": "The helicopter comes once on its day. Without this fix, it can come again and again for up to four hours.",
+    "Sandbox_UnofficialProjectZomboidPatch_HelicopterVisits_tooltip": "The helicopter comes once on its day. Without this fix, it can come again and again for up to four hours. This fix is off by default, because it makes the game a little easier.",
     "Sandbox_UnofficialProjectZomboidPatch_GeneratorLoad": "World: generators",
-    "Sandbox_UnofficialProjectZomboidPatch_GeneratorLoad_tooltip": "A generator that is running when the power goes out needs its normal fuel from then on. Without this fix, it needs next to none until something near it is switched on or off.",
+    "Sandbox_UnofficialProjectZomboidPatch_GeneratorLoad_tooltip": "A generator that is running when the power goes out needs its normal fuel from then on. Without this fix, it needs next to none until something near it is switched on or off. This fix is off by default, because it makes the game a little harder.",
     "Sandbox_UnofficialProjectZomboidPatch_MapLeftovers": "Map: grass on the road",
     "Sandbox_UnofficialProjectZomboidPatch_MapLeftovers_tooltip": "Removes a triangle of grass that was left over on a road in Ekron, at x 815, y 9673."
 }

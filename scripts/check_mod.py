@@ -45,6 +45,8 @@ FIX_RUNS = ("without the mod", "with the fix", "with the fix off")
 WHOLE_MOD_RUNS = ("single-player", "server", "client")
 # These files aren't fixes. The checks of the fixes that use them look at them, too.
 HELPERS = {"Switches", "AnimationSwitches", "LootTables", "RecipeInputs"}
+# These fixes mainly make the game harder or easier, so the player decides.
+OFF_BY_DEFAULT = {"GeneratorLoad", "HelicopterVisits"}
 
 # The game's own files ask for these, but it has no such files.
 MISSING_IN_THE_GAME = {"MISSING ISUI/ISVehicleMenu"}
@@ -123,9 +125,10 @@ def check_switches():
     options = {name for name, _ in blocks}
     report("each switch that a fix asks for is in sandbox-options.txt, and the other way around", used == options, str(sorted(used ^ options)))
     report("Switches.lua names only fixes that exist", named <= options, str(sorted(named - options)))
-    wrong = [name for name, block in blocks if block.split() != ["type", "=", "boolean,", "default", "=", "true,", "page", "=", f"{PREFIX},",
-                                                                "translation", "=", f"{PREFIX}_{name},"]]
-    report("each switch is on by default and stands on the mod's own page", not wrong, str(wrong))
+    wrong = [name for name, block in blocks if block.split() != ["type", "=", "boolean,", "default", "=", "false," if name in OFF_BY_DEFAULT else "true,",
+                                                                "page", "=", f"{PREFIX},", "translation", "=", f"{PREFIX}_{name},"]]
+    report("each switch stands on the mod's own page and is on by default, except the ones that change the difficulty",
+           not wrong and OFF_BY_DEFAULT <= options, str(wrong))
     texts = json.loads((MOD_LUA / "shared/Translate/EN/Sandbox.json").read_text("utf-8"))
     expected = {f"Sandbox_{PREFIX}"} | {f"Sandbox_{PREFIX}_{name}{ending}" for name in options for ending in ("", "_tooltip")}
     report("each switch has a name and an explanation", set(texts) == expected and all(texts.values()), str(sorted(set(texts) ^ expected)))

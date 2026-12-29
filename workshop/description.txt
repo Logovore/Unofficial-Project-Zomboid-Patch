@@ -107,8 +107,8 @@
 [h3]World[/h3]
 [list]
 [*]A crash breaks water containers and drying racks
-[*]The helicopter can come several times on its day
-[*]A generator that is running when the power goes out needs next to no fuel
+[*]The helicopter can come several times on its day (this fix is off by default)
+[*]A generator that is running when the power goes out needs next to no fuel (this fix is off by default)
 [*]Fires can burn another item than the one you click
 [*]Radios and TVs cause server errors while players are joining
 [*]A triangle of grass is left over on a road in Ekron

@@ -6,7 +6,9 @@ function getTextManager()
     return {
         getFontFromEnum = function() return { getLineHeight = function() return 20 end } end,
         getFontHeight = function() return 20 end,
+        MeasureFont = function() return 20 end,
         MeasureStringX = function(_, _, text) return #text * 8 end,
+        MeasureStringY = function() return 20 end,
     }
 end
 function getTexture() return nil end

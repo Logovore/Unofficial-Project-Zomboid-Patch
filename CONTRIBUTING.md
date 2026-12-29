@@ -4,7 +4,7 @@ This page tells you how to report a bug, how to send a fix, and what happens to 
 
 - **Date:** 29 December 2026, for version 0.3.0 of the mod and version 42.23.0 of the game
 - **Readers:** players who have found a bug, and modders who want to repair one
-- **To install the mod or to switch a fix off:** read the [README](README.md) instead
+- **To install the mod or to switch a fix on or off:** read the [README](README.md) instead
 
 ## Overview
 
@@ -83,7 +83,9 @@ To write your own:
    earlier.
 6. Make sure that the fix does no harm when an update of the game has repaired the bug.
 7. Add the switch to [sandbox-options.txt](mod/UnofficialProjectZomboidPatch/42/media/sandbox-options.txt), and its name and
-   explanation to [Sandbox.json](mod/UnofficialProjectZomboidPatch/42/media/lua/shared/Translate/EN/Sandbox.json).
+   explanation to [Sandbox.json](mod/UnofficialProjectZomboidPatch/42/media/lua/shared/Translate/EN/Sandbox.json). A fix is on by
+   default. If it mainly makes the game harder or easier, it is off by default, and `OFF_BY_DEFAULT` in `scripts/check_mod.py` has its
+   name.
 8. Add a row for the bug to its category in the [README](README.md#what-the-mod-repairs). This is the full list.
 9. Add only the name of the bug to the same category in [description.txt](workshop/description.txt), the text for the Steam Workshop.
    The name has to be the same in both files.

@@ -1,7 +1,7 @@
 # Unofficial Project Zomboid Patch
 
 The Unofficial Project Zomboid Patch is a mod. It repairs bugs of the game itself, and it makes big farms faster. This page tells you
-what the mod repairs, how to install it, how to switch a fix off, and what has been tested.
+what the mod repairs, how to install it, how to switch a fix on or off, and what has been tested.
 
 - **Version:** 0.3.0 of 29 December 2026, for version 42.23.0 of the game
 - **Readers:** players, and people who run a server
@@ -16,8 +16,8 @@ what the mod repairs, how to install it, how to switch a fix off, and what has b
 - **What it needs:** nothing else. It is written in Lua, and it replaces no file of the game. If a later fix needs Java, it will use the
   mod [ZombieBuddy](https://steamcommunity.com/sharedfiles/filedetails/?id=3619862853), and simply do nothing without it.
 - **What it leaves alone:** it adds no items, no recipes and no tiles.
-- **What it does to the difficulty:** you will notice two fixes the most. Without the power grid, a generator always needs its normal
-  fuel, and the helicopter comes only once on its day.
+- **What it does to the difficulty:** two fixes change it, so they are off by default. With `GeneratorLoad`, a generator always needs
+  its normal fuel once the power is out. With `HelicopterVisits`, the helicopter comes only once on its day.
 - **What you can choose:** each fix has its own switch, except the one for the masks.
 - **Why it is unofficial:** a player makes it, and not The Indie Stone, who make the game.
 
@@ -25,7 +25,7 @@ Contents:
 
 1. [What the mod repairs](#what-the-mod-repairs)
 2. [Install the mod](#install-the-mod)
-3. [Switch a fix off](#switch-a-fix-off)
+3. [Switch a fix on or off](#switch-a-fix-on-or-off)
 4. [Use it with other mods](#use-it-with-other-mods)
 5. [Know the limits](#know-the-limits)
 6. [See what has been tested](#see-what-has-been-tested)
@@ -139,8 +139,8 @@ Two columns need an explanation:
 | The bug | What it does to you | What the mod does | Technically | Report |
 | --- | --- | --- | --- | --- |
 | A crash breaks water containers and drying racks | After a crash of the game or the server, barrels, wells, troughs and pots on the ground lose their options and take no water, for good. | They work again as if they were new, once their land has loaded. | While land isn't loaded, the game keeps the components of these objects in `entity_data.bin`. When they are missing there, it never makes new ones. The mod does that with `GameEntityFactory`, and a joined player's game asks the server for them. [BrokenWaterContainers.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/server/UnofficialProjectZomboidPatch/BrokenWaterContainers.lua) | [Report on Steam](https://steamcommunity.com/app/108600/discussions/6/691996377956426825/) |
-| The helicopter can come several times on its day | It comes back again and again for up to four hours, and each time it draws zombies to you. | It comes once. This makes the game a little easier. | `GameTime.update()` should end the helicopter's hours when it comes, but the line that does it changes nothing. The mod ends them. [HelicopterVisits.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/server/UnofficialProjectZomboidPatch/HelicopterVisits.lua) | [Report 104085](https://theindiestone.com/forums/topic/104085-x/) |
-| A generator that is running when the power goes out needs next to no fuel | Its fuel lasts for months, until something near it is switched on or off, or until you come back from a trip. | It needs its normal amount of fuel. This makes the game a little harder. | A generator counts only what the power grid doesn't supply. It doesn't count again when the grid ends, so the mod calls `IsoGenerator.setSurroundingElectricity()`. [GeneratorLoad.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/shared/UnofficialProjectZomboidPatch/GeneratorLoad.lua) | [Report 101555](https://theindiestone.com/forums/topic/101555-x/) |
+| The helicopter can come several times on its day (this fix is off by default) | It comes back again and again for up to four hours, and each time it draws zombies to you. | It comes once. This makes the game a little easier, so you decide whether you want it. | `GameTime.update()` should end the helicopter's hours when it comes, but the line that does it changes nothing. The mod ends them. [HelicopterVisits.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/server/UnofficialProjectZomboidPatch/HelicopterVisits.lua) | [Report 104085](https://theindiestone.com/forums/topic/104085-x/) |
+| A generator that is running when the power goes out needs next to no fuel (this fix is off by default) | Its fuel lasts for months, until something near it is switched on or off, or until you come back from a trip. | It needs its normal amount of fuel. This makes the game a little harder, so you decide whether you want it. | A generator counts only what the power grid doesn't supply. It doesn't count again when the grid ends, so the mod calls `IsoGenerator.setSurroundingElectricity()`. [GeneratorLoad.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/shared/UnofficialProjectZomboidPatch/GeneratorLoad.lua) | [Report 101555](https://theindiestone.com/forums/topic/101555-x/) |
 | Fires can burn another item than the one you click | You click the broken bat, and the good one burns. | The one you click burns. | The menu keeps only the type of an item, and both bats have the same. The mod also looks at the name, in `ISCampingMenu.isValidFuel()` and `isValidTinder()`. [ClickedFuel.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/client/UnofficialProjectZomboidPatch/ClickedFuel.lua) | [Report 103937](https://theindiestone.com/forums/topic/103937-x/) |
 | Radios and TVs cause server errors while players are joining | The server's log gets an error each time a radio or TV speaks at that moment. | Radios wait until the player is there. | The game compares the squares of the radio and the player, but a player who is still joining has none yet. The mod checks that first, in `ISRadioInteractions`. [RadioAtLogin.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/shared/UnofficialProjectZomboidPatch/RadioAtLogin.lua) | None known |
 | A triangle of grass is left over on a road in Ekron | It catches your eye when you pass x 815, y 9673. | The triangle is gone. | The map covers this corner of the lawn twice, with grass on the road and with road on the lawn. So the grass doesn't touch the lawn any more. The mod removes it from the floor when the land loads. [MapLeftovers.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/client/UnofficialProjectZomboidPatch/MapLeftovers.lua) | None known |
@@ -168,10 +168,11 @@ You can remove the mod in the same way whenever you like. Your save stays valid,
 Until version 0.1.2, the mod was called Everyday Bug Fixes. If you have that version, delete its folder `EverydayBugFixes`, and switch
 the mod on again under its new name. All switches are on again then.
 
-## Switch a fix off
+## Switch a fix on or off
 
-The switches are in the sandbox settings, on the page "Unofficial Project Zomboid Patch". All of them are on when you start. On a
-server, they count for all players.
+The switches are in the sandbox settings, on the page "Unofficial Project Zomboid Patch". On a server, they count for all players.
+
+All of them are on by default, except `GeneratorLoad` and `HelicopterVisits`, because these two change how hard the game is.
 
 | Your game | Where you change the switches |
 | --- | --- |

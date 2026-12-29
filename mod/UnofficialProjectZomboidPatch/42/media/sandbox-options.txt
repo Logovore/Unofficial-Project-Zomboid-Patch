@@ -331,7 +331,7 @@ option UnofficialProjectZomboidPatch.RadioAtLogin
 option UnofficialProjectZomboidPatch.HelicopterVisits
 {
     type = boolean,
-    default = true,
+    default = false,
     page = UnofficialProjectZomboidPatch,
     translation = UnofficialProjectZomboidPatch_HelicopterVisits,
 }
@@ -339,7 +339,7 @@ option UnofficialProjectZomboidPatch.HelicopterVisits
 option UnofficialProjectZomboidPatch.GeneratorLoad
 {
     type = boolean,
-    default = true,
+    default = false,
     page = UnofficialProjectZomboidPatch,
     translation = UnofficialProjectZomboidPatch_GeneratorLoad,
 }

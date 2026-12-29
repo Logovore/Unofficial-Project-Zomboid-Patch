@@ -5,15 +5,22 @@
 require("Entity/ISUI/CraftRecipe/ISWidgetHandCraftControl")
 local Switches = require("UnofficialProjectZomboidPatch/Switches")
 
+---@param seconds number
+---@return string
+local function getTimeText(seconds)
+    local minutes = math.floor(seconds / 60)
+    return string.format(getText("IGUI_CraftingWindow_TimeRequired") .. " %02dm %02ds", minutes, seconds - minutes * 60)
+end
+
 local originalPrerender = ISWidgetHandCraftControl.prerender
 
 function ISWidgetHandCraftControl:prerender()
     originalPrerender(self)
-    local recipe = self.durationLabel and self.logic and self.logic:getRecipe()
-    if not recipe or not Switches.isOn("CraftingTime") then return end
+    local label = self.durationLabel
+    if not label then return end
 
-    local seconds = recipe:getTime(self.player)
-    local minutes = math.floor(seconds / 60)
-    local label = getText("IGUI_CraftingWindow_TimeRequired")
-    self.durationLabel:setName(string.format(label .. " %02dm %02ds", minutes, seconds - minutes * 60))
+    local recipe = self.logic and self.logic:getRecipe()
+    local isFixed = recipe and Switches.isOn("CraftingTime")
+    -- A label shows its translation instead of its name. With a new name, it would jump back to the left end of the window.
+    label.translation = isFixed and getTimeText(recipe:getTime(self.player)) or nil
 end

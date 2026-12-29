@@ -28,7 +28,7 @@ end
 ---@return boolean
 function Switches.isOn(fixName)
     local settings = SandboxVars.UnofficialProjectZomboidPatch
-    -- Before a world has started, there can be no settings. A fix is on unless somebody has switched it off.
+    -- Before a world has started, there can be no settings. Then each fix is on.
     if settings and settings[fixName] == false then return false end
 
     return not isDoneByOtherMod(fixName)
