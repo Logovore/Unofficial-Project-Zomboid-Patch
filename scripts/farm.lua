@@ -223,8 +223,10 @@ function newGlobalObjectSystem()
         self.objects[#self.objects + 1] = object
         return object
     end
+    ---The game empties the table of an object that it removes. For a plant, that is the plant's own Lua table.
     function system:removeObject(object)
-        for i = 1, #self.objects do if self.objects[i] == object then table.remove(self.objects, i) return end end
+        for i = 1, #self.objects do if self.objects[i] == object then table.remove(self.objects, i) break end end
+        table.wipe(object.data)
     end
     function system:sendCommand() end
     function system:addGlobalObjectOnClient() end

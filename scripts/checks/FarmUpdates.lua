@@ -293,11 +293,17 @@ serverOptions.SleepAllowed = false
 steps(1)
 
 -- ---------------------------------------------------------------- plants that go away or change places while they wait
+-- Dry plants change in the rain, so they have to wait. Number 45 is one of them, and it stays.
+for i = 40, 45 do plantAt(i).waterLvl = 20 end
+local staying = plantAt(45):getIsoObject()
+local sentBefore, errorsBefore = staying.messages, #errors
 rain = 0.4 serverRound(true) rain = 0
+if IS_FIXED then check("dry plants wait to be sent after the rain", staying.messages == sentBefore, staying.messages - sentBefore) end
 for i = 40, 44 do order.removePlant(ann, at(i)) end
 for i = 40, 42 do grow(i, "Carrots") end
 for _ = 1, ROUNDS do serverRound() end
 check("plants that are dug up or replaced while they wait: everything right", countUnknown(ann) == 0 and plantAt(43) == nil and plantAt(41).typeOfSeed == "Carrots", countUnknown(ann))
+check("and no error, and the plant after them went out", #errors == errorsBefore and staying.messages > sentBefore, errors[errorsBefore + 1])
 steps(3)
 check("and in the steps after that", wrong == 0, wrong)
 

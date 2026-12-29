@@ -3,7 +3,7 @@
 The Unofficial Project Zomboid Patch is a mod. It repairs bugs of the game itself, and it makes big farms faster. This page tells you
 what the mod repairs, how to install it, how to switch a fix off, and what has been tested.
 
-- **Version:** 0.1.3 of 29 December 2026, for version 42.23.0 of the game
+- **Version:** 0.1.4 of 29 December 2026, for version 42.23.0 of the game
 - **Readers:** players, and people who run a server
 - **To report a bug or send a fix:** read [How to contribute](CONTRIBUTING.md) instead
 

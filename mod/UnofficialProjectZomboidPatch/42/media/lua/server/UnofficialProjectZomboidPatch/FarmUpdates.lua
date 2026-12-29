@@ -180,10 +180,10 @@ local function sendNextPlant()
     queueStart = queueStart + 1
     if not plant then return end
     isQueued[plant] = nil
-    -- The plant can be gone by now, or another one can be in its place.
+    -- Somebody can have removed the plant while it waited. The game empties the table of a plant that is gone.
+    if not plant.luaSystem then return end
     local object = plant:getIsoObject()
-    if not object or plant.luaSystem:getLuaObjectAt(plant.x, plant.y, plant.z) ~= plant then return end
-    if needsSending(plant, object) then sendPlant(plant, object, updateNumber) end
+    if object and needsSending(plant, object) then sendPlant(plant, object, updateNumber) end
 end
 
 local function onTick()
