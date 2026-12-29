@@ -145,7 +145,7 @@ Run this in the folder of the repository. `GAME` stands for the folder of the ga
 python3 scripts/check_mod.py GAME
 ```
 
-The last line has to be `FAILURES: 0`. To check only one fix and see every line, use its name:
+You see only what is wrong, and the last line has to begin with `FAILURES: 0`. To check only one fix and see every line, use its name:
 
 ```
 python3 scripts/check_mod.py GAME DeadPlantSeeds --all-lines

@@ -5,7 +5,7 @@ usage: python3 scripts/check_mod.py GAME [FIX ...] [--all-lines] [--accept]
 
 GAME         the game's folder, with projectzomboid.jar and media in it. It is only read.
 FIX          the name of a fix, such as FullHutch. Without a name, this script checks the whole mod.
---all-lines  shows every line of the checks. Without it, you see only what is wrong.
+--all-lines  shows every line of the checks. Without it, you see only what is wrong, and in the last line how much was checked.
 --accept     saves the game's functions as they are now, for the fixes that you name. Look at the fixes first.
 
 The checks run the game's own Lua files in the game's own Lua interpreter. Each fix has a file in scripts/checks, and that file runs three
@@ -45,15 +45,20 @@ WHOLE_MOD_RUNS = ("single-player", "server", "client")
 HELPERS = {"Switches", "AnimationSwitches"}
 
 failures = []
+# A check that loses some of its results still passes, so the last line has their number.
+check_count = result_count = 0
+all_lines = False
 
 
 def main():
+    global all_lines
     arguments = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     arguments.add_argument("game", type=Path)
     arguments.add_argument("fixes", nargs="*")
     arguments.add_argument("--all-lines", action="store_true")
     arguments.add_argument("--accept", action="store_true")
     options = arguments.parse_args()
+    all_lines = options.all_lines
     game = options.game.resolve()
     for needed in ("projectzomboid.jar", "media/lua", "media/scripts", game_map.MAP):
         if not (game / needed).exists():
@@ -72,27 +77,38 @@ def main():
         return
 
     if not options.fixes:
-        print("The mod's files")
+        print_heading("The mod's files")
         check_mod_info()
         check_switches()
         problems, looked_at = check_lua.check(MOD_LUA, game)
         report(f"the Lua follows the coding rules, and its annotations fit: {looked_at}", not problems, "\n".join(["", *problems]))
-        print("The animations")
+        if "Without EmmyLua" in looked_at:
+            print("INFO EmmyLua or Umbrella isn't there, so nobody has checked the types")
+        print_heading("The animations")
         check_animations.check(MOD_MEDIA, game / "media", report)
-        print("The texts")
+        print_heading("The texts")
         check_texts.check(REPOSITORY, MOD, report)
-    print("The game's functions that the fixes rely on")
+    print_heading("The game's functions that the fixes rely on")
     check_game_functions(game, options.fixes)
-    print("The fixes, on the game's own code")
-    run_checks(game, options.fixes or known_fixes, options.all_lines)
-    print(f"FAILURES: {len(failures)}")
+    print_heading("The fixes, on the game's own code")
+    run_checks(game, options.fixes or known_fixes)
+    print(f"FAILURES: {len(failures)} of {check_count} checks, with {result_count} results")
     sys.exit(bool(failures))
 
 
-def report(label, is_right, detail=""):
+def print_heading(heading):
+    if all_lines:
+        print(heading)
+
+
+def report(label, is_right, detail="", results=1):
+    global check_count, result_count
+    check_count += 1
+    result_count += results
     if not is_right:
         failures.append(label)
-    print(("PASS " if is_right else "FAIL ") + label + (f"   {detail}" if detail and not is_right else ""))
+    if all_lines or not is_right:
+        print(("PASS " if is_right else "FAIL ") + label + (f"   {detail}" if detail and not is_right else ""))
 
 
 # ---------------------------------------------------------------- the mod's files
@@ -210,14 +226,14 @@ def read_java_methods(game, name):
 
 
 # ---------------------------------------------------------------- the Lua checks
-def run_checks(game, fixes, all_lines):
+def run_checks(game, fixes):
     with tempfile.TemporaryDirectory() as scratch, ThreadPoolExecutor(max_workers=4) as pool:
         scratch = Path(scratch)
         subprocess.run(["javac", "-nowarn", "-d", str(scratch), str(SCRIPTS / "LuaHost.java")], check=True, stderr=subprocess.DEVNULL)
         (scratch / "game_data.lua").write_text(get_game_data(game), "utf-8")
         results = {fix: [(run, pool.submit(run_check, game, scratch, fix, run)) for run in get_runs(fix)] for fix in fixes}
         for fix, runs in results.items():
-            report_check(fix, [(run, future.result()) for run, future in runs], all_lines)
+            report_check(fix, [(run, future.result()) for run, future in runs])
 
 
 def get_runs(fix):
@@ -254,11 +270,12 @@ def run_check(game, scratch, fix, run):
     return lines
 
 
-def report_check(fix, runs, all_lines):
-    counts, wrong = [], []
+def report_check(fix, runs):
+    counts, wrong, result_total = [], [], 0
     for run, lines in runs:
         results = [line for line in lines if line.startswith(("PASS ", "FAIL ", "MISSING "))]
         counts.append(f"{len(results)} {run}")
+        result_total += len(results)
         wrong += [f"{run}: {line}" for line in results if not line.startswith("PASS ")]
         if not results:
             wrong.append(f"{run}: the check has no results")
@@ -269,10 +286,7 @@ def report_check(fix, runs, all_lines):
         different = [f"{before} / {after}" for before, after in zip(same[0], values) if before != after]
         if different or len(values) != len(same[0]):
             wrong.append(f"{run}: values that have to stay the same are different: {'; '.join(different[:3])}")
-    report(f"{fix}: {', '.join(counts)}", not wrong, "\n".join(["", *wrong]))
-    if not all_lines:
-        measured = [(run, line[6:]) for run, lines in runs for line in lines if line.startswith("COUNT ")]
-        print("".join(f"     {run}: {line}\n" for run, line in measured), end="")
+    report(f"{fix}: {', '.join(counts)}", not wrong, "\n".join(["", *wrong]), result_total)
 
 
 def get_game_data(game):

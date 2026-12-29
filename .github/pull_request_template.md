@@ -18,7 +18,7 @@
 
 ## What you have tried
 
-- [ ] `python3 scripts/check_mod.py GAME` ends with `FAILURES: 0`
+- [ ] The last line of `python3 scripts/check_mod.py GAME` begins with `FAILURES: 0`
 - [ ] In single player, in the real game
 - [ ] On a server with a second player, in the real game
 
