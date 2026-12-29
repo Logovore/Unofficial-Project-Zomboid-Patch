@@ -1,0 +1,314 @@
+#!/usr/bin/env python3
+"""Checks Everyday Bug Fixes without starting the game.
+
+usage: python3 scripts/check_mod.py GAME [FIX ...] [--all-lines] [--accept]
+
+GAME         the game's folder, with projectzomboid.jar and media in it. It is only read.
+FIX          the name of a fix, such as FullHutch. Without a name, this script checks the whole mod.
+--all-lines  shows every line of the checks. Without it, you see only what is wrong.
+--accept     saves the game's functions as they are now, for the fixes that you name. Look at the fixes first.
+
+The checks run the game's own Lua files in the game's own Lua interpreter. Each fix has a file in scripts/checks, and that file runs three
+times: without the mod, with the fix, and with the fix switched off. Without the fix it has to find the bug, and with the fix the bug has
+to be gone. A check that no longer finds the bug means that the game has repaired it.
+
+Needs Python 3.10 or later and Java with javac and javap (tested on 21). The type check also needs EmmyLua, see check_lua.py.
+"""
+import argparse
+import hashlib
+import json
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import check_animations
+import check_lua
+import check_texts
+
+SCRIPTS = Path(__file__).resolve().parent
+REPOSITORY = SCRIPTS.parent
+MOD = REPOSITORY / "mod" / "EverydayBugFixes"
+MOD_MEDIA = MOD / "42" / "media"
+MOD_LUA = MOD_MEDIA / "lua"
+CHECKS = SCRIPTS / "checks"
+GAME_FUNCTIONS = SCRIPTS / "game_functions.json"
+PREFIX = "EverydayBugFixes"
+
+FIX_RUNS = ("without the mod", "with the fix", "with the fix off")
+# Switches.lua isn't a fix, and WholeMod.lua loads all files of the mod together.
+WHOLE_MOD_RUNS = ("single-player", "server", "client")
+HELPERS = {"Switches", "AnimationSwitches"}
+
+failures = []
+
+
+def main():
+    arguments = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    arguments.add_argument("game", type=Path)
+    arguments.add_argument("fixes", nargs="*")
+    arguments.add_argument("--all-lines", action="store_true")
+    arguments.add_argument("--accept", action="store_true")
+    options = arguments.parse_args()
+    game = options.game.resolve()
+    for needed in ("projectzomboid.jar", "media/lua", "media/scripts"):
+        if not (game / needed).exists():
+            sys.exit(f"The game's folder has no {needed}: {game}")
+    for program in ("java", "javac", "javap"):
+        if not shutil.which(program):
+            sys.exit(f"The program {program} is missing. It is part of the Java Development Kit.")
+    known_fixes = sorted(path.stem for path in CHECKS.glob("*.lua"))
+    unknown = sorted(set(options.fixes) - set(known_fixes) - set(read_game_functions()))
+    if unknown:
+        sys.exit(f"No check has the name {', '.join(unknown)}. The names are: {', '.join(known_fixes)}")
+    if options.accept:
+        if not options.fixes:
+            sys.exit("--accept needs the names of the fixes that you have looked at.")
+        accept_game_functions(game, options.fixes)
+        return
+
+    if not options.fixes:
+        print("The mod's files")
+        check_mod_info()
+        check_switches()
+        problems, looked_at = check_lua.check(MOD_LUA, game)
+        report(f"the Lua follows the coding rules, and its annotations fit: {looked_at}", not problems, "\n".join(["", *problems]))
+        print("The animations")
+        check_animations.check(MOD_MEDIA, game / "media", report)
+        print("The texts")
+        check_texts.check(REPOSITORY, MOD, report)
+    print("The game's functions that the fixes rely on")
+    check_game_functions(game, options.fixes)
+    print("The fixes, on the game's own code")
+    run_checks(game, options.fixes or known_fixes, options.all_lines)
+    print(f"FAILURES: {len(failures)}")
+    sys.exit(bool(failures))
+
+
+def report(label, is_right, detail=""):
+    if not is_right:
+        failures.append(label)
+    print(("PASS " if is_right else "FAIL ") + label + (f"   {detail}" if detail and not is_right else ""))
+
+
+# ---------------------------------------------------------------- the mod's files
+def check_mod_info():
+    lines = (MOD / "42" / "mod.info").read_text("utf-8").splitlines()
+    info = dict(line.split("=", 1) for line in lines if "=" in line)
+    report("mod.info: each line is one setting", len(info) == len(lines) and all(info.values()), str(lines))
+    report("mod.info: the mod's ID is the one that saves know it by", info.get("id") == PREFIX, info.get("id"))
+    missing = [name for name in (info.get("icon"), info.get("poster")) if name and not (MOD / "42" / name).exists()]
+    report("mod.info: its pictures are there", not missing, str(missing))
+
+
+def check_switches():
+    """Each fix has a switch in the sandbox settings, with a name and an explanation."""
+    lua = {path: path.read_text("utf-8") for path in MOD_LUA.rglob("*.lua")}
+    used = set(re.findall(r'Switches\.isOn\("(\w+)"\)', "".join(lua.values())))
+    animations = next(text for path, text in lua.items() if path.stem == "AnimationSwitches")
+    used |= set(re.findall(r'^    (\w+) = "\w+",$', animations, re.M))
+    other_mods = next(text for path, text in lua.items() if path.stem == "Switches")
+    named = set(re.findall(r'^    (\w+) = \{', other_mods, re.M))
+
+    blocks = re.findall(rf"^option {PREFIX}\.(\w+)\n\{{\n(.*?)^\}}", (MOD_MEDIA / "sandbox-options.txt").read_text("utf-8"), re.M | re.S)
+    options = {name for name, _ in blocks}
+    report("each switch that a fix asks for is in sandbox-options.txt, and the other way around", used == options, str(sorted(used ^ options)))
+    report("Switches.lua names only fixes that exist", named <= options, str(sorted(named - options)))
+    wrong = [name for name, block in blocks if block.split() != ["type", "=", "boolean,", "default", "=", "true,", "page", "=", f"{PREFIX},",
+                                                                "translation", "=", f"{PREFIX}_{name},"]]
+    report("each switch is on by default and stands on the mod's own page", not wrong, str(wrong))
+    texts = json.loads((MOD_LUA / "shared/Translate/EN/Sandbox.json").read_text("utf-8"))
+    expected = {f"Sandbox_{PREFIX}"} | {f"Sandbox_{PREFIX}_{name}{ending}" for name in options for ending in ("", "_tooltip")}
+    report("each switch has a name and an explanation", set(texts) == expected and all(texts.values()), str(sorted(set(texts) ^ expected)))
+    unchecked = [path.stem for path in lua if path.stem not in HELPERS and not (CHECKS / f"{path.stem}.lua").exists()]
+    report("each fix has a check in scripts/checks", not unchecked, str(unchecked))
+
+
+# ---------------------------------------------------------------- the game's functions
+def read_game_functions():
+    return json.loads(GAME_FUNCTIONS.read_text("utf-8"))["functions"]
+
+
+def check_game_functions(game, fixes):
+    """When an update changes a function that a fix wraps or counts on, somebody has to look at the fix again."""
+    known = read_game_functions()
+    current = get_current_functions(game, known)
+    for fix, functions in known.items():
+        if fixes and fix not in fixes:
+            continue
+        changed = [f"{file} {name}" for file, names in functions.items() for name, fingerprint in names.items()
+                   if fingerprint != current[file].get(name)]
+        count = sum(map(len, functions.values()))
+        report(f"{fix}: {count} function{'s' * (count != 1)} as before", not changed,
+               f"The game has changed these. Look at the fix again, and then run this script with {fix} --accept: {', '.join(changed)}")
+
+
+def accept_game_functions(game, fixes):
+    data = json.loads(GAME_FUNCTIONS.read_text("utf-8"))
+    current = get_current_functions(game, data["functions"])
+    for fix in fixes:
+        for file, names in data["functions"].get(fix, {}).items():
+            for name in names:
+                if name not in current[file]:
+                    sys.exit(f"The game has no function {name} in {file}. Correct the name for {fix} in {GAME_FUNCTIONS.name}.")
+                names[name] = current[file][name]
+        print(f"Saved the game's functions for {fix}.")
+    GAME_FUNCTIONS.write_text(json.dumps(data, indent=4) + "\n", "utf-8")
+
+
+def get_current_functions(game, known):
+    """The fingerprints of all functions in the files and classes that the fixes rely on."""
+    files = sorted({file for functions in known.values() for file in functions})
+    with ThreadPoolExecutor() as pool:
+        return dict(zip(files, pool.map(lambda file: get_fingerprints(game, file), files)))
+
+
+def get_fingerprints(game, file):
+    functions = read_lua_functions(game / "media" / "lua" / file) if file.endswith(".lua") else read_java_methods(game, file)
+    return {name: hashlib.sha256(code.encode()).hexdigest()[:12] for name, code in functions.items()}
+
+
+def read_lua_functions(path):
+    """The named functions of a Lua file, without spaces and comments."""
+    if not path.exists():
+        return {}
+    words = [match[0] for match in check_lua.TOKENS.finditer(path.read_text("utf-8", "replace"))
+             if match.lastgroup not in ("space", "comment") and not match[0].startswith("--")]
+    functions = {}
+    for start, word in enumerate(words):
+        if word != "function":
+            continue
+        name_start, name_end = start + 1, words.index("(", start)
+        if name_start == name_end and start > 0 and words[start - 1] == "=":
+            name_start = name_end = start - 1
+            while name_start > 1 and words[name_start - 2] in (".", ":"):
+                name_start -= 2
+            name_start -= 1
+        name = "".join(words[name_start:name_end])
+        depth, end = 0, start
+        while end == start or depth > 0:
+            depth += (words[end] in ("function", "if", "do", "repeat")) - (words[end] in ("end", "until"))
+            end += 1
+        if name:
+            functions[name] = " ".join(words[start:end])
+    return functions
+
+
+def read_java_methods(game, name):
+    """The methods of a Java class, without the numbers that change whenever another method does. Methods with the same name count as one."""
+    listing = subprocess.run(["javap", "-c", "-p", "-cp", str(game / "projectzomboid.jar"), name], capture_output=True, text=True, encoding="utf-8").stdout
+    methods = {}
+    for found in re.finditer(r"^  (\S[^\n]*?)([\w$<>]+)\(([^\n]*)\n    Code:\n(.*?)(?=^$|\Z)", listing, re.M | re.S):
+        lines = [re.sub(r"^\s*\d+: |#\d+(?:,\s*\d+)?", "", line).strip() for line in found[4].splitlines()]
+        lines = [re.sub(r"^((?:if\w*|goto)\w*).*", r"\1", line).replace("ldc_w", "ldc") for line in lines if not line.isdigit()]
+        methods[found[2]] = methods.get(found[2], "") + "\n".join([found[1] + found[3], *lines])
+    return methods
+
+
+# ---------------------------------------------------------------- the Lua checks
+def run_checks(game, fixes, all_lines):
+    with tempfile.TemporaryDirectory() as scratch, ThreadPoolExecutor(max_workers=4) as pool:
+        scratch = Path(scratch)
+        subprocess.run(["javac", "-nowarn", "-d", str(scratch), str(SCRIPTS / "LuaHost.java")], check=True, stderr=subprocess.DEVNULL)
+        (scratch / "game_data.lua").write_text(get_game_data(game), "utf-8")
+        results = {fix: [(run, pool.submit(run_check, game, scratch, fix, run)) for run in get_runs(fix)] for fix in fixes}
+        for fix, runs in results.items():
+            report_check(fix, [(run, future.result()) for run, future in runs], all_lines)
+
+
+def get_runs(fix):
+    if fix == "Switches":
+        return ("with the fix",)
+    return WHOLE_MOD_RUNS if fix == "WholeMod" else FIX_RUNS
+
+
+def run_check(game, scratch, fix, run):
+    """Returns the lines that a check has written, and whether it got to its end."""
+    side = run if fix == "WholeMod" else ""
+    # A dedicated server has no client files.
+    parts = ("shared", "server") if side == "server" else ("shared", "client", "server")
+    folders = ";".join(str(root / part) for part in parts for root in (game / "media" / "lua", MOD_LUA))
+    start = scratch / f"{fix} {run}.lua"
+    fix_file = next(MOD_LUA.rglob(f"{fix}.lua"), None)
+    mod_files = [f"{part}/{path.relative_to(MOD_LUA / part).as_posix()}" for part in parts for path in sorted((MOD_LUA / part).rglob("*.lua"))]
+    start.write_text("\n".join([
+        f'FIX, RUN = "{fix}", "{"with the fix" if side else run}"',
+        f'WHOLE_MOD_SIDE = "{side}"',
+        f'TOOLS, MOD_LUA = "{SCRIPTS.as_posix()}", "{MOD_LUA.as_posix()}"',
+        f'FIX_FILE = "{fix_file.as_posix() if fix_file else ""}"',
+        f"MOD_FILES = {to_lua_list(mod_files)}",
+    ]) + "\n", "utf-8")
+    files = [scratch / "game_data.lua", start, SCRIPTS / "stand_ins.lua", CHECKS / f"{fix}.lua"]
+    command = ["java", "-Djava.awt.headless=true", "-cp", str(scratch), "LuaHost", str(game / "projectzomboid.jar"), folders, *map(str, files)]
+    # The interpreter loads its own standard library from the folder that it is started in.
+    done = subprocess.run(command, cwd=game, capture_output=True, text=True, encoding="utf-8", timeout=900)
+    lines = done.stdout.splitlines()
+    if done.returncode != 0:
+        # Java writes a line like this when the computer has settings for it in the environment.
+        error = [line for line in done.stderr.splitlines() if not line.startswith("Picked up ")]
+        lines.append("FAIL the check stops with an error   " + "\n".join(error[-12:]))
+    return lines
+
+
+def report_check(fix, runs, all_lines):
+    counts, wrong = [], []
+    for run, lines in runs:
+        results = [line for line in lines if line.startswith(("PASS ", "FAIL ", "MISSING "))]
+        counts.append(f"{len(results)} {run}")
+        wrong += [f"{run}: {line}" for line in results if not line.startswith("PASS ")]
+        if not results:
+            wrong.append(f"{run}: the check has no results")
+        if all_lines:
+            print("\n".join(f"     {fix}, {run}: {line}" for line in lines if not line.startswith("SAME ")))
+    same = [[line for line in lines if line.startswith("SAME ")] for _, lines in runs]
+    for (run, _), values in zip(runs[1:], same[1:]):
+        different = [f"{before} / {after}" for before, after in zip(same[0], values) if before != after]
+        if different or len(values) != len(same[0]):
+            wrong.append(f"{run}: values that have to stay the same are different: {'; '.join(different[:3])}")
+    report(f"{fix}: {', '.join(counts)}", not wrong, "\n".join(["", *wrong]))
+    if not all_lines:
+        measured = [(run, line[6:]) for run, lines in runs for line in lines if line.startswith("COUNT ")]
+        print("".join(f"     {run}: {line}\n" for run, line in measured), end="")
+
+
+def get_game_data(game):
+    """What the checks need from the game's files that aren't Lua."""
+    vehicle_functions, items, module = set(), set(), ""
+    for path in sorted((game / "media" / "scripts").rglob("*.txt")):
+        text = path.read_text("utf-8", "replace")
+        vehicle_functions.update(re.findall(r"=\s*(Vehicles\.\w+(?:\.\w+)*)", text))
+        for kind, name in re.findall(r"^\s*(module|item)\s+([\w\-]+)", text, re.M):
+            if kind == "module":
+                module = name
+            elif module == "Base":
+                items.add(name)
+    return "\n".join([
+        f"VEHICLE_FUNCTIONS = {to_lua_list(sorted(vehicle_functions))}",
+        f"ITEMS = {to_lua_list(sorted(items))}",
+        f"TRANSLUCENT_TILES = {to_lua_list(read_translucent_tiles(game))}",
+    ]) + "\n"
+
+
+def read_translucent_tiles(game):
+    """Every tile with the property "Translucent" in the game's file, as "tileset column row"."""
+    tiles, tileset, position = [], "", ("0", "0")
+    for line in (game / "media" / "tileGeometry.txt").read_text("utf-8", "replace").splitlines():
+        line = line.strip()
+        if found := re.match(r"name = (.+),", line):
+            tileset = found[1]
+        elif found := re.match(r"xy = (\d+)x(\d+),", line):
+            position = found.groups()
+        elif line == "Translucent = true,":
+            tiles.append(f"{tileset} {position[0]} {position[1]}")
+    return tiles
+
+
+def to_lua_list(values):
+    return "{ " + ", ".join(json.dumps(value) for value in values) + " }"
+
+
+if __name__ == "__main__":
+    main()

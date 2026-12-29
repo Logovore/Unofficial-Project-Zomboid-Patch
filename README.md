@@ -1,0 +1,155 @@
+# Everyday Bug Fixes
+
+Everyday Bug Fixes is a mod for Project Zomboid. It repairs bugs of the game itself, and it makes big farms faster. This page
+tells you what the mod repairs, how to install it, how to switch a fix off, and what has been tested.
+
+- **Version:** 0.1.0 of 29 December 2026, for version 42.23.0 of the game
+- **Readers:** players, and people who run a server
+- **To report a bug or send a fix:** read [How to contribute](CONTRIBUTING.md) instead
+
+## Overview
+
+- **What it repairs:** 20 bugs of the game, and two causes of lag near big farms. The worst of them cost you a save, an animal or
+  a harvest.
+- **Where it works:** in single player and multiplayer, in new saves and in running ones.
+- **What it needs:** nothing else. It is written in Lua, without Java, and it replaces no file of the game.
+- **What it leaves alone:** it adds no items and no tiles, and it doesn't change the balance of the game.
+- **What you can choose:** each fix has its own switch, except the one for the masks.
+- **What is still missing:** the test in the real game is running, and the mod isn't on the Steam Workshop yet.
+
+Contents:
+
+1. [What the mod repairs](#what-the-mod-repairs)
+2. [Install the mod](#install-the-mod)
+3. [Switch a fix off](#switch-a-fix-off)
+4. [Use it with other mods](#use-it-with-other-mods)
+5. [Know the limits](#know-the-limits)
+6. [See what has been tested](#see-what-has-been-tested)
+7. [Find your way around the repository](#find-your-way-around-the-repository)
+8. [License and credits](#license-and-credits)
+
+## What the mod repairs
+
+The worst bugs come first. The last lines of "Technically" link to the file of the fix. The name of that file is also the name of the
+switch in a server's settings.
+
+| The bug | What it does to you | What the mod does | Technically | Report |
+| --- | --- | --- | --- | --- |
+| A baby animal grows up at the water's edge. | The game stops, and stops again each time you load the save. | It moves babies to dry land before they grow up. | `AnimalData.grow()` fails on a water square, because the game leaves the grown animal without its data there. The mod looks at all babies when their land loads, and again before each new hour. Animals only grow up then. [BabyAnimalsOnWater.lua](mod/EverydayBugFixes/42/media/lua/server/EverydayBugFixes/BabyAnimalsOnWater.lua) | [Report 103517](https://theindiestone.com/forums/topic/103517-x/) |
+| Knives and screwdrivers have no animation for fending off a bite. | You fend off the bite, and then you are stuck. | You push the zombie off and can move again. | The character goes through three animation states in a circle. The mod adds an animation for `BiteDefended` that ends it. [EverydayBugFixesBiteDefended.xml](mod/EverydayBugFixes/42/media/AnimSets/player/hitreaction-biteGeneric/EverydayBugFixesBiteDefended.xml), switch `KnifeDefense` | [Report 103907](https://theindiestone.com/forums/topic/103907-x/) |
+| A full hutch takes one more chicken. | The chicken is gone for good. | It stays in your hands, and your character says that the hutch is full. | `ISPutAnimalInHutch:complete()` ignores that `IsoHutch.addAnimalInside()` says no. The mod looks for a free place first. [FullHutch.lua](mod/EverydayBugFixes/42/media/lua/shared/EverydayBugFixes/FullHutch.lua) | [Report 104363](https://theindiestone.com/forums/topic/104363-x/) |
+| For crops, it is always sunny and -1 °C (30 °F). | Most crops suffer from the cold all year. Aphids, flies and slugs never come. | Crops feel the real temperature and the real sunshine. | Farming still reads `season.currentTemp` and `getWorld():getWeather()`, which nothing updates any more. The mod sets both from the climate, before `SFarmingSystem:EveryTenMinutes()`. [FarmWeather.lua](mod/EverydayBugFixes/42/media/lua/server/EverydayBugFixes/FarmWeather.lua) | [Report 100057](https://theindiestone.com/forums/topic/100057-x/) |
+| A greenhouse doesn't count while no player is near. | With "Kill Crops Grown Inside" on, your crops wither while you are away. | Greenhouses count from any distance. | `SFarmingSystem:changeHealth()` finds the room by its square, which exists only while the land is loaded. The mod asks the `MetaGrid`, the map of all rooms. [Greenhouses.lua](mod/EverydayBugFixes/42/media/lua/server/EverydayBugFixes/Greenhouses.lua) | [Report 100765](https://theindiestone.com/forums/topic/100765-x/) |
+| Fridges ignore "Electricity Shutoff: Disabled". | Food in them spoils as if the power were out. | Fridges and freezers keep food fresh. | The game saves 2,147,483,647 days for "Disabled". `Food.updateAge()` turns them into hours, and the number overflows. The mod sets 1,000,000 days. [PowerShutoff.lua](mod/EverydayBugFixes/42/media/lua/shared/EverydayBugFixes/PowerShutoff.lua) | [Report 102691](https://theindiestone.com/forums/topic/102691-x/) |
+| The game draws farm plants again in every frame. | The frame rate is low near a big farm. | The game draws them once and keeps the picture. | All farm plants have the tile property `Translucent`, which keeps them out of the textures of the land. The mod removes it in memory. [FarmDrawing.lua](mod/EverydayBugFixes/42/media/lua/client/EverydayBugFixes/FarmDrawing.lua) | None known |
+| A server sends every farm plant every ten minutes of game time. | The server pauses each time when farms are big. | The server sends only plants that have changed, a few at a time. | The mod wraps `SPlantGlobalObject:saveData()` and compares each plant with what the server sent last. [FarmUpdates.lua](mod/EverydayBugFixes/42/media/lua/server/EverydayBugFixes/FarmUpdates.lua) | [Report 103851](https://theindiestone.com/forums/topic/103851-x/) |
+| A server drops queued farm jobs. | You queue three furrows and get one. The same happens when you sow, water, fertilize, cure, harvest or dig up plants. | All of them get done. | The new furrow arrives before the word that the job is done. So `isValid()` fails, and the game empties the queue. The mod waits up to a second for that word. [QueuedFarmJobs.lua](mod/EverydayBugFixes/42/media/lua/shared/EverydayBugFixes/QueuedFarmJobs.lua) | None known |
+| Foraging uses the odds for the night all day long. | You never find some items, such as sunflower heads. | By day, foraging uses the odds for the day. | `forageSystem.getTimeOfDayBonus()` expects true or false, but gets the text `isDay` or `isNight`. The mod translates it. [ForagingOdds.lua](mod/EverydayBugFixes/42/media/lua/shared/EverydayBugFixes/ForagingOdds.lua) | [Report 101325](https://theindiestone.com/forums/topic/101325-x/) |
+| Foraging in the dark ignores your occupation. | Park rangers, veterans, burglars and seven other occupations miss their bonus. | They get it. | `forageSystem.getDarknessEffectReduction()` looks for an object in a list that is sorted by names. The mod puts the entry where the function looks. [ForagingInTheDark.lua](mod/EverydayBugFixes/42/media/lua/shared/EverydayBugFixes/ForagingInTheDark.lua) | [Report 103785](https://theindiestone.com/forums/topic/103785-x/) |
+| 15 items are misspelled in the loot tables. | Some places never have boxes of .308 rounds, car magazines, books about flint knapping and more. | They turn up where the game means them to. | The mod corrects the names and lets the game read its tables again with `IsoWorld.parseDistributions()`. [LootNames.lua](mod/EverydayBugFixes/42/media/lua/server/EverydayBugFixes/LootNames.lua) | [Report 103973](https://theindiestone.com/forums/topic/103973-x/) |
+| A fire can burn another item than the one you click. | You click the broken bat, and the good one burns. | The one you click burns. | The menu keeps only the type of an item, and both bats have the same. The mod also looks at the name, in `ISCampingMenu.isValidFuel()` and `isValidTinder()`. [ClickedFuel.lua](mod/EverydayBugFixes/42/media/lua/client/EverydayBugFixes/ClickedFuel.lua) | [Report 103937](https://theindiestone.com/forums/topic/103937-x/) |
+| In single player, "Open and Eat" rounds a half or a quarter down to nothing. | You open the can, but you eat nothing. | You eat the share that you have picked. | `RecipeCodeOnCreate.openAndEat()` divides 50 or 25 by 100 as whole numbers. The mod hands the right share to `ISEatFoodAction:new()`. [OpenAndEat.lua](mod/EverydayBugFixes/42/media/lua/shared/EverydayBugFixes/OpenAndEat.lua) | [Report 103179](https://theindiestone.com/forums/topic/103179-x/) |
+| "Consolidate all" stops after the first full item. | You have to start it again and again. | It goes on until all items are combined. | `ISConsolidateDrainable:runAgain()` tries to fill the item that has just been used up. The mod takes the next one. [ConsolidateAll.lua](mod/EverydayBugFixes/42/media/lua/shared/EverydayBugFixes/ConsolidateAll.lua) | [Report 102181](https://theindiestone.com/forums/topic/102181-x/) |
+| "Vehicle Mechanics" fails at trailers and burnt cars. | You get an error, and your character walks somewhere else. | Your character walks to the vehicle. | `PathFindBehavior2.pathToVehicleAdjacent()` searches on the floor of the last walk. The mod sets the right floor in `ISPathFindAction:start()`. [VehicleMechanics.lua](mod/EverydayBugFixes/42/media/lua/client/EverydayBugFixes/VehicleMechanics.lua) | [Report 104391](https://theindiestone.com/forums/topic/104391-x/) |
+| The tooltips of the belt slots vanish after a drive or after Esc. | You can't look up what is on your belt. | They come back. | The tooltip has left the screen for good, but `ISHotbar` keeps it. The mod lets `ISHotbar:update()` create a new one. [BeltTooltips.lua](mod/EverydayBugFixes/42/media/lua/client/EverydayBugFixes/BeltTooltips.lua) | [Report 104129](https://theindiestone.com/forums/topic/104129-x/) |
+| The radio of race cars needs a function that doesn't exist. | You get an error for each race car. | There is no error any more. | The mod adds `Vehicles.Init.Radio()`, which does nothing. [RaceCarRadio.lua](mod/EverydayBugFixes/42/media/lua/server/EverydayBugFixes/RaceCarRadio.lua) | [Report 103707](https://theindiestone.com/forums/topic/103707-x/) |
+| Radios and TVs speak to players who are still joining a server. | The server gets errors. | Radios wait until the player is there. | A player who is still joining has no square yet. The mod checks that first, in `ISRadioInteractions`. [RadioAtLogin.lua](mod/EverydayBugFixes/42/media/lua/shared/EverydayBugFixes/RadioAtLogin.lua) | None known |
+| The masks of doctors and engineers count as hats. | You look for them in vain under "Mask" when you create a character. | They are in the list of masks. | The mod moves them from `Hat` to `Mask` in `ClothingSelectionDefinitions`. [CharacterMasks.lua](mod/EverydayBugFixes/42/media/lua/shared/EverydayBugFixes/CharacterMasks.lua), no switch | [Report 104117](https://theindiestone.com/forums/topic/104117-x/) |
+| Dead plants claim to have seeds. | The farm window says that they are in bloom. | It doesn't any more. | `SPlantGlobalObject:deadPlant()` sets `hasSeeds`, but the game reads `hasSeed`. The mod sets the right one. [DeadPlantSeeds.lua](mod/EverydayBugFixes/42/media/lua/server/EverydayBugFixes/DeadPlantSeeds.lua) | [Report 103977](https://theindiestone.com/forums/topic/103977-x/) |
+| The headache animation for spears is misspelled. | You take one hand off the spear. | Both hands stay on the spear. | The game's animation asks for the variable `Waepon`. The mod adds the same animation with `Weapon`. [EverydayBugFixesPainHeadSpear.xml](mod/EverydayBugFixes/42/media/AnimSets/player/ext/EverydayBugFixesPainHeadSpear.xml), switch `HeadacheWithSpear` | [Report 103959](https://theindiestone.com/forums/topic/103959-x/) |
+
+"Report" links to a bug report on the forum of The Indie Stone, the makers of the game. The developers have already announced a
+repair for foraging in the dark and for the radio of race cars.
+
+## Install the mod
+
+Until the mod is on the Steam Workshop, you can install it by hand:
+
+1. On this page, choose "Code" and then "Download ZIP". Unpack the ZIP file.
+2. Copy the folder `mod/EverydayBugFixes` into the folder `Zomboid/mods`. `Zomboid` is in your user folder.
+3. Switch the mod on. For a new world, use "Mods" in the main menu. For a running save, select the save under "Load" and use
+   "Choose Mods...".
+
+On a server, the server and all players need the folder. Then add the mod to the line `Mods=` in the server's settings file. Its name
+there is `\EverydayBugFixes`, and a semicolon separates it from the next mod.
+
+You can remove the mod in the same way whenever you like. Your save stays valid, and the bugs come back.
+
+## Switch a fix off
+
+The switches are in the sandbox settings, on the page "Everyday Bug Fixes". All of them are on when you start. On a server, they
+count for all players.
+
+| Your game | Where you change the switches |
+| --- | --- |
+| New world in single player | In the custom sandbox settings, before the world starts |
+| Running world in single player | Only in debug mode, because the game has no other menu for it |
+| Server that is running | In the admin panel, under "Sandbox Options" |
+| Server that is stopped | In the file `Zomboid/Server/NAME_SandboxVars.lua`, in the part `EverydayBugFixes`. `NAME` is the name of your server |
+
+Most switches count at once. `FarmDrawing`, `LootNames`, `RaceCarRadio`, `KnifeDefense` and `HeadacheWithSpear` count from the next
+start of the game or the server.
+
+## Use it with other mods
+
+The mod wraps functions of the game and calls the original ones. So it should get along with most other mods, but it hasn't been
+tested with many of them.
+
+Three fixes stay off while another mod with the same repair is active:
+
+| Fix | Other mod |
+| --- | --- |
+| `BeltTooltips` | [Various Bug Fixes](https://steamcommunity.com/sharedfiles/filedetails/?id=3863230137) |
+| `Greenhouses` | [Winter Farming Bugs Fixed](https://steamcommunity.com/sharedfiles/filedetails/?id=3808784846) |
+| `KnifeDefense` | [Knife/Short Blade Combat Bug Fix](https://steamcommunity.com/sharedfiles/filedetails/?id=3852925086) |
+
+When a mod sets the temperature for farming itself, `FarmWeather` leaves that value alone.
+
+## Know the limits
+
+- **Loot:** `LootNames` can't change a container that already has its loot.
+- **Weather for crops:** `FarmWeather` repairs the temperature and the sunshine. The phase of the moon still has no effect on new
+  crops ([Report 100197](https://theindiestone.com/forums/topic/100197-x/)).
+- **Baby animals:** a baby can still stop the game if it walks onto the water from land that isn't loaded and has to grow up in that
+  same moment. Babies in a trailer aren't covered either.
+- **Fridges:** when you switch `PowerShutoff` off or remove the mod, the save keeps 1,000,000 days for "Electricity Shutoff". Fridges
+  go on working, because no save lasts that long.
+- **Masks:** `CharacterMasks` has no switch, because you can create a character before the game knows the sandbox settings.
+- **Loot names without an item:** five names in the loot tables don't belong to any item of the game, so the mod leaves them out:
+  `Antlers`, `FishingTackle`, `FishingTackle2`, `KnifeSmall` and `WoodenCrucibleMold`.
+
+## See what has been tested
+
+The mod's own checks run the game's Lua files in the game's own Lua interpreter, without starting the game. They run three times for
+each fix: without the mod, with the fix, and with the fix switched off. The bug has to show without the fix, and with the fix it has to
+be gone.
+
+| Test | Result |
+| --- | --- |
+| Checks outside the game, on 29 December 2026 with version 42.23.0 | All 22 checks of the Lua files and all 13 checks of the animations pass |
+| Farm plants that the game draws in every frame | 2,371 pictures without the mod, 0 with it |
+| Messages of a server about 175 plants in 12 hours of dry weather | 12,600 without the mod, 1,348 with it |
+| The same in two hours of rain | 2,100 without the mod, 760 with it |
+| The real game, on a server with two players and in single player | Still running |
+
+[How to contribute](CONTRIBUTING.md#run-the-checks) explains how you run the checks yourself.
+
+## Find your way around the repository
+
+| Folder or file | What is in it |
+| --- | --- |
+| [mod/EverydayBugFixes](mod/EverydayBugFixes) | The mod, as the game loads it. |
+| [mod/EverydayBugFixes/42/media/lua](mod/EverydayBugFixes/42/media/lua) | One file for each fix. Each of them starts with a comment that explains the bug and the fix. |
+| [mod/EverydayBugFixes/42/media/AnimSets](mod/EverydayBugFixes/42/media/AnimSets) | The two fixes that are animations. |
+| [scripts](scripts) | The checks. They aren't part of the mod. |
+| [workshop](workshop) | The text for the mod's page on the Steam Workshop. |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | How to report a bug and how to send a fix. |
+
+## License and credits
+
+You need Logovore's permission before you publish the mod or parts of it elsewhere. The [license](LICENSE.md) says what you may do
+without asking.
+
+Thanks to everyone who reported these bugs, and to The Indie Stone for creating Project Zomboid. This is an unofficial fan
+production for non-commercial purposes, made under the
+[Indie Stone Terms](https://projectzomboid.com/blog/support/terms-conditions/).

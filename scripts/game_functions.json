@@ -1,0 +1,189 @@
+{
+    "about": "Fingerprints of the game's functions that the fixes wrap or count on. check_mod.py compares them with the game's files.",
+    "game version": "42.23.0",
+    "functions": {
+        "BabyAnimalsOnWater": {
+            "zombie.characters.animals.datas.AnimalData": {
+                "update": "8d3d481eedfc",
+                "growUp": "b0f993709143",
+                "grow": "8e835c54ac05"
+            }
+        },
+        "BeltTooltips": {
+            "client/Hotbar/ISHotbar.lua": {
+                "ISHotbar:update": "e76938e12c67"
+            },
+            "client/ISUI/ISToolTipInv.lua": {
+                "ISToolTipInv:prerender": "c0eb2adabc27"
+            }
+        },
+        "ClickedFuel": {
+            "shared/Camping/ISCampingMenu.lua": {
+                "ISCampingMenu.isValidFuel": "6eee4f39456c",
+                "ISCampingMenu.isValidTinder": "61b669d43eac",
+                "ISCampingMenu.doAddFuelOption": "0521e24ea66e",
+                "ISCampingMenu.doLightFireOption": "8c55b37ee777",
+                "ISCampingMenu.onAddFuel": "6c49e8e8ffe8",
+                "ISCampingMenu.onAddMultipleFuel": "62e0c6d5dbf2",
+                "ISCampingMenu.onLightFromLiterature": "15b281a6d9ed"
+            },
+            "client/ISUI/ISContextMenu.lua": {
+                "ISContextMenu:addActionsOption": "762a89edd227"
+            }
+        },
+        "ConsolidateAll": {
+            "shared/TimedActions/ISConsolidateDrainable.lua": {
+                "ISConsolidateDrainable:perform": "1deb496a42b8",
+                "ISConsolidateDrainable:complete": "e84a92a4245e",
+                "ISConsolidateDrainable:runAgain": "7c5817ea2d3e",
+                "ISConsolidateDrainable:nextItem": "d5f327ea89be"
+            }
+        },
+        "DeadPlantSeeds": {
+            "server/Farming/SPlantGlobalObject.lua": {
+                "SPlantGlobalObject:deadPlant": "881c9ebb2410"
+            }
+        },
+        "FarmDrawing": {
+            "zombie.iso.fboRenderChunk.FBORenderCell": {
+                "calculateObjectRenderLayer": "e2208e43ffb2",
+                "isObjectRenderLayer_MinusFloor": "eb2b8ef820d6",
+                "isObjectRenderLayer_Translucent": "c6a4d33b76e4"
+            },
+            "zombie.tileDepth.TileGeometryManager": {
+                "loadedTileDefinitions": "8a2eefb86461",
+                "getTileProperty": "1d6f426cbe55",
+                "setTileProperty": "c8f7afe6aec9"
+            }
+        },
+        "FarmUpdates": {
+            "server/Farming/SFarmingSystem.lua": {
+                "SFarmingSystem:EveryTenMinutes": "569fcf286131",
+                "SFarmingSystem:checkPlant": "7e5a2f099f6d",
+                "SFarmingSystem:checkPlant2": "9d5167374ce3"
+            },
+            "server/Farming/SPlantGlobalObject.lua": {
+                "SPlantGlobalObject:saveData": "900277b86b9e",
+                "SPlantGlobalObject:toModData": "7aa6af41900a",
+                "SPlantGlobalObject:setObjectName": "a3ca35f4f9cc",
+                "SPlantGlobalObject:setSpriteName": "950632fafc48"
+            },
+            "zombie.network.GameServer": {
+                "sendObjectModData": "e272a9b7c7e3"
+            }
+        },
+        "FarmWeather": {
+            "server/Farming/SFarmingSystem.lua": {
+                "SFarmingSystem:EveryTenMinutes": "569fcf286131",
+                "SFarmingSystem:changeHealth": "fd64b23f535d"
+            },
+            "server/Farming/SPlantGlobalObject.lua": {
+                "SPlantGlobalObject:aphid": "65c69682eb5a",
+                "SPlantGlobalObject:flies": "b7d3ea138a7f",
+                "SPlantGlobalObject:slugs": "51d483e79a32"
+            }
+        },
+        "ForagingInTheDark": {
+            "shared/Foraging/forageSystem.lua": {
+                "forageSystem.getDarknessEffectReduction": "5bfc9daee0f5"
+            }
+        },
+        "ForagingOdds": {
+            "shared/Foraging/forageSystem.lua": {
+                "forageSystem.getTimeOfDay": "1d09a962b4be",
+                "forageSystem.getTimeOfDayBonus": "282e243826d8"
+            }
+        },
+        "FullHutch": {
+            "shared/TimedActions/Animals/ISPutAnimalInHutch.lua": {
+                "ISPutAnimalInHutch:complete": "2b6ad95bb82d",
+                "ISPutAnimalInHutch:stop": "2d86142f2721"
+            },
+            "zombie.iso.objects.IsoHutch": {
+                "addAnimalInside": "2344ff3c03a6",
+                "isHutchPositionOccupied": "57490c1d8e6d"
+            }
+        },
+        "Greenhouses": {
+            "server/Farming/SFarmingSystem.lua": {
+                "SFarmingSystem:changeHealth": "fd64b23f535d"
+            }
+        },
+        "LootNames": {
+            "zombie.iso.IsoWorld": {
+                "parseDistributions": "eb551e77305b"
+            }
+        },
+        "OpenAndEat": {
+            "shared/Entity/TimedActions/ISHandcraftAction.lua": {
+                "ISHandcraftAction:performRecipe": "3f86aee3a943"
+            },
+            "shared/TimedActions/ISEatFoodAction.lua": {
+                "ISEatFoodAction:new": "2f4abe1f24e4"
+            },
+            "zombie.scripting.logic.RecipeCodeOnCreate": {
+                "openAndEat": "bf3499775e8b"
+            }
+        },
+        "PowerShutoff": {
+            "zombie.inventory.types.Food": {
+                "updateAge": "340cdea242e5"
+            },
+            "zombie.iso.objects.IsoLightSwitch": {
+                "update": "afffe06d8979"
+            },
+            "zombie.SandboxOptions": {
+                "getElecShutModifier": "b7f4567144ec"
+            }
+        },
+        "QueuedFarmJobs": {
+            "shared/Farming/TimedActions/ISPlowAction.lua": {
+                "ISPlowAction:isValid": "3f05a1f05289",
+                "ISPlowAction:complete": "6a4c439d1cc8"
+            },
+            "shared/Farming/TimedActions/ISSeedActionNew.lua": {
+                "ISSeedActionNew:isValid": "a34686ee5bb2",
+                "ISSeedActionNew:complete": "bac52c5a2107"
+            },
+            "shared/Farming/TimedActions/ISWaterPlantAction.lua": {
+                "ISWaterPlantAction:isValid": "5c0fd56c0b0d",
+                "ISWaterPlantAction:complete": "074dc9d30730"
+            },
+            "shared/Farming/TimedActions/ISFertilizeAction.lua": {
+                "ISFertilizeAction:isValid": "f1c097eac96c",
+                "ISFertilizeAction:complete": "b7e37707a8b4"
+            },
+            "shared/Farming/TimedActions/ISCurePlantAction.lua": {
+                "ISCurePlantAction:isValid": "109178d0d684",
+                "ISCurePlantAction:complete": "00d7cecacff9"
+            },
+            "shared/Farming/TimedActions/ISHarvestPlantAction.lua": {
+                "ISHarvestPlantAction:isValid": "71fd746625e6",
+                "ISHarvestPlantAction:complete": "ae31a25df9e1"
+            },
+            "shared/Farming/TimedActions/ISShovelAction.lua": {
+                "ISShovelAction:isValid": "9881ebaffa66",
+                "ISShovelAction:complete": "dc0fc9f8ae88"
+            },
+            "zombie.characters.CharacterTimedActions.LuaTimedActionNew": {
+                "valid": "b002bc03025c",
+                "start": "3ed90832eb47",
+                "update": "7bbdb9460785"
+            }
+        },
+        "RadioAtLogin": {
+            "shared/RadioCom/ISRadioInteractions.lua": {
+                "ISRadioInteractions:getInstance": "865d65dc7f1d"
+            }
+        },
+        "VehicleMechanics": {
+            "client/Vehicles/TimedActions/ISPathFindAction.lua": {
+                "ISPathFindAction:start": "9ea354061aad"
+            },
+            "zombie.pathfind.PathFindBehavior2": {
+                "pathToVehicleAdjacent": "5821b2fceb88",
+                "pathToLocation": "7f0c2c705a74"
+            }
+        }
+    }
+}

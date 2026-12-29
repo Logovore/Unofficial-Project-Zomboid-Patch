@@ -1,0 +1,169 @@
+VERSION = 1,
+
+option EverydayBugFixes.FarmWeather
+{
+    type = boolean,
+    default = true,
+    page = EverydayBugFixes,
+    translation = EverydayBugFixes_FarmWeather,
+}
+
+option EverydayBugFixes.Greenhouses
+{
+    type = boolean,
+    default = true,
+    page = EverydayBugFixes,
+    translation = EverydayBugFixes_Greenhouses,
+}
+
+option EverydayBugFixes.QueuedFarmJobs
+{
+    type = boolean,
+    default = true,
+    page = EverydayBugFixes,
+    translation = EverydayBugFixes_QueuedFarmJobs,
+}
+
+option EverydayBugFixes.DeadPlantSeeds
+{
+    type = boolean,
+    default = true,
+    page = EverydayBugFixes,
+    translation = EverydayBugFixes_DeadPlantSeeds,
+}
+
+option EverydayBugFixes.FarmDrawing
+{
+    type = boolean,
+    default = true,
+    page = EverydayBugFixes,
+    translation = EverydayBugFixes_FarmDrawing,
+}
+
+option EverydayBugFixes.FarmUpdates
+{
+    type = boolean,
+    default = true,
+    page = EverydayBugFixes,
+    translation = EverydayBugFixes_FarmUpdates,
+}
+
+option EverydayBugFixes.ForagingOdds
+{
+    type = boolean,
+    default = true,
+    page = EverydayBugFixes,
+    translation = EverydayBugFixes_ForagingOdds,
+}
+
+option EverydayBugFixes.ForagingInTheDark
+{
+    type = boolean,
+    default = true,
+    page = EverydayBugFixes,
+    translation = EverydayBugFixes_ForagingInTheDark,
+}
+
+option EverydayBugFixes.BabyAnimalsOnWater
+{
+    type = boolean,
+    default = true,
+    page = EverydayBugFixes,
+    translation = EverydayBugFixes_BabyAnimalsOnWater,
+}
+
+option EverydayBugFixes.FullHutch
+{
+    type = boolean,
+    default = true,
+    page = EverydayBugFixes,
+    translation = EverydayBugFixes_FullHutch,
+}
+
+option EverydayBugFixes.KnifeDefense
+{
+    type = boolean,
+    default = true,
+    page = EverydayBugFixes,
+    translation = EverydayBugFixes_KnifeDefense,
+}
+
+option EverydayBugFixes.PowerShutoff
+{
+    type = boolean,
+    default = true,
+    page = EverydayBugFixes,
+    translation = EverydayBugFixes_PowerShutoff,
+}
+
+option EverydayBugFixes.OpenAndEat
+{
+    type = boolean,
+    default = true,
+    page = EverydayBugFixes,
+    translation = EverydayBugFixes_OpenAndEat,
+}
+
+option EverydayBugFixes.LootNames
+{
+    type = boolean,
+    default = true,
+    page = EverydayBugFixes,
+    translation = EverydayBugFixes_LootNames,
+}
+
+option EverydayBugFixes.ClickedFuel
+{
+    type = boolean,
+    default = true,
+    page = EverydayBugFixes,
+    translation = EverydayBugFixes_ClickedFuel,
+}
+
+option EverydayBugFixes.ConsolidateAll
+{
+    type = boolean,
+    default = true,
+    page = EverydayBugFixes,
+    translation = EverydayBugFixes_ConsolidateAll,
+}
+
+option EverydayBugFixes.VehicleMechanics
+{
+    type = boolean,
+    default = true,
+    page = EverydayBugFixes,
+    translation = EverydayBugFixes_VehicleMechanics,
+}
+
+option EverydayBugFixes.RaceCarRadio
+{
+    type = boolean,
+    default = true,
+    page = EverydayBugFixes,
+    translation = EverydayBugFixes_RaceCarRadio,
+}
+
+option EverydayBugFixes.BeltTooltips
+{
+    type = boolean,
+    default = true,
+    page = EverydayBugFixes,
+    translation = EverydayBugFixes_BeltTooltips,
+}
+
+option EverydayBugFixes.HeadacheWithSpear
+{
+    type = boolean,
+    default = true,
+    page = EverydayBugFixes,
+    translation = EverydayBugFixes_HeadacheWithSpear,
+}
+
+option EverydayBugFixes.RadioAtLogin
+{
+    type = boolean,
+    default = true,
+    page = EverydayBugFixes,
+    translation = EverydayBugFixes_RadioAtLogin,
+}

@@ -1,0 +1,45 @@
+[b]This mod repairs bugs of the game itself[/b], and it makes big farms faster. The table shows what each bug does to you, and what the mod does about it.
+
+[table][tr][th]The bug[/th][th]What it does to you[/th][th]What the mod does[/th][th]Technically[/th][th]Report[/th][/tr]
+[tr][td]A baby animal grows up at the water's edge[/td][td]The game stops, and the save no longer loads[/td][td]Babies move to dry land first[/td][td]Moves them off water squares before grow() runs[/td][td][url=https://theindiestone.com/forums/topic/103517-x/]Report[/url][/td][/tr]
+[tr][td]No defense animation for knives and screwdrivers[/td][td]You fend off a bite and get stuck[/td][td]You push the zombie off and can move again[/td][td]Adds an AnimNode for BiteDefended[/td][td][url=https://theindiestone.com/forums/topic/103907-x/]Report[/url][/td][/tr]
+[tr][td]A full hutch takes one more chicken[/td][td]The chicken is gone for good[/td][td]It stays in your hands[/td][td]complete() checks for room before it removes the item[/td][td][url=https://theindiestone.com/forums/topic/104363-x/]Report[/url][/td][/tr]
+[tr][td]For crops, it's always sunny and -1 C (30 F)[/td][td]Most crops suffer from the cold all year, and pests never come[/td][td]Crops feel the real weather[/td][td]Passes the climate's values on to season and setWeather()[/td][td][url=https://theindiestone.com/forums/topic/100057-x/]Report[/url][/td][/tr]
+[tr][td]Greenhouses don't count while nobody is near[/td][td]With Kill Crops Grown Inside on, your crops wither[/td][td]They count from any distance[/td][td]Asks the MetaGrid for the room if the square isn't loaded[/td][td][url=https://theindiestone.com/forums/topic/100765-x/]Report[/url][/td][/tr]
+[tr][td]Fridges ignore Electricity Shutoff: Disabled[/td][td]Food in them spoils as if the power were out[/td][td]Fridges and freezers keep food fresh[/td][td]Sets 1,000,000 days. The game's number is too large to calculate with[/td][td][url=https://theindiestone.com/forums/topic/102691-x/]Report[/url][/td][/tr]
+[tr][td]Farm plants are drawn again in every frame[/td][td]Low frame rate near a big farm[/td][td]The game draws them once and keeps the picture[/td][td]Removes the tile property Translucent[/td][td]None[/td][/tr]
+[tr][td]Servers send every farm plant every ten minutes of game time[/td][td]Big farms make the server pause[/td][td]It sends only plants that have changed[/td][td]saveData() compares a plant with what was sent last[/td][td][url=https://theindiestone.com/forums/topic/103851-x/]Report[/url][/td][/tr]
+[tr][td]Servers drop queued farm jobs[/td][td]You queue three furrows and get one[/td][td]All of them get done[/td][td]isValid() waits up to a second for the server[/td][td]None[/td][/tr]
+[tr][td]Foraging uses the odds for the night all day[/td][td]You never find some items, like sunflower heads[/td][td]By day, it uses the odds for the day[/td][td]getTimeOfDayBonus() gets true or false instead of a text[/td][td][url=https://theindiestone.com/forums/topic/101325-x/]Report[/url][/td][/tr]
+[tr][td]Foraging in the dark ignores your occupation[/td][td]Park rangers, veterans and eight others miss their bonus[/td][td]They get it[/td][td]Looks the occupation up by its name[/td][td][url=https://theindiestone.com/forums/topic/103785-x/]Report[/url][/td][/tr]
+[tr][td]15 items are misspelled in the loot tables[/td][td]Some places never have .308 boxes, car magazines and more[/td][td]They turn up where they should[/td][td]Corrects the names and calls parseDistributions()[/td][td][url=https://theindiestone.com/forums/topic/103973-x/]Report[/url][/td][/tr]
+[tr][td]Fires can burn another item than the one you click[/td][td]You click the broken bat, and the good one burns[/td][td]The one you click burns[/td][td]The menu looks for the name and not only the type[/td][td][url=https://theindiestone.com/forums/topic/103937-x/]Report[/url][/td][/tr]
+[tr][td]Open and Eat rounds a half or a quarter down to nothing[/td][td]You open the can, but eat nothing (single player)[/td][td]You eat what you picked[/td][td]Divides by 100 without rounding[/td][td][url=https://theindiestone.com/forums/topic/103179-x/]Report[/url][/td][/tr]
+[tr][td]Consolidate all stops after the first full item[/td][td]You have to start it again and again[/td][td]It goes on to the end[/td][td]runAgain() skips the item that is used up[/td][td][url=https://theindiestone.com/forums/topic/102181-x/]Report[/url][/td][/tr]
+[tr][td]Vehicle Mechanics fails at trailers and burnt cars[/td][td]You get an error and walk somewhere else[/td][td]You walk to the vehicle[/td][td]Sets the right floor before the path search[/td][td][url=https://theindiestone.com/forums/topic/104391-x/]Report[/url][/td][/tr]
+[tr][td]Belt tooltips vanish after a drive or Esc[/td][td]You can't check what's on your belt[/td][td]They come back[/td][td]ISHotbar makes a new tooltip if the old one is gone[/td][td][url=https://theindiestone.com/forums/topic/104129-x/]Report[/url][/td][/tr]
+[tr][td]The radio of race cars asks for a missing function[/td][td]An error for each race car[/td][td]No more error[/td][td]Adds Vehicles.Init.Radio()[/td][td][url=https://theindiestone.com/forums/topic/103707-x/]Report[/url][/td][/tr]
+[tr][td]Radios speak to players who are still joining[/td][td]Errors on the server[/td][td]Radios wait for them[/td][td]checkPlayer() skips players without a square[/td][td]None[/td][/tr]
+[tr][td]The masks of doctors and engineers count as hats[/td][td]You look for them in vain when you make a character[/td][td]They are in the list of masks[/td][td]Moves them from Hat to Mask[/td][td][url=https://theindiestone.com/forums/topic/104117-x/]Report[/url][/td][/tr]
+[tr][td]Dead plants claim to have seeds[/td][td]The farm window says they are in bloom[/td][td]It doesn't any more[/td][td]deadPlant() clears hasSeed, not hasSeeds[/td][td][url=https://theindiestone.com/forums/topic/103977-x/]Report[/url][/td][/tr]
+[tr][td]The headache animation for spears is misspelled[/td][td]You take one hand off the spear[/td][td]Both hands stay on it[/td][td]The AnimNode asks for Weapon, not Waepon[/td][td][url=https://theindiestone.com/forums/topic/103959-x/]Report[/url][/td][/tr][/table]
+
+[h2]Good to know[/h2]
+[list]
+[*][b]Switches:[/b] each fix has its own on the page [b]Everyday Bug Fixes[/b] of the sandbox settings, except the one for the masks. On a server, they count for everyone. In single player, you can only change them when you start a new world.
+[*][b]Add or remove it anytime:[/b] it works in your current save. It adds no items and no tiles.
+[*][b]Other mods:[/b] no Java, no replaced game files, and no known conflicts.
+[*][b]Tested:[/b] on Build 42.23, with the mod's own checks. The test in the real game is still running.
+[/list]
+
+[h2]Join in[/h2]
+Do you know another bug, or have a fix? The code is on [url=https://github.com/Logovore/Project-Zomboid-Everyday-Bug-Fixes-Mod]GitHub[/url], with a guide for contributors.
+
+[h2]Credit[/h2]
+Thanks to everyone who reported these bugs, and to The Indie Stone for creating Project Zomboid. This is an unofficial fan production for non-commercial purposes made under the [url=https://projectzomboid.com/blog/support/terms-conditions/]Indie Stone Terms[/url].
+
+[img]https://images.steamusercontent.com/ugc/11899538140510241289/79AB96233CA84C70FA92947B744F97EDFDDB0289/?imw=5000&imh=5000&ima=fit&impolicy=Letterbox&imcolor=%23000000&letterbox=false[/img]
+
+[url=https://steamcommunity.com/id/logovore/myworkshopfiles/?appid=108600][img]https://images.steamusercontent.com/ugc/12432212200762811428/60BD9B6D1DDC86C439F46893328DFBA22C798918/[/img][/url]
+
+[table][tr][td][url=https://theindiestone.com/forums/topic/103789-mod-permissions/][img]https://wsrv.nl/?url=raw.githubusercontent.com/PZ-Wiki-Modding/Archive.Project-Zomboid-Modding/main/ModPermissions/AskForPermission.png&w=114&bg=e69855[/img][/url][/td][td]

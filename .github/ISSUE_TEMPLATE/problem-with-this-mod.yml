@@ -1,0 +1,54 @@
+name: Problem with this mod
+description: Something goes wrong only while Everyday Bug Fixes is on.
+body:
+  - type: markdown
+    attributes:
+      value: Please write one issue for each problem.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What goes wrong?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can somebody else make it happen?
+      description: Write down the steps, one in each line.
+    validations:
+      required: true
+  - type: input
+    id: fix
+    attributes:
+      label: Which fix causes it?
+      description: If you can, switch the fixes off one after the other on the page "Everyday Bug Fixes" of the sandbox settings.
+  - type: dropdown
+    id: place
+    attributes:
+      label: Where does it happen?
+      options:
+        - In single player
+        - On a server
+        - In both
+        - I don't know
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions of the game and of the mod
+      placeholder: Game 42.23.0, mod 0.1.0
+    validations:
+      required: true
+  - type: textarea
+    id: other-mods
+    attributes:
+      label: Which other mods are active?
+  - type: textarea
+    id: error
+    attributes:
+      label: Error message
+      description: >-
+        If there is one, copy it from the file console.txt in your Zomboid folder. Please take out what is private, such as your user name
+        in the paths of folders.
+      render: text

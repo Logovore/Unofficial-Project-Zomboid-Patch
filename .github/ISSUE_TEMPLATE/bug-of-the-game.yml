@@ -1,0 +1,53 @@
+name: Bug of the game
+description: Something goes wrong without any mods, and Everyday Bug Fixes doesn't repair it yet.
+body:
+  - type: markdown
+    attributes:
+      value: Please write one issue for each bug. The README lists the bugs that the mod already repairs.
+  - type: textarea
+    id: bug
+    attributes:
+      label: What goes wrong?
+      description: Also say what it does to you as a player.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can somebody else make it happen?
+      description: Write down the steps, one in each line. Start in a new world if you can.
+    validations:
+      required: true
+  - type: dropdown
+    id: place
+    attributes:
+      label: Where does it happen?
+      options:
+        - In single player
+        - On a server
+        - In both
+        - I don't know
+    validations:
+      required: true
+  - type: dropdown
+    id: without-mods
+    attributes:
+      label: Does it also happen without any mods?
+      options:
+        - Yes, I have tried it
+        - I haven't tried it
+    validations:
+      required: true
+  - type: input
+    id: game-version
+    attributes:
+      label: Version of the game
+      description: The main menu shows it.
+      placeholder: 42.23.0
+    validations:
+      required: true
+  - type: input
+    id: report
+    attributes:
+      label: Link to a report
+      description: Somebody may have reported the bug already, for example on the forum of The Indie Stone.
