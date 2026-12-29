@@ -12,7 +12,8 @@ LUA_FOLDER   the mod's media/lua folder, with shared, client and server in it
 --any-loop   allow ipairs and table.insert
 
 What it reports:
-- globals that the mod defines, except a class that is stored under its own name for the game to find: _G[Class.Type] = Class
+- globals that the mod defines, except a class or a function that is stored under a name for the game to find: _G[Class.Type] = Class or
+  _G[FUNCTION_NAME] = aFunction
 - modules: a required file that is missing or returns nothing, files that require each other, and shared or server files that
   require client files (a dedicated server has none of those)
 - annotations: a named function without @param for each parameter or without @return, types and fields that are not declared, and
@@ -806,10 +807,11 @@ class Checker:
         self.bind_module(file)
         self.bind_casts(file)
 
-    def bind(self, file, body):
+    def bind(self, file, body, outer_line=None):
         """Joins the annotations with the statements below them, in this block and in those inside it."""
         for node in body:
-            tags = self.tags(file, node.line)
+            # In a function on a single line, they belong to the function and not to what is in it.
+            tags = self.tags(file, node.line) if node.line != outer_line else []
             kinds = {tag for _, tag, _ in tags}
             if node.kind in ("local", "assign") and len(node.values) == 1 and node.values[0].kind == "function":
                 target = node.variables[0] if node.kind == "local" else node.targets[0]
@@ -827,7 +829,7 @@ class Checker:
                 node.variables[0].type, node.variables[0].declared = one("class", name), True
                 node.variables[0].made = name
             for inner in self.inner_blocks(node):
-                self.bind(file, inner)
+                self.bind(file, inner, node.line)
 
     def bind_module(self, file):
         """A module's own table needs no @class. It gets one here, named after the file, so that a misspelled function is noticed."""
@@ -1228,9 +1230,11 @@ class Checker:
             return
         if target.kind == "index" and target.object.kind == "name" and target.object.name == "_G" and not target.object.variable:
             value, key = node.values[0], target.key
-            good = value.kind == "name" and key.kind == "member" and key.name == "Type" and key.object.kind == "name" and key.object.name == value.name
-            if not good:
-                self.say(self.file, line, "this makes a global. Only a class that the game looks up by its name may do that: _G[Class.Type] = Class")
+            is_class = value.kind == "name" and key.kind == "member" and key.name == "Type" and key.object.kind == "name" and key.object.name == value.name
+            is_function = value.kind == "name" and key.kind == "name" and key.variable and key.name.isupper()
+            if not is_class and not is_function:
+                self.say(self.file, line, "this makes a global. Only what the game looks up by its name may do that: _G[Class.Type] = Class "
+                                          "or _G[FUNCTION_NAME] = aFunction")
             self.type(target.key)
             return
         if target.kind == "index":

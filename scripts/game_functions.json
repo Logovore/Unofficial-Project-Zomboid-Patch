@@ -45,6 +45,15 @@
                 "OnLoadWithSprite": "85776c1f100b"
             }
         },
+        "CakeMilk": {
+            "zombie.scripting.entity.components.crafting.CraftRecipe": {
+                "Load": "cd7803ab868b",
+                "OnPostWorldDictionaryInit": "b304415f6a70"
+            },
+            "zombie.scripting.entity.components.crafting.InputScript": {
+                "OnPostWorldDictionaryInit": "f803ab43849d"
+            }
+        },
         "ClickedFuel": {
             "shared/Camping/ISCampingMenu.lua": {
                 "ISCampingMenu.isValidFuel": "6eee4f39456c",
@@ -67,9 +76,38 @@
                 "ISConsolidateDrainable:nextItem": "d5f327ea89be"
             }
         },
+        "CraftingTime": {
+            "client/Entity/ISUI/CraftRecipe/ISWidgetHandCraftControl.lua": {
+                "ISWidgetHandCraftControl:prerender": "cb24828d39b3"
+            }
+        },
         "DeadPlantSeeds": {
             "server/Farming/SPlantGlobalObject.lua": {
                 "SPlantGlobalObject:deadPlant": "881c9ebb2410"
+            }
+        },
+        "DiamondJewelry": {
+            "zombie.scripting.logic.RecipeCodeOnCreate": {
+                "scrapJewellery": "0f48872a66ad"
+            }
+        },
+        "DoubleForgeRecipe": {
+            "client/Entity/ISUI/CraftRecipe/ISTiledIconPanel.lua": {
+                "ISTiledIconPanel:setDataList": "7c844fe04be7"
+            },
+            "client/Entity/ISUI/CraftRecipe/ISRecipeScrollingListBox.lua": {
+                "ISRecipeScrollingListBox:addGroup": "0e31cf5c3105"
+            }
+        },
+        "EmptyCans": {
+            "zombie.scripting.objects.EvolvedRecipe": {
+                "addItem": "bb8913efd5cc"
+            },
+            "zombie.inventory.InventoryItem": {
+                "Use": "279fd8fa1832"
+            },
+            "shared/TimedActions/ISAddItemInRecipe.lua": {
+                "ISAddItemInRecipe:complete": "2107fb6d056b"
             }
         },
         "FallingAnimals": {
@@ -123,6 +161,21 @@
                 "SPlantGlobalObject:slugs": "51d483e79a32"
             }
         },
+        "FarmingAbundance": {
+            "server/Farming/farming_vegetableconf.lua": {
+                "getVegetablesNumber": "cdacb8393ccf"
+            }
+        },
+        "FavoriteBlowTorch": {
+            "zombie.scripting.entity.components.crafting.CraftRecipe": {
+                "Load": "cd7803ab868b",
+                "OnPostWorldDictionaryInit": "b304415f6a70"
+            },
+            "zombie.scripting.entity.components.crafting.InputScript": {
+                "OnPostWorldDictionaryInit": "f803ab43849d",
+                "allowFavorites": "297390f95c4b"
+            }
+        },
         "ForagingInTheDark": {
             "shared/Foraging/forageSystem.lua": {
                 "forageSystem.getDarknessEffectReduction": "5bfc9daee0f5"
@@ -144,9 +197,35 @@
                 "isHutchPositionOccupied": "57490c1d8e6d"
             }
         },
+        "GeneratorLoad": {
+            "zombie.iso.objects.IsoGenerator": {
+                "setSurroundingElectricity": "bcaae1113b53",
+                "update": "b30c73949752"
+            },
+            "zombie.SandboxOptions": {
+                "doesPowerGridExist": "323b9f229c9c"
+            }
+        },
         "Greenhouses": {
             "server/Farming/SFarmingSystem.lua": {
                 "SFarmingSystem:changeHealth": "fd64b23f535d"
+            }
+        },
+        "HelicopterVisits": {
+            "zombie.GameTime": {
+                "update": "21f11138514d",
+                "setHelicopterEndHour": "4e25d27a9530"
+            }
+        },
+        "IronIngots": {
+            "zombie.scripting.entity.components.crafting.InputScript": {
+                "OnPostWorldDictionaryInit": "f803ab43849d",
+                "getItems": "e1b0b617edc9"
+            }
+        },
+        "LighterRefill": {
+            "zombie.scripting.logic.RecipeCodeOnCreate": {
+                "refillLighter": "87f61bd3c3e9"
             }
         },
         "LootNames": {
@@ -160,6 +239,17 @@
             },
             "zombie.iso.IsoObject": {
                 "RemoveAttachedAnim": "d461ff45d994"
+            }
+        },
+        "MixedStacks": {
+            "client/ISUI/ISInventoryPaneContextMenu.lua": {
+                "ISInventoryPaneContextMenu.createMenu": "8e9fb535ae48"
+            }
+        },
+        "ModSettings": {
+            "client/PZAPI/ModOptions.lua": {
+                "PZAPI.ModOptions:save": "584b064b7945",
+                "PZAPI.ModOptions:load": "2b8bfd3a2618"
             }
         },
         "OpenAndEat": {
@@ -224,6 +314,62 @@
                 "ISRadioInteractions:getInstance": "865d65dc7f1d"
             }
         },
+        "RecipeContainers": {
+            "zombie.inventory.ItemUser": {
+                "UseItem": "0d93330bb267"
+            },
+            "zombie.scripting.logic.RecipeCodeOnCreate": {
+                "makeSushi": "3862264478ce"
+            },
+            "shared/Entity/TimedActions/ISHandcraftAction.lua": {
+                "ISHandcraftAction:performRecipe": "3f86aee3a943"
+            }
+        },
+        "SeedPackets": {
+            "zombie.scripting.entity.components.crafting.CraftRecipe": {
+                "Load": "cd7803ab868b",
+                "OnPostWorldDictionaryInit": "b304415f6a70"
+            },
+            "zombie.scripting.entity.components.crafting.InputScript": {
+                "OnPostWorldDictionaryInit": "f803ab43849d"
+            }
+        },
+        "SmokingUnhappiness": {
+            "zombie.scripting.logic.RecipeCodeOnEat": {
+                "consumeNicotine": "0ea549dbbd48",
+                "consumeNicotineLogic": "c5dd11c78055"
+            }
+        },
+        "SwitchOutfit": {
+            "client/ISUI/LootWindow/Handlers/MannequinSwitchOutfit.lua": {
+                "Handler:perform": "27028da0a4ba"
+            },
+            "zombie.characters.WornItems.WornItem": {
+                "isBandageOrWound": "60849b87c4a8"
+            }
+        },
+        "TailorShops": {
+            "zombie.iso.IsoWorld": {
+                "parseDistributions": "eb551e77305b"
+            }
+        },
+        "UnequipOnServer": {
+            "shared/TimedActions/ISUnequipAction.lua": {
+                "ISUnequipAction:complete": "188c602642c2"
+            }
+        },
+        "UsedUpSpices": {
+            "zombie.scripting.objects.EvolvedRecipe": {
+                "useSpice": "4b24a67a848b"
+            },
+            "zombie.inventory.types.Food": {
+                "getCurrentUses": "e8d92d2b26ea",
+                "setCurrentUses": "9e77ba26f5c3"
+            },
+            "shared/TimedActions/ISAddItemInRecipe.lua": {
+                "ISAddItemInRecipe:complete": "2107fb6d056b"
+            }
+        },
         "VehicleMechanics": {
             "client/Vehicles/TimedActions/ISPathFindAction.lua": {
                 "ISPathFindAction:start": "9ea354061aad"
@@ -231,6 +377,31 @@
             "zombie.pathfind.PathFindBehavior2": {
                 "pathToVehicleAdjacent": "5821b2fceb88",
                 "pathToLocation": "7f0c2c705a74"
+            }
+        },
+        "XpBoosts": {
+            "client/XpSystem/ISUI/ISSkillProgressBar.lua": {
+                "ISSkillProgressBar:updateTooltip": "1b23a4ec56a9"
+            },
+            "client/OptionScreens/CharacterCreationProfession.lua": {
+                "CharacterCreationProfession:drawXpBoostMap": "443227d51153"
+            },
+            "client/ISUI/PlayerStats/ISPlayerStatsUI.lua": {
+                "ISPlayerStatsUI.loadPerks": "d4dfbb3918e6"
+            },
+            "zombie.characters.IsoGameCharacter$XP": {
+                "AddXP": "4127b797f288",
+                "isSkillExcludedFromSpeedReduction": "22472262fae4",
+                "isSkillExcludedFromSpeedIncrease": "425774b5d1c3"
+            }
+        },
+        "ZombiesGettingUp": {
+            "zombie.characters.IsoZombie": {
+                "Hit": "2a528b5ac179"
+            },
+            "zombie.characters.IsoGameCharacter": {
+                "registerVariableCallbacks": "b18108ed3725",
+                "useRagdollVehicleCollision": "e36b9e988fbd"
             }
         }
     }

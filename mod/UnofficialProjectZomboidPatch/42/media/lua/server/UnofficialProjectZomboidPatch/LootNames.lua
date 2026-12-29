@@ -1,13 +1,13 @@
 -- Unofficial Project Zomboid Patch: items whose names are misspelled in the game's loot tables turn up where they should.
 --
--- When no item has the name, the game leaves the entry out without a word. This file corrects the names and lets the game read its tables
--- once more.
+-- When no item has the name, the game leaves the entry out without a word.
 
 if isClient() then return end
 
 require("Items/SuburbsDistributions")
 require("Items/ProceduralDistributions")
 require("Vehicles/VehicleDistributions")
+local LootTables = require("UnofficialProjectZomboidPatch/LootTables")
 local Switches = require("UnofficialProjectZomboidPatch/Switches")
 
 ---The right name of an item by the misspelled one.
@@ -61,15 +61,15 @@ local function correctNames(lootTable, misspelledNames, visited)
     return count
 end
 
+---@return boolean isChanged
 local function correctLootTables()
-    if not Switches.isOn("LootNames") then return end
+    if not Switches.isOn("LootNames") then return false end
 
     local misspelledNames, visited = getMisspelledNames(), {}
     local count = correctNames(SuburbsDistributions, misspelledNames, visited)
         + correctNames(ProceduralDistributions, misspelledNames, visited)
         + correctNames(VehicleDistributions, misspelledNames, visited)
-    -- The game has read its tables shortly before. That was too early for this file, because the sandbox settings weren't known yet.
-    if count > 0 then IsoWorld.parseDistributions() end
+    return count > 0
 end
 
-Events.OnInitGlobalModData.Add(correctLootTables)
+LootTables.addChange(correctLootTables)

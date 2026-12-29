@@ -102,6 +102,8 @@ function fire(name, ...)
 end
 triggerEvent = fire
 function countHandlers(name) return #(handlers[name] or {}) end
+---For handlers in the game's own files that a check doesn't need.
+function removeHandlers(name) handlers[name] = nil end
 function countAllHandlers()
     local count = 0
     for _, list in pairs(handlers) do count = count + #list end

@@ -19,6 +19,14 @@
 [*]No known conflicts
 [/list]
 
+[h2]Coding standards[/h2]
+[list]
+[*]Fixes wrap the game's functions instead of replacing them
+[*]No global names that could collide with other mods
+[*]Typed and checked against the game's own code at every update
+[*]Names, comments and messages follow the plain language principles of ISO 24495
+[/list]
+
 [h2]Contribute[/h2]
 [url=https://github.com/Logovore/Unofficial-Project-Zomboid-Patch]Join in on GitHub[/url].
 
@@ -32,36 +40,55 @@
 [*]A chicken vanishes when you put it into a full hutch
 [/list]
 
-[h3]Characters[/h3]
+[h3]Characters and combat[/h3]
 [list]
 [*]You get stuck after you fend off a bite with a knife or screwdriver
-[*]Belt tooltips vanish after a drive or Esc
-[*]The masks of doctors and engineers count as hats
+[*]A push doesn't stagger a zombie that gets up after sitting or eating
+[*]"Switch Outfit" at a mannequin goes wrong when you have a wound or a bandage
+[*]Smoking hardly helps smokers against unhappiness
 [*]The headache animation for spears never plays
+[/list]
+
+[h3]Crafting[/h3]
+[list]
+[*]A hacksaw cuts steel ingots into blocks, but not iron ingots
+[*]Silver jewelry with a diamond gives no diamond when you take it apart
+[*]You can't refill a propane torch that is marked as a favorite
+[*]"Consolidate all" stops after the first full item
+[*]Refilling a lighter can leave less in it than before
+[*]A primitive forge has a second, worse recipe for iron from a bloom
 [/list]
 
 [h3]Farming[/h3]
 [list]
 [*]For crops, it's always sunny and -1 C (30 F)
 [*]Greenhouses don't count while nobody is near
+[*]A seed packet takes 25 pumpkin or sunflower seeds, and gives back 5
 [*]Servers drop queued farm jobs
+[*]The sandbox setting "Farming Abundance" does nothing
 [*]Dead plants claim to have seeds
 [/list]
 
-[h3]Food and items[/h3]
+[h3]Food[/h3]
 [list]
-[*]A crash breaks water containers and drying racks
 [*]Fridges ignore "Electricity Shutoff: Disabled"
-[*]15 misspelled items never turn up where they should
-[*]Fires can burn another item than the one you click
+[*]The can, pot or bowl of an ingredient vanishes in nine recipes
 [*]"Open and Eat" rounds a half or a quarter down to nothing
-[*]"Consolidate all" stops after the first full item
+[*]A can of old food gives an empty can with each dish
+[*]The last bit of a spice can last forever
+[*]The batters for cakes and muffins take only cow's milk
 [/list]
 
 [h3]Foraging[/h3]
 [list]
 [*]Foraging uses the odds for the night all day
 [*]Foraging in the dark ignores your occupation
+[/list]
+
+[h3]Loot[/h3]
+[list]
+[*]15 misspelled items never turn up where they should
+[*]The tailor's shops in Muldraugh and Rosewood have the loot of any room
 [/list]
 
 [h3]Performance[/h3]
@@ -76,8 +103,22 @@
 [*]Race car radios cause an error
 [/list]
 
+[h3]Windows and menus[/h3]
+[list]
+[*]A right-click opens no menu when a stack has food and something else in it
+[*]Mods can lose their settings when you save the game's options
+[*]Belt tooltips vanish after a drive or Esc
+[*]The masks of doctors and engineers count as hats
+[*]The crafting window can show a minute too much
+[*]The XP boosts of occupations and traits show wrong numbers
+[/list]
+
 [h3]World[/h3]
 [list]
+[*]A crash breaks water containers and drying racks
+[*]The helicopter can come several times on its day (this fix is off by default)
+[*]A generator that is running when the power goes out needs next to no fuel (this fix is off by default)
+[*]Fires can burn another item than the one you click
 [*]Radios and TVs cause server errors while players are joining
 [*]A triangle of grass is left over on a road in Ekron
 [/list]

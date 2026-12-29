@@ -11,12 +11,7 @@ function getScriptManager() return { FindItem = function(_, name) return findIte
 local parsed = 0
 IsoWorld = { parseDistributions = function() parsed = parsed + 1 end }
 
--- In this order, like the game
-for _, name in pairs({ "Distribution_BagsAndContainers", "Distribution_BinJunk", "Distribution_ClosetJunk", "Distribution_CounterJunk", "Distribution_DeskJunk",
-        "Distribution_ShelfJunk", "Distribution_SideTableJunk", "Distributions", "ProceduralDistributions", "SuburbsDistributions" }) do
-    require("Items/" .. name)
-end
-require("Vehicles/VehicleDistributions")
+load(TOOLS .. "/loot_tables.lua")
 
 ---Follows ItemPickerJava, which reads the names at the odd places of "items" and "junk".
 ---@return table<string, integer> unknown how often each name without an item is there

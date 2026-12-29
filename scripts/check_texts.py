@@ -1,7 +1,7 @@
 """Checks the texts about the mod: the pages in Markdown, and the description for the Steam Workshop.
 
 README.md has the full list of the bugs, with one row for each fix. The description has only their names, in the same categories, so that
-nobody has to maintain two full lists. check_mod.py calls check() from here.
+nobody has to maintain two full lists. check_mod.py and workshop_folder.py call check() from here.
 """
 import re
 
@@ -15,16 +15,18 @@ ADDED_LINES = "\n\nWorkshop ID: 0000000000\nMod ID: UnofficialProjectZomboidPatc
 LICENSE = re.compile(r"\[table\]\[tr\]\[td\]\[url=https://theindiestone\.com/forums/topic/103789-mod-permissions/\].*\[/url\]\[/td\]\[td\]")
 
 
-def check(repository, mod, report):
-    """Reports through report(label, is_right, detail)."""
+def check(repository, mod, helpers, report):
+    """helpers are the names of the Lua files that aren't fixes. Reports through report(label, is_right, detail)."""
     pages = {name: (repository / name).read_text("utf-8") for name in MARKDOWN}
     dead_links = [f"{name}: {link}" for name in pages for link in find_dead_links(repository, pages, name)]
     report("the links in the Markdown files lead to a file or a heading", not dead_links, str(dead_links))
 
     rows = [line for line in pages["README.md"].splitlines() if is_row(line)]
-    fix_files = [path for path in sorted((mod / "42/media").rglob("*")) if is_fix(path)]
-    without_row = [path.name for path in fix_files if sum(f"]({path.relative_to(repository).as_posix()})" in row for row in rows) != 1]
-    report("the full list in README.md has one row for each fix", not without_row and len(rows) == len(fix_files), str(without_row))
+    fix_files = {path.relative_to(repository).as_posix() for path in (mod / "42/media").rglob("*") if is_fix(path, helpers)}
+    # Some bugs need two files.
+    linked = [link for row in rows for link in re.findall(r"\]\((mod/[^)]+)\)", row)]
+    wrong = sorted(fix_files ^ set(linked)) + [link for link in set(linked) if linked.count(link) > 1]
+    report("the full list in README.md has one row for each fix", not wrong, str(wrong))
 
     info = dict(line.split("=", 1) for line in (mod / "42/mod.info").read_text("utf-8").splitlines())
     versions = re.search(r"^- \*\*Version:\*\* (\S+) .*, for version (\S+) of the game$", pages["README.md"], re.M)
@@ -37,8 +39,8 @@ def is_row(line):
     return line.startswith("| ") and line.count(" | ") == 4 and "(mod/UnofficialProjectZomboidPatch/42/media/" in line
 
 
-def is_fix(path):
-    return path.suffix == ".xml" or path.suffix == ".lua" and path.stem not in ("Switches", "AnimationSwitches")
+def is_fix(path, helpers):
+    return path.suffix == ".xml" or path.suffix == ".lua" and path.stem not in helpers
 
 
 def find_dead_links(repository, pages, name):

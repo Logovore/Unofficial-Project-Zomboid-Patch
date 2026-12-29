@@ -1,7 +1,7 @@
 name=Unofficial Project Zomboid Patch
 id=UnofficialProjectZomboidPatch
 author=Logovore
-modversion=0.2.0
+modversion=0.3.0
 versionMin=42.23.0
 icon=icon.png
 poster=poster.png

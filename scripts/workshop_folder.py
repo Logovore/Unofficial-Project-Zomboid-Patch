@@ -25,6 +25,7 @@ import struct
 import sys
 from pathlib import Path
 
+import check_mod
 import check_texts
 
 REPOSITORY = Path(__file__).resolve().parent.parent
@@ -81,7 +82,7 @@ def make(folder, page):
 def find_problems(folder):
     """What the uploader would refuse, and what would look wrong on Steam."""
     problems = [f"The game doesn't know the tag {tag}." for tag in TAGS if tag not in KNOWN_TAGS]
-    check_texts.check(REPOSITORY, MOD, lambda label, is_right, detail="":
+    check_texts.check(REPOSITORY, MOD, check_mod.HELPERS, lambda label, is_right, detail="":
                       is_right or problems.append(f"This isn't true: {label}. {detail}"))
 
     preview = folder / "preview.png"

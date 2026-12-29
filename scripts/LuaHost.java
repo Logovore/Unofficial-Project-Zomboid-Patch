@@ -1,30 +1,55 @@
 import java.io.*;
 import java.lang.reflect.*;
+import java.net.MalformedURLException;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.*;
 import java.util.jar.*;
+import java.util.stream.Collectors;
 
 /**
  * Test tool only, never part of the mod. Runs Lua files in the game's own Lua interpreter, read from
  * projectzomboid.jar. No game is started.
  *
  * The Lua files get these functions:
- *   print(text)      writes a line
- *   require(name)    loads name.lua from the first of the folders that has it, once, and returns what it returns, like the game does
- *   load(path)       runs a Lua file, each time it is called
+ *   print(text)        writes a line
+ *   require(name)      loads name.lua from the first of the folders that has it, once, and returns what it returns, like the game does
+ *   load(path)         runs a Lua file, each time it is called
+ *   loadGameScripts()  reads the game's own items and recipes, see below
+ *   takeGameErrors()   returns the errors in the game's Java code since the last call, one below the other
  *
  * usage: java LuaHost <projectzomboid.jar> <folder with Lua>[;<folder>...] <file.lua>...
  */
 public class LuaHost {
     /** The game is built for a newer Java than most machines have. Its classes run on an older one too. */
     static class GameLoader extends ClassLoader {
+        final File file;
         final JarFile jar;
         final int newest = Runtime.version().feature() + 44;
 
         GameLoader(File file) throws IOException {
             super(ClassLoader.getPlatformClassLoader());
+            this.file = file;
             jar = new JarFile(file);
+        }
+
+        /** The game's jar also has programs for the screen in it, and some classes look for them there. */
+        @Override
+        protected URL findResource(String name) {
+            try {
+                return jar.getJarEntry(name) == null ? null : new URI("jar:" + file.toURI() + "!/" + name).toURL();
+            } catch (URISyntaxException | MalformedURLException e) {
+                return null;
+            }
+        }
+
+        @Override
+        protected Enumeration<URL> findResources(String name) {
+            URL resource = findResource(name);
+            return Collections.enumeration(resource == null ? List.of() : List.of(resource));
         }
 
         @Override
@@ -58,6 +83,7 @@ public class LuaHost {
     static Object env, thread;
     static Method compile, pcall;
     static final Map<String, Object> loaded = new HashMap<>();
+    static boolean hasGameScripts;
 
     static Class<?> type(String name) throws Exception {
         return Class.forName(name, true, game);
@@ -73,6 +99,15 @@ public class LuaHost {
         Field f = owner.getDeclaredField(name);
         f.setAccessible(true);
         f.set(target, value);
+    }
+
+    /** Calls a static function of the game, or one of the object that a class keeps in its field "instance". */
+    static void call(String className, String name, String... values) throws Exception {
+        Class<?>[] types = new Class<?>[values.length];
+        Arrays.fill(types, String.class);
+        Method method = type(className).getMethod(name, types);
+        Object target = Modifier.isStatic(method.getModifiers()) ? null : staticField(type(className), "instance");
+        method.invoke(target, (Object[]) values);
     }
 
     /** A Java function that Lua can call. */
@@ -136,8 +171,67 @@ public class LuaHost {
         return null;
     }
 
+    /**
+     * Reads the game's own items and recipes. This takes a few seconds. It does it as a server, because a server needs no screen and no physics.
+     * Afterwards, Lua also has the game's Java classes and functions. What the Lua files have defined themselves stays as it is.
+     * Returns a table with all of the game's functions, also those that the Lua files have replaced.
+     */
+    static Object loadGameScripts() throws Exception {
+        hasGameScripts = true;
+        Class<?> luaManager = type("zombie.Lua.LuaManager"), server = type("zombie.network.GameServer");
+        setField(server, null, "server", true);
+        // Otherwise, the game empties the table with everything that the Lua files have so far, and stops them.
+        setField(luaManager, null, "env", null);
+        setField(luaManager, null, "thread", null);
+        call("zombie.ZomboidFileSystem", "setCacheDir", Files.createTempDirectory("game").toString());
+        call("zombie.ZomboidFileSystem", "init");
+        call("zombie.Lua.LuaManager", "init");
+        call("zombie.characters.skills.PerkFactory", "init");
+        call("zombie.scripting.ScriptManager", "Load");
+        call("zombie.ZomboidFileSystem", "loadFileGuidTable");
+        // What a character needs: a body, clothes and noises
+        for (String name : List.of("HairStyles", "BeardStyles", "VoiceStyles", "OutfitManager", "PopTemplateManager"))
+            call("zombie.core.skinnedmodel.population." + name, "init");
+        setField(type("zombie.SoundManager"), null, "instance", type("zombie.DummySoundManager").getConstructor().newInstance());
+        setField(type("zombie.audio.BaseSoundBank"), null, "instance", type("zombie.audio.DummySoundBank").getConstructor().newInstance());
+        // What a character holds registers itself there.
+        setField(type("zombie.entity.GameEntityManager"), null, "engine", type("zombie.entity.Engine").getConstructor().newInstance());
+        setField(server, null, "server", false);
+
+        Object gameEnv = staticField(luaManager, "env");
+        setField(luaManager, null, "env", env);
+        setField(luaManager, null, "thread", thread);
+        Method get = type("se.krka.kahlua.vm.KahluaTable").getMethod("rawget", Object.class);
+        // This table has the functions of each Java class.
+        copyMissing(get.invoke(gameEnv, "__classmetatables"), get.invoke(env, "__classmetatables"));
+        copyMissing(gameEnv, env);
+        return gameEnv;
+    }
+
+    /** When the game's Java code fails, Lua gets no answer and goes on. The game keeps the errors in this list. */
+    @SuppressWarnings("unchecked")
+    static String takeGameErrors() throws Exception {
+        List<String> errors = (List<String>) staticField(type("se.krka.kahlua.vm.KahluaThread"), "m_errors_list");
+        String text = String.join("\n", errors);
+        errors.clear();
+        return text;
+    }
+
+    static void copyMissing(Object from, Object to) throws Exception {
+        Class<?> table = type("se.krka.kahlua.vm.KahluaTable"), iteratorType = type("se.krka.kahlua.vm.KahluaTableIterator");
+        Method get = table.getMethod("rawget", Object.class), set = table.getMethod("rawset", Object.class, Object.class);
+        Method advance = iteratorType.getMethod("advance"), key = iteratorType.getMethod("getKey"), value = iteratorType.getMethod("getValue");
+        Object iterator = table.getMethod("iterator").invoke(from);
+        while ((Boolean) advance.invoke(iterator)) {
+            if (get.invoke(to, key.invoke(iterator)) == null) set.invoke(to, key.invoke(iterator), value.invoke(iterator));
+        }
+    }
+
     public static void main(String[] args) throws Exception {
+        // The game writes its own log there. The results of the checks go to "out".
+        System.setOut(System.err);
         game = new GameLoader(new File(args[0]));
+        Thread.currentThread().setContextClassLoader(game);
         String[] folders = args[1].split(";");
         Class<?> platformType = type("se.krka.kahlua.vm.Platform"), tableType = type("se.krka.kahlua.vm.KahluaTable");
         Class<?> threadType = type("se.krka.kahlua.vm.KahluaThread");
@@ -153,6 +247,11 @@ public class LuaHost {
         define("print", a -> { out.println(a.isEmpty() ? "" : a.get(0)); return null; });
         define("require", a -> require(folders, (String) a.get(0)));
         define("load", a -> run(Paths.get((String) a.get(0))));
+        define("loadGameScripts", a -> loadGameScripts());
+        define("takeGameErrors", a -> takeGameErrors());
         for (int i = 2; i < args.length; i++) run(Paths.get(args[i]));
+        String errors = takeGameErrors();
+        // An error that a check has caught in Lua is in this list, too. So the list only counts when the game's Java code has run.
+        if (hasGameScripts && !errors.isEmpty()) out.println("FAIL the game's Java code runs without an error   " + errors.lines().limit(12).collect(Collectors.joining(" | ")));
     }
 }
