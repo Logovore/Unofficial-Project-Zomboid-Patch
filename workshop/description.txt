@@ -85,7 +85,7 @@
 [h2]Credit[/h2]
 Thanks to everyone who reported these bugs, and to The Indie Stone for creating Project Zomboid. This is an unofficial fan production for non-commercial purposes made under the [url=https://projectzomboid.com/blog/support/terms-conditions/]Indie Stone Terms[/url].
 
-[img]https://images.steamusercontent.com/ugc/11899538140510241289/79AB96233CA84C70FA92947B744F97EDFDDB0289/[/img]
+[url=https://steamcommunity.com/sharedfiles/filedetails/discussions/3865878566][img]https://images.steamusercontent.com/ugc/9358573366520982368/74F5AF35EF51970E3EEBB5AFA43734A8B48C2A31/[/img][/url]
 
 [url=https://steamcommunity.com/id/logovore/myworkshopfiles/?appid=108600][img]https://images.steamusercontent.com/ugc/12432212200762811428/60BD9B6D1DDC86C439F46893328DFBA22C798918/[/img][/url]
 
