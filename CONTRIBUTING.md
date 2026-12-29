@@ -98,6 +98,10 @@ To write your own:
 
 So a file in `server` starts with `if isClient() then return end` if only the server needs it.
 
+One fix is in another place, [registries.lua](mod/UnofficialProjectZomboidPatch/42/media/registries.lua). The game runs this file before
+it compares the files of a player with those of the server. It can't have a switch or use `require`, because the settings and the other
+Lua files come later.
+
 Please follow these rules for the code:
 
 - **Avoid globals:** a file that others need returns a local table, and they fetch it with `require`. If the game has to find a function

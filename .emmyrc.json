@@ -2,11 +2,11 @@
   "$schema": "https://raw.githubusercontent.com/EmmyLuaLs/emmylua-analyzer-rust/refs/heads/main/crates/emmylua_code_analysis/resources/schema.json",
   "workspace": {
     "library": ["$PZ_UMBRELLA"],
-    "workspaceRoots": ["mod/UnofficialProjectZomboidPatch/42/media/lua"],
+    "workspaceRoots": ["mod/UnofficialProjectZomboidPatch/42/media"],
     "ignoreDir": ["scripts"]
   },
   "runtime": {
-    "requirePattern": ["shared/?.lua", "client/?.lua", "server/?.lua"],
+    "requirePattern": ["lua/shared/?.lua", "lua/client/?.lua", "lua/server/?.lua"],
     "version": "Lua5.1"
   },
   "strict": {

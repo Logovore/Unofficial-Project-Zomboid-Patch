@@ -403,6 +403,28 @@
                 "registerVariableCallbacks": "b18108ed3725",
                 "useRagdollVehicleCollision": "e36b9e988fbd"
             }
+        },
+        "registries": {
+            "zombie.gameStates.ConnectToServerState": {
+                "receiveServerOptions": "7bc92df07a34"
+            },
+            "zombie.core.Core": {
+                "ResetLua": "eb5444bc193b"
+            },
+            "zombie.ZomboidFileSystem": {
+                "loadMods": "88fe338a6755",
+                "loadTranslationMods": "944cd98eeaf1",
+                "loadModAndRequired": "89c690993701"
+            },
+            "zombie.scripting.objects.ModRegistries": {
+                "init": "b60acebc87aa"
+            },
+            "zombie.Lua.LuaManager": {
+                "LoadDirBase": "71ccc4946700"
+            },
+            "zombie.Lua.LuaManager$GlobalObject": {
+                "getActivatedMods": "4fc1576ef602"
+            }
         }
     }
 }

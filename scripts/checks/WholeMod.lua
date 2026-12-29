@@ -1,6 +1,7 @@
 -- Test tool only, never part of the mod.
--- Loads all files of the mod together, in the game's order, and lets a world start and two days pass. check_mod.py runs this file as
--- single-player, as a dedicated server, which has no client files, and as the game of a player who has joined a server.
+-- Loads all files in the mod's folder media/lua together, in the game's order, and lets a world start and two days pass. check_mod.py runs
+-- this file as single-player, as a dedicated server, which has no client files, and as the game of a player who has joined a server.
+-- registries.lua isn't among the files, because the game runs it long before them. Its own check loads it in the same way as the game.
 
 SIDE = WHOLE_MOD_SIDE
 load(TOOLS .. "/screen.lua")
@@ -76,7 +77,7 @@ for i = 1, #MOD_FILES do
     local isDone, message = pcall(require, (MOD_FILES[i]:gsub("^%l+/", ""):gsub("%.lua$", "")))
     if not isDone then problems[#problems + 1] = MOD_FILES[i] .. ": " .. tostring(message) end
 end
-check("all " .. #MOD_FILES .. " files of the mod load without an error", #problems == 0, table.concat(problems, "\n"))
+check("all " .. #MOD_FILES .. " files in media/lua load without an error", #problems == 0, table.concat(problems, "\n"))
 
 -- ---------------------------------------------------------------- a world starts, and time passes
 local player = { variables = {} }

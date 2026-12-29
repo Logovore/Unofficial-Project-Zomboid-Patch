@@ -41,7 +41,7 @@ GAME_FUNCTIONS = SCRIPTS / "game_functions.json"
 PREFIX = "UnofficialProjectZomboidPatch"
 
 FIX_RUNS = ("without the mod", "with the fix", "with the fix off")
-# WholeMod.lua loads all files of the mod together.
+# WholeMod.lua loads all files in the mod's folder media/lua together.
 WHOLE_MOD_RUNS = ("single-player", "server", "client")
 # These files aren't fixes. The checks of the fixes that use them look at them, too.
 HELPERS = {"Switches", "AnimationSwitches", "LootTables", "RecipeInputs"}
@@ -115,7 +115,7 @@ def check_mod_info():
 
 def check_switches():
     """Each fix has a switch in the sandbox settings, with a name and an explanation."""
-    lua = {path: path.read_text("utf-8") for path in MOD_LUA.rglob("*.lua")}
+    lua = {path: path.read_text("utf-8") for path in MOD_MEDIA.rglob("*.lua")}
     used = set(re.findall(r'Switches\.isOn\("(\w+)"\)', "".join(lua.values())))
     animations = next(text for path, text in lua.items() if path.stem == "AnimationSwitches")
     used |= set(re.findall(r'^    (\w+) = "\w+",$', animations, re.M))
@@ -142,7 +142,7 @@ def check_switches():
 def check_coding_standards():
     """What the description on Steam promises about the code, as far as check_lua.py doesn't look at it."""
     replaced, colliding = [], []
-    for path in sorted(MOD_LUA.rglob("*.lua")):
+    for path in sorted(MOD_MEDIA.rglob("*.lua")):
         text = path.read_text("utf-8")
         own_tables = re.findall(r"^local (\w+) = \{\}$", text, re.M)
         for table, name in re.findall(r"^ *function (?:(\w+)[.:])?(\w+)\(", text, re.M):
@@ -266,7 +266,7 @@ def run_check(game, scratch, fix, run):
     parts = ("shared", "server") if side == "server" else ("shared", "client", "server")
     folders = ";".join(str(root / part) for part in parts for root in (game / "media" / "lua", MOD_LUA))
     start = scratch / f"{fix} {run}.lua"
-    fix_file = next(MOD_LUA.rglob(f"{fix}.lua"), None)
+    fix_file = next(MOD_MEDIA.rglob(f"{fix}.lua"), None)
     mod_files = [f"{part}/{path.relative_to(MOD_LUA / part).as_posix()}" for part in parts for path in sorted((MOD_LUA / part).rglob("*.lua"))]
     start.write_text("\n".join([
         f'FIX, RUN = "{fix}", "{"with the fix" if side else run}"',
@@ -279,8 +279,8 @@ def run_check(game, scratch, fix, run):
     # Each run is short, so Java shouldn't spend several processors on making its code faster and on cleaning up its memory.
     command = ["java", "-XX:TieredStopAtLevel=1", "-XX:+UseSerialGC", "-Djava.awt.headless=true", f"-Djava.io.tmpdir={scratch}", "-cp", str(scratch),
                "LuaHost", str(game / "projectzomboid.jar"), folders, *map(str, files)]
-    # The interpreter loads its own standard library from the folder that it is started in.
-    done = subprocess.run(command, cwd=game, capture_output=True, text=True, encoding="utf-8", timeout=900)
+    # The interpreter loads its own standard library from the folder that it is started in. The game finds no files there if "media" is a link.
+    done = subprocess.run(command, cwd=(game / "media").resolve().parent, capture_output=True, text=True, encoding="utf-8", timeout=900)
     lines = done.stdout.splitlines()
     if done.returncode != 0:
         # Java writes the first line when the computer has settings for it in the environment. The game writes the second one for each piece of

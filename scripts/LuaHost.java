@@ -20,6 +20,9 @@ import java.util.stream.Collectors;
  *   load(path)         runs a Lua file, each time it is called
  *   loadGameScripts()  reads the game's own items and recipes, see below
  *   takeGameErrors()   returns the errors in the game's Java code since the last call, one below the other
+ *   readFile(path)     returns the text of a file
+ *   writeFile(path, text)       writes a file into the folder that stands in for the player's folder "Zomboid"
+ *   loadServerMods(mods, side, setting)  loads the mods of a server that are in that folder, see below
  *
  * usage: java LuaHost <projectzomboid.jar> <folder with Lua>[;<folder>...] <file.lua>...
  */
@@ -83,7 +86,9 @@ public class LuaHost {
     static Object env, thread;
     static Method compile, pcall;
     static final Map<String, Object> loaded = new HashMap<>();
-    static boolean hasGameScripts;
+    static boolean hasGameCodeRun;
+    /** Stands in for the player's folder "Zomboid". */
+    static Path playerFolder;
 
     static Class<?> type(String name) throws Exception {
         return Class.forName(name, true, game);
@@ -102,15 +107,17 @@ public class LuaHost {
     }
 
     /** Calls a static function of the game, or one of the object that a class keeps in its field "instance". */
-    static void call(String className, String name, String... values) throws Exception {
+    static Object call(String className, String name, Object... values) throws Exception {
         Class<?>[] types = new Class<?>[values.length];
-        Arrays.fill(types, String.class);
+        for (int i = 0; i < types.length; i++) {
+            types[i] = values[i] instanceof Boolean ? boolean.class : values[i] instanceof List ? List.class : values[i].getClass();
+        }
         Method method = type(className).getMethod(name, types);
         Object target = Modifier.isStatic(method.getModifiers()) ? null : staticField(type(className), "instance");
-        method.invoke(target, (Object[]) values);
+        return method.invoke(target, values);
     }
 
-    /** A Java function that Lua can call. */
+    /** A Java function that Lua can call. When it returns an array, Lua gets several values. */
     static void define(String name, Call body) throws Exception {
         Class<?> function = type("se.krka.kahlua.vm.JavaFunction"), frame = type("se.krka.kahlua.vm.LuaCallFrame");
         Method get = frame.getMethod("get", int.class), push = frame.getMethod("push", Object.class);
@@ -133,9 +140,9 @@ public class LuaHost {
                 while (cause.getCause() != null) cause = cause.getCause();
                 throw new LuaError(name + ": " + cause);
             }
-            if (result == null) return 0;
-            push.invoke(args[0], result);
-            return 1;
+            Object[] results = result == null ? new Object[0] : result instanceof Object[] several ? several : new Object[]{result};
+            for (Object each : results) push.invoke(args[0], each);
+            return results.length;
         });
         type("se.krka.kahlua.vm.KahluaTable").getMethod("rawset", Object.class, Object.class).invoke(env, name, f);
     }
@@ -177,7 +184,7 @@ public class LuaHost {
      * Returns a table with all of the game's functions, also those that the Lua files have replaced.
      */
     static Object loadGameScripts() throws Exception {
-        hasGameScripts = true;
+        hasGameCodeRun = true;
         Class<?> luaManager = type("zombie.Lua.LuaManager"), server = type("zombie.network.GameServer");
         setField(server, null, "server", true);
         // Otherwise, the game empties the table with everything that the Lua files have so far, and stops them.
@@ -206,6 +213,53 @@ public class LuaHost {
         copyMissing(get.invoke(gameEnv, "__classmetatables"), get.invoke(env, "__classmetatables"));
         copyMissing(gameEnv, env);
         return gameEnv;
+    }
+
+    static Object writeFile(String path, String text) throws IOException {
+        if (playerFolder == null) playerFolder = Files.createTempDirectory("player");
+        Path file = playerFolder.resolve(path);
+        Files.createDirectories(file.getParent());
+        Files.writeString(file, text);
+        return null;
+    }
+
+    /**
+     * Loads the mods of a server in the same steps as the game: like the server when it starts (side "server"), or like the game of a player
+     * who joins it (side "client"). It runs the file registries.lua of each mod, and no other Lua. The setting is what the server's option
+     * "Mods" says at that moment.
+     * Returns the order of the mods, the Lua checksum, and a table with everything that the files have defined.
+     */
+    @SuppressWarnings("unchecked")
+    static Object[] loadServerMods(String mods, String side, String setting) throws Exception {
+        Class<?> luaManager = type("zombie.Lua.LuaManager"), server = type("zombie.network.GameServer"), client = type("zombie.network.GameClient");
+        boolean isServer = side.equals("server");
+        hasGameCodeRun = true;
+        setField(server, null, "server", isServer);
+        setField(client, null, "client", !isServer);
+        // Otherwise, the game empties the table with everything that the Lua files have so far, and stops them.
+        setField(luaManager, null, "env", null);
+        setField(luaManager, null, "thread", null);
+        call("zombie.ZomboidFileSystem", "setCacheDir", playerFolder.toString());
+        call("zombie.gameStates.ChooseGameInfo", "Reset");
+        call("zombie.ZomboidFileSystem", "Reset");
+        call("zombie.ZomboidFileSystem", "init");
+        call("zombie.Lua.LuaManager", "init");
+        List<String> serverMods = (List<String>) client.getField("serverMods").get(staticField(client, "instance"));
+        serverMods.clear();
+        serverMods.addAll(List.of(mods.split(";")));
+        call("zombie.ZomboidFileSystem", "loadMods", isServer ? serverMods : "client");
+        call("zombie.network.ServerOptions", "putOption", "Mods", setting);
+        call("zombie.scripting.objects.ModRegistries", "init");
+
+        call("zombie.network.NetChecksum$GroupOfFiles", "initChecksum");
+        call("zombie.Lua.LuaManager", "initChecksum");
+        for (String folder : List.of("shared", "client", "server")) call("zombie.Lua.LuaManager", "LoadDirBase", folder, true);
+        call("zombie.Lua.LuaManager", "finishChecksum");
+        Object gameEnv = staticField(luaManager, "env");
+        setField(luaManager, null, "env", env);
+        setField(luaManager, null, "thread", thread);
+        String order = String.join(";", (List<String>) call("zombie.ZomboidFileSystem", "getModIDs"));
+        return new Object[]{order, staticField(isServer ? server : client, "checksum"), gameEnv};
     }
 
     /** When the game's Java code fails, Lua gets no answer and goes on. The game keeps the errors in this list. */
@@ -249,9 +303,12 @@ public class LuaHost {
         define("load", a -> run(Paths.get((String) a.get(0))));
         define("loadGameScripts", a -> loadGameScripts());
         define("takeGameErrors", a -> takeGameErrors());
+        define("readFile", a -> Files.readString(Paths.get((String) a.get(0))));
+        define("writeFile", a -> writeFile((String) a.get(0), (String) a.get(1)));
+        define("loadServerMods", a -> loadServerMods((String) a.get(0), (String) a.get(1), (String) a.get(2)));
         for (int i = 2; i < args.length; i++) run(Paths.get(args[i]));
         String errors = takeGameErrors();
         // An error that a check has caught in Lua is in this list, too. So the list only counts when the game's Java code has run.
-        if (hasGameScripts && !errors.isEmpty()) out.println("FAIL the game's Java code runs without an error   " + errors.lines().limit(12).collect(Collectors.joining(" | ")));
+        if (hasGameCodeRun && !errors.isEmpty()) out.println("FAIL the game's Java code runs without an error   " + errors.lines().limit(12).collect(Collectors.joining(" | ")));
     }
 }
