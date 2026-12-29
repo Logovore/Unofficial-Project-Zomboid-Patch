@@ -1,4 +1,26 @@
-[b]This mod repairs bugs of the game itself[/b], and it makes big farms faster.
+[h1][u]Unofficial[/u] Project Zomboid Patch[/h1]
+
+[h2]Basically...[/h2]
+[list]
+[b]This fixes numerous [u]VANILLA ONLY[/u] bugs.[/b]
+[b]Supports Build [u]42.23[/u][/b]
+[b]Supports multiplayer[/b]
+[b]As [u]official[/u] fixes come out, it leaves those alone.[/b]
+[/list]
+
+[h2]Additional info...[/h2]
+[list]
+[*][b]Toggle[/b] fixes in sandbox settings
+[*]In single player, can only change settings when you start a new world
+[*][b]Add or remove anytime[/b]
+[*]Does [u]not[/u] add or change vanilla
+[*]Fixes that require Java simply do nothing if you don't have ZombieBuddy
+[*]No replaced game files
+[*]No known conflicts
+[/list]
+
+[h2]Contribute[/h2]
+[url=https://github.com/Logovore/Unofficial-Project-Zomboid-Patch]Join in on GitHub[/url].
 
 [table][tr][th]The bug[/th][th]What it does to you[/th][th]What the mod does[/th][th]Technically[/th][th]Report[/th][/tr]
 [tr][td]A baby animal grows up at the water's edge[/td][td]The game stops, and the save no longer loads[/td][td]Babies move to dry land first[/td][td]Moves them before grow()[/td][td][url=https://theindiestone.com/forums/topic/103517-x/]Report[/url][/td][/tr]
@@ -26,17 +48,6 @@
 [tr][td]Dead plants claim to have seeds[/td][td]The farm window says they are in bloom[/td][td]It doesn't any more[/td][td]deadPlant() clears hasSeed, not hasSeeds[/td][td][url=https://theindiestone.com/forums/topic/103977-x/]Report[/url][/td][/tr]
 [tr][td]The headache animation for spears is misspelled[/td][td]You take one hand off the spear[/td][td]Both hands stay on it[/td][td]The AnimNode asks for Weapon, not Waepon[/td][td][url=https://theindiestone.com/forums/topic/103959-x/]Report[/url][/td][/tr]
 [tr][td]Grass is left over on a road in Ekron[/td][td]It stands out at x 815, y 9673[/td][td]It's gone[/td][td]Removes the extra blend tile[/td][td]None[/td][/tr][/table]
-
-[h2]Good to know[/h2]
-[list]
-[*][b]Switches:[/b] each fix except the masks has its own in the sandbox settings. In single player, you can only change them when you start a new world.
-[*][b]Add or remove it anytime:[/b] it works in your current save. It adds no items and no tiles.
-[*][b]Other mods:[/b] no Java, no replaced game files, and no known conflicts.
-[*][b]Tested:[/b] on Build 42.23, in single player and on a server with two players.
-[/list]
-
-[h2]Join in[/h2]
-Do you know another bug, or have a fix? [url=https://github.com/Logovore/Unofficial-Project-Zomboid-Patch]Join in on GitHub[/url].
 
 [h2]Credit[/h2]
 Thanks to everyone who reported these bugs, and to The Indie Stone for creating Project Zomboid. This is an unofficial fan production for non-commercial purposes made under the [url=https://projectzomboid.com/blog/support/terms-conditions/]Indie Stone Terms[/url].

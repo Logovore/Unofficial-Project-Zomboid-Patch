@@ -53,11 +53,14 @@ def to_anchor(heading):
 
 
 def check_description(description, reports, row_count, report):
-    size = len((description + ADDED_LINES).encode())
-    # Steam can count a line break as two bytes.
-    size += (description + ADDED_LINES).count("\n")
+    text = description + ADDED_LINES
+    size = len(text.encode())
+    # A browser sends each line break as two bytes, and the game's uploader as one.
+    size_in_browser = size + text.count("\n")
     report("the description has only plain letters, because the game's uploader can't handle others", description.isascii())
     report(f"the description isn't longer than Steam allows: {size} of {MOST_BYTES} bytes", size <= MOST_BYTES)
+    if size_in_browser > MOST_BYTES:
+        print(f"     In a browser, it has {size_in_browser} bytes, so Steam refuses it there. Send it with the game's uploader.")
     report("the description ends with the license", bool(LICENSE.fullmatch(description.rpartition("\n")[2])))
     report("the tags of the description are closed", not find_open_tags(description + "[/td][/tr][/table]"), str(find_open_tags(description)))
     unknown = set(REPORT.findall(description)) - set(reports)

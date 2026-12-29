@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Puts together the folder that the game's own uploader for the Steam Workshop takes, and checks it by the uploader's rules.
 
-usage: python3 scripts/workshop_folder.py OUTPUT
+usage: python3 scripts/workshop_folder.py OUTPUT [UPLOADED]
 
 OUTPUT must not exist yet. In the folder Zomboid/Workshop, it has to be called "Unofficial Project Zomboid Patch". While Steam is
 running, the game also loads the mod from there, before it looks in Zomboid/mods. The folder gets:
@@ -10,7 +10,10 @@ running, the game also loads the mod from there, before it looks in Zomboid/mods
 - preview.png: the picture on the Workshop
 - Contents/mods: the mod
 
-Each upload replaces all of that on the page. So if somebody has changed the text on Steam, bring it back into workshop/description.txt
+UPLOADED is the folder that was uploaded last. The game has written into its workshop.txt which page on Steam belongs to the mod, and who
+can see it, and OUTPUT takes over both. Without UPLOADED, the next upload makes a second page.
+
+Each upload replaces everything on the page. So if somebody has changed the text on Steam, bring it back into workshop/description.txt
 first.
 
 The rules are those of zombie.core.znet.SteamWorkshopItem and media/WorkshopTags.txt in the game, version 42.23.0. Needs Python 3.10 or
@@ -30,9 +33,8 @@ PAGE = REPOSITORY / "workshop"
 
 TITLE = "Unofficial Project Zomboid Patch"
 TAGS = ("Build 42", "Animals", "Farming", "Food", "Multiplayer", "QoL")
+# For the first upload. After that, the folder that was uploaded says it.
 VISIBILITY = "public"
-# The number of the mod's page on Steam. Without it, an upload makes a new page. So it has to go in here after the first upload.
-ITEM = ""
 
 KNOWN_TAGS = """Build 40;Build 41;Build 42;Animals;Audio;Balance;Building;Clothing/Armor;Farming;Food;Framework;Hardmode;
 Interface;Items;Language/Translation;Literature;Map;Military;Misc;Models;Multiplayer;Pop Culture;Realistic;Silly/Fun;Skills;
@@ -43,10 +45,10 @@ MOST_PREVIEW_BYTES = 1024000
 
 
 def main():
-    if len(sys.argv) != 2:
+    if len(sys.argv) not in (2, 3):
         sys.exit(__doc__)
     folder = Path(sys.argv[1])
-    make(folder)
+    make(folder, read_page(Path(sys.argv[2])) if len(sys.argv) == 3 else {})
     problems = find_problems(folder)
     for problem in problems:
         print("PROBLEM:", problem)
@@ -55,12 +57,21 @@ def main():
     sys.exit(bool(problems))
 
 
-def make(folder):
+def read_page(uploaded):
+    """The number of the page on Steam, and who can see it."""
+    lines = (uploaded / "workshop.txt").read_text("utf-8").splitlines()
+    page = dict(line.split("=", 1) for line in lines if line.startswith(("id=", "visibility=")))
+    if not page.get("id"):
+        sys.exit(f"{uploaded / 'workshop.txt'} has no id, so nobody has uploaded this folder yet. Leave UPLOADED out for the first upload.")
+    return page
+
+
+def make(folder, page):
     folder.mkdir(parents=True)
     description = (PAGE / "description.txt").read_text("utf-8").rstrip("\n")
-    lines = ["version=1"] + ([f"id={ITEM}"] if ITEM else []) + [f"title={TITLE}"]
+    lines = ["version=1"] + ([f"id={page['id']}"] if page else []) + [f"title={TITLE}"]
     lines += [f"description={line}" for line in description.split("\n")]
-    lines += ["tags=" + ";".join(TAGS), f"visibility={VISIBILITY}"]
+    lines += ["tags=" + ";".join(TAGS), f"visibility={page.get('visibility', VISIBILITY)}"]
     (folder / "workshop.txt").write_text("\n".join(lines) + "\n", "utf-8", newline="\n")
     shutil.copytree(MOD, folder / "Contents" / "mods" / MOD.name)
     if (PAGE / "preview.png").exists():
