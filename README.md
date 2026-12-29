@@ -3,13 +3,13 @@
 The Unofficial Project Zomboid Patch is a mod. It repairs bugs of the game itself, and it makes big farms faster. This page tells you
 what the mod repairs, how to install it, how to switch a fix off, and what has been tested.
 
-- **Version:** 0.1.4 of 29 December 2026, for version 42.23.0 of the game
+- **Version:** 0.2.0 of 29 December 2026, for version 42.23.0 of the game
 - **Readers:** players, and people who run a server
 - **To report a bug or send a fix:** read [How to contribute](CONTRIBUTING.md) instead
 
 ## Overview
 
-- **What it repairs:** 21 bugs of the game, and two causes of lag near big farms. The worst of them cost you a save, an animal or
+- **What it repairs:** 23 bugs of the game, and two causes of lag near big farms. The worst of them cost you a save, an animal or
   a harvest.
 - **Where it works:** in single player and multiplayer, in new saves and in running ones.
 - **What it needs:** nothing else. It is written in Lua, without Java, and it replaces no file of the game.
@@ -37,6 +37,8 @@ switch in a server's settings.
 | The bug | What it does to you | What the mod does | Technically | Report |
 | --- | --- | --- | --- | --- |
 | A baby animal grows up at the water's edge. | The game stops, and stops again each time you load the save. | It moves babies to dry land before they grow up. | `AnimalData.grow()` fails on a water square, because the game leaves the grown animal without its data there. The mod looks at all babies when their land loads, and again before each new hour. Animals only grow up then. [BabyAnimalsOnWater.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/server/UnofficialProjectZomboidPatch/BabyAnimalsOnWater.lua) | [Report 103517](https://theindiestone.com/forums/topic/103517-x/) |
+| The game fails when an animal lands hard after a fall. | In single player, you are back in the main menu. It can come out of nowhere, for example near the church in Rosewood, where rats fall from the tower. A server gets an error and goes on. | Animals land safely from any height. | After one in four hard falls, `IsoGameCharacter.fallenOnKnees()` tears a hole into the clothes, and an animal has none. Levels in Nimble make the hole less likely, so the mod gives each animal two billion of them. The game doesn't save them. [FallingAnimals.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/server/UnofficialProjectZomboidPatch/FallingAnimals.lua) | [Report on Steam](https://steamcommunity.com/app/108600/discussions/6/837251322967281952/) |
+| A crash of the game or the server breaks water containers and drying racks. | Barrels, wells, troughs and pots on the ground lose their options and take no water, for good. | They work again as if they were new, once their land has loaded. | While land isn't loaded, the game keeps the components of these objects in `entity_data.bin`. When they are missing there, it never makes new ones. The mod does that with `GameEntityFactory`, and a joined player's game asks the server for them. [BrokenWaterContainers.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/server/UnofficialProjectZomboidPatch/BrokenWaterContainers.lua) | [Report on Steam](https://steamcommunity.com/app/108600/discussions/6/691996377956426825/) |
 | Knives and screwdrivers have no animation for fending off a bite. | You fend off the bite, and then you are stuck. | You push the zombie off and can move again. | The character goes through three animation states in a circle. The mod adds an animation for `BiteDefended` that ends it. [UnofficialProjectZomboidPatchBiteDefended.xml](mod/UnofficialProjectZomboidPatch/42/media/AnimSets/player/hitreaction-biteGeneric/UnofficialProjectZomboidPatchBiteDefended.xml), switch `KnifeDefense` | [Report 103907](https://theindiestone.com/forums/topic/103907-x/) |
 | A full hutch takes one more chicken. | The chicken is gone for good. | It stays in your hands, and your character says that the hutch is full. | `ISPutAnimalInHutch:complete()` ignores that `IsoHutch.addAnimalInside()` says no. The mod looks for a free place first. [FullHutch.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/shared/UnofficialProjectZomboidPatch/FullHutch.lua) | [Report 104363](https://theindiestone.com/forums/topic/104363-x/) |
 | For crops, it is always sunny and -1 °C (30 °F). | Most crops suffer from the cold all year. Aphids, flies and slugs never come. | Crops feel the real temperature and the real sunshine. | Farming still reads `season.currentTemp` and `getWorld():getWeather()`, which nothing updates any more. The mod sets both from the climate, before `SFarmingSystem:EveryTenMinutes()`. [FarmWeather.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/server/UnofficialProjectZomboidPatch/FarmWeather.lua) | [Report 100057](https://theindiestone.com/forums/topic/100057-x/) |
@@ -60,8 +62,8 @@ switch in a server's settings.
 | The headache animation for spears is misspelled. | You take one hand off the spear. | Both hands stay on the spear. | The game's animation asks for the variable `Waepon`. The mod adds the same animation with `Weapon`. [UnofficialProjectZomboidPatchPainHeadSpear.xml](mod/UnofficialProjectZomboidPatch/42/media/AnimSets/player/ext/UnofficialProjectZomboidPatchPainHeadSpear.xml), switch `HeadacheWithSpear` | [Report 103959](https://theindiestone.com/forums/topic/103959-x/) |
 | A triangle of grass is left over on a road in Ekron. | It catches your eye when you pass x 815, y 9673. | The triangle is gone. | The map covers this corner of the lawn twice, with grass on the road and with road on the lawn. So the grass doesn't touch the lawn any more. The mod removes it from the floor when the land loads. [MapLeftovers.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/client/UnofficialProjectZomboidPatch/MapLeftovers.lua) | None known |
 
-"Report" links to a bug report on the forum of The Indie Stone, the makers of the game. The developers have already announced a
-repair for foraging in the dark and for the radio of race cars.
+"Report" links to a bug report on the forum of The Indie Stone, the makers of the game, or on Steam. The developers have already
+announced a repair for foraging in the dark and for the radio of race cars.
 
 ## Install the mod
 
@@ -97,8 +99,8 @@ start of the game or the server.
 
 ## Use it with other mods
 
-The mod wraps functions of the game and calls the original ones. So it should get along with most other mods, but it hasn't been
-tested with many of them.
+The mod wraps functions of the game and calls the original ones, so it should get along with most other mods. It has been tested with
+twelve other mods by the same author. It hasn't been tested with mods by others.
 
 Three fixes stay off while another mod with the same repair is active:
 
@@ -110,11 +112,19 @@ Three fixes stay off while another mod with the same repair is active:
 
 When a mod sets the temperature for farming itself, `FarmWeather` leaves that value alone.
 
+[Animal Fall Crash Fix](https://steamcommunity.com/sharedfiles/filedetails/?id=3861816118) repairs the falls of animals in single
+player in another way. Both repairs should work side by side, but that hasn't been tested.
+
 ## Know the limits
 
 - **Loot:** `LootNames` can't change a container that already has its loot.
 - **Weather for crops:** `FarmWeather` repairs the temperature and the sunshine. The phase of the moon still has no effect on new
   crops ([Report 100197](https://theindiestone.com/forums/topic/100197-x/)).
+- **Broken water containers:** what was in them is lost. A well starts with 20 to 100 percent of its water, and the others are empty or
+  nearly so. The mod finds a broken pot only when it lies on the ground while its land loads. So put a pot from your bag down, leave
+  the game, and come back.
+- **Falling animals:** they survive every fall. Without the mod, a fall of four floors or more kills them. The switch counts for
+  animals that load or are born after you have changed it.
 - **Baby animals:** a baby can still stop the game if it walks onto the water from land that isn't loaded and has to grow up in that
   same moment. Babies in a trailer aren't covered either.
 - **Fridges:** when you switch `PowerShutoff` off or remove the mod, the save keeps 1,000,000 days for "Electricity Shutoff". Fridges
@@ -131,20 +141,25 @@ be gone.
 
 | Test | Result |
 | --- | --- |
-| Checks outside the game, on 29 December 2026 with version 42.23.0 | All 23 checks of the Lua files and all 13 checks of the animations pass |
+| Checks outside the game, on 29 December 2026 with version 42.23.0 | All 25 checks of the Lua files and all 13 checks of the animations pass |
 | Farm plants that the game draws in every frame | 2,371 pictures without the mod, 0 with it |
 | Messages of a server about 175 plants in 12 hours of dry weather | 12,600 without the mod, 1,348 with it |
 | The same in two hours of rain | 2,100 without the mod, 760 with it |
-| The real game in single player, with version 0.1.1 | All 29 checks pass |
-| The real game on a server with two players, with version 0.1.1 | All 55 checks pass, also after a player has left and come back, and after a restart |
-| The corner in Ekron in the real game, with version 0.1.2 | The triangle is there with the switch off, and gone with it on |
-| Time that the mod takes for each piece of land that loads | About 2 microseconds, and up to 83 with water and 41 animals |
+| The real game in single player, with version 0.1.4 and seven other mods | All 28 checks pass |
+| The real game on a server with two players, with version 0.1.4 and seven other mods | All 58 checks pass, also after a player has left and come back, and after a restart |
+| The same with version 0.1.2 and twelve other mods | 53 of 54 checks passed at once, and the last one after the test was corrected. An error in the log came from the mod, and version 0.1.4 repairs it |
+| 2,000 hard landings of animals in the real game, with version 0.2.0 | 499 errors without the fix, none with it |
+| 30 cows that fall in the real game, with version 0.2.0 | Without the fix, the game goes back to the main menu in single player, and a server with two players gets five errors. With it, all cows land without an error |
+| Water containers in the real game, with version 0.2.0, in single player and on a server with two players | Without the fix, none of them takes water any more after their file is gone. With it, all of them do, for the server and for both players |
+| Drying racks in the real game, with version 0.2.0, in single player | Without the fix, they are useless after their file is gone. With it, they work |
+| Time that the mod takes for each piece of land that loads in the real game | About 0.14 milliseconds |
 
-In the real game, most checks look at the bug with the fix off as well. These things haven't been tested:
+In the real game, most checks look at the bug with the fix off as well. The fixes from before version 0.2.0 haven't changed since
+version 0.1.4. These things haven't been tested:
 
-- **Other mods:** the mod together with other mods, or with Lighter Farms
-- **On a server:** the fixes for the knife, the headache with a spear, baby animals at the water's edge, and the masks. They have only been
-  tried in single player.
+- **Mods by others:** all other mods in the tests are by the same author.
+- **A real crash:** the tests take away the file `entity_data.bin`, which a crash can leave without its newest data.
+- **Drying racks on a server:** they have only been tried in single player.
 - **Frame rate:** how much faster the game is near a big farm. The checks count the pictures instead.
 - **Controllers:** everything was done with mouse and keyboard.
 

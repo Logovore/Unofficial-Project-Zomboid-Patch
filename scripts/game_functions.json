@@ -17,6 +17,34 @@
                 "ISToolTipInv:prerender": "c0eb2adabc27"
             }
         },
+        "BrokenWaterContainers": {
+            "zombie.entity.GameEntityManager": {
+                "RegisterEntity": "967fb711261f",
+                "UnregisterEntity": "f5a70e676d27"
+            },
+            "zombie.entity.GameEntityFactory": {
+                "CreateIsoEntityFromCellLoading": "272a5dcb7b75",
+                "createEntity": "0e1aea134cdc",
+                "AddComponent": "dc54784b7b51"
+            },
+            "zombie.entity.GameEntity": {
+                "sendRequestSyncGameEntity": "14db163a1fd4",
+                "receiveRequestSyncGameEntity": "b79c52afafe9",
+                "receiveSyncEntity": "c6865c28d27a"
+            },
+            "zombie.iso.objects.IsoFeedingTrough": {
+                "createFluidContainer": "92d738b00924",
+                "addToWorld": "13bbd8a751fe",
+                "onRemoveFood": "1267e9fbfd3c"
+            },
+            "zombie.iso.objects.IsoWorldInventoryObject": {
+                "load": "e5eac3c055ac"
+            },
+            "zombie.Lua.MapObjects": {
+                "loadGridSquare": "5743077efbc5",
+                "OnLoadWithSprite": "85776c1f100b"
+            }
+        },
         "ClickedFuel": {
             "shared/Camping/ISCampingMenu.lua": {
                 "ISCampingMenu.isValidFuel": "6eee4f39456c",
@@ -42,6 +70,18 @@
         "DeadPlantSeeds": {
             "server/Farming/SPlantGlobalObject.lua": {
                 "SPlantGlobalObject:deadPlant": "881c9ebb2410"
+            }
+        },
+        "FallingAnimals": {
+            "zombie.characters.IsoGameCharacter": {
+                "handleLandingImpact": "61412285964e",
+                "fallenOnKnees": "6294a1e70d12",
+                "addHole": "75abab310481",
+                "setPerkLevelDebug": "7ee0f7556e4f",
+                "getPerkLevel": "1fb95a16f5ef"
+            },
+            "zombie.characterTextures.BloodClothingType": {
+                "addHole": "cd8ede0da47d"
             }
         },
         "FarmDrawing": {

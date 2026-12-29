@@ -72,6 +72,14 @@ option UnofficialProjectZomboidPatch.BabyAnimalsOnWater
     translation = UnofficialProjectZomboidPatch_BabyAnimalsOnWater,
 }
 
+option UnofficialProjectZomboidPatch.FallingAnimals
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_FallingAnimals,
+}
+
 option UnofficialProjectZomboidPatch.FullHutch
 {
     type = boolean,
@@ -126,6 +134,14 @@ option UnofficialProjectZomboidPatch.ConsolidateAll
     default = true,
     page = UnofficialProjectZomboidPatch,
     translation = UnofficialProjectZomboidPatch_ConsolidateAll,
+}
+
+option UnofficialProjectZomboidPatch.BrokenWaterContainers
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_BrokenWaterContainers,
 }
 
 option UnofficialProjectZomboidPatch.VehicleMechanics

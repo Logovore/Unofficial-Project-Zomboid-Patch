@@ -21,6 +21,10 @@ TileGeometryManager = { getInstance = function() return {
     getTileProperty = function() return "true" end,
     setTileProperty = function() changedTiles = changedTiles + 1 end,
 } end }
+require("FeedingTrough/Definitions/FeedingTroughDefinitions")
+local watchedTiles = 0
+MapObjects = { OnLoadWithSprite = function(sprites) watchedTiles = watchedTiles + (type(sprites) == "table" and #sprites or 1) end }
+SpriteConfigManager = { GetObjectInfoList = function() return javaList({}) end }
 local shutoff = 2147483647
 local getOptions = getSandboxOptions
 function getSandboxOptions()
@@ -57,7 +61,7 @@ function player:setVariable(name, value) self.variables[name] = value end
 local function startWorld()
     fire("OnGameBoot")
     if SIDE ~= "client" then for _, name in pairs({ "OnPreDistributionMerge", "OnDistributionMerge", "OnPostDistributionMerge" }) do fire(name) end end
-    if SIDE ~= "server" then fire("OnLoadedTileDefinitions") end
+    fire("OnLoadedTileDefinitions")
     fire("OnInitGlobalModData")
     if SIDE ~= "server" then fire("OnCreatePlayer", 0, player) end
 end
@@ -66,6 +70,7 @@ if SIDE ~= "server" then
     check("the big farms are ready for the screen", changedTiles > 1000, changedTiles)
     check("the player can defend with a knife", player.variables.UnofficialProjectZomboidPatchNoKnifeDefense == false)
 end
+check("the feeding troughs are watched on every side", watchedTiles > 20, watchedTiles)
 check("the power stays on", shutoff == 1000000, shutoff)
 check("only the side with the loot tables corrects them", isParsed == (SIDE ~= "client"))
 
