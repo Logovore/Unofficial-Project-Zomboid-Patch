@@ -292,8 +292,11 @@ def run_check(game, scratch, fix, run):
         f"MOD_FILES = {to_lua_list(mod_files)}",
     ]) + "\n", "utf-8")
     files = [scratch / "game_data.lua", start, SCRIPTS / "stand_ins.lua", CHECKS / f"{fix}.lua"]
+    # The game unpacks a library into the folder for temporary files. If two runs did that in the same folder at the same moment, Java could crash.
+    own_folder = scratch / f"{fix} {run}"
+    own_folder.mkdir()
     # Each run is short, so Java shouldn't spend several processors on making its code faster and on cleaning up its memory.
-    command = ["java", "-XX:TieredStopAtLevel=1", "-XX:+UseSerialGC", "-Djava.awt.headless=true", f"-Djava.io.tmpdir={scratch}", "-cp", str(scratch),
+    command = ["java", "-XX:TieredStopAtLevel=1", "-XX:+UseSerialGC", "-Djava.awt.headless=true", f"-Djava.io.tmpdir={own_folder}", "-cp", str(scratch),
                "LuaHost", str(game / "projectzomboid.jar"), folders, *map(str, files)]
     # The interpreter loads its own standard library from the folder that it is started in.
     done = subprocess.run(command, cwd=game, capture_output=True, text=True, encoding="utf-8", timeout=900)
