@@ -1,7 +1,7 @@
 """Checks the texts about the mod: the pages in Markdown, and the description for the Steam Workshop.
 
 README.md has the full list of the bugs, with one row for each fix. The description has only their names, in the same categories, so that
-nobody has to maintain two full lists. check_mod.py calls check() from here.
+nobody has to maintain two full lists. check_mod.py and workshop_folder.py call check() from here.
 """
 import re
 
