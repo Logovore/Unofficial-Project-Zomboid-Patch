@@ -115,7 +115,7 @@ Two columns need an explanation:
 
 | The bug | What it does to you | What the mod does | Technically | Report |
 | --- | --- | --- | --- | --- |
-| A translation or an add-on in your main menu can get you kicked from servers | The loading screen says "File doesn't exist on the client", although you have the same files as the server. You have to restart the game. | You get in, and your translation still works. The server needs this mod for that. | `ZomboidFileSystem.loadTranslationMods()` loads mods that have nothing but texts, or no files at all, before the server's mods. It also loads the mods that they require, so these get ahead of their place. The Lua checksum depends on the order of the mods, so it no longer matches. The mod restores the server's order before the game makes the checksum. [registries.lua](mod/UnofficialProjectZomboidPatch/42/media/registries.lua), no switch | None known |
+| A translation or an add-on in your main menu can get you kicked from servers | The loading screen says "File doesn't exist on the client" or "File doesn't exist on the server", although you have the same files as the server. You have to restart the game. | You get in, and your translation still works. The server needs this mod for that. | `ZomboidFileSystem.loadTranslationMods()` loads mods that have nothing but texts, or no files at all, before the server's mods. It also loads the mods that they require, so these get ahead of their place. The Lua checksum depends on the order of the mods, so it no longer matches. The mod restores the server's order before the game makes the checksum. [registries.lua](mod/UnofficialProjectZomboidPatch/42/media/registries.lua), no switch | None known |
 
 ### Performance
 
@@ -252,6 +252,8 @@ be gone.
 | Farm plants that the game draws in every frame | 2,371 pictures without the mod, 0 with it |
 | Messages of a server about 175 plants in 12 hours of dry weather | 12,600 without the mod, 1,348 with it |
 | The same in two hours of rain | 2,100 without the mod, 760 with it |
+| Joining a server with translations and add-ons in the main menu, outside the game | Without the mod, the server kicks the player in 17 of 22 cases. With it, that happens only in the one case that [the limits](#know-the-limits) describe |
+| The same with the add-ons of Improved Hair Menu and More Traits Definitive Edition | Without the mod, the server kicks the player in 4 of 4 cases. With it, in none |
 | The real game in single player, with version 0.3.0 and seven other mods | 83 of 91 checks passed at once, and the other 8 after the test was corrected |
 | The real game on a server with two players, with version 0.3.0 | 102 of 111 checks passed at once, and the other 9 after corrections: 8 in the test, and 1 in a text of the mod. The fix for XP boosts came later, and all its checks passed at once |
 | The same with version 0.2.0 and seven other mods | 75 of 76 checks passed at once, and the last one after the test was corrected. They also pass after a player has left and come back, and after a restart |
