@@ -6,7 +6,7 @@ folder of Umbrella in the environment variable PZ_UMBRELLA, and the settings in 
 
 usage: check_lua.py LUA_FOLDER [--game GAME_FOLDER] [--uses LUA_FOLDER]... [--any-loop]
 
-LUA_FOLDER   the mod's media/lua folder, with shared, client and server in it
+LUA_FOLDER   the mod's media/lua folder, with shared, client and server in it. If media/registries.lua is there, it is checked, too
 --game       the game's folder. With it, the names and the types of the game's Lua and Java are checked too
 --uses       the media/lua folder of another mod whose modules this one requires (for addons)
 --any-loop   allow ipairs and table.insert
@@ -674,8 +674,8 @@ class Checker:
         self.annotated = 0
         self.own = {}
         for root in [*map(Path, uses), Path(folder)]:
-            for path in sorted(root.rglob("*.lua")):
-                name = path.relative_to(root).as_posix()
+            for path in [*sorted(root.rglob("*.lua")), *root.parent.glob("registries.lua")]:
+                name = path.relative_to(root if path.is_relative_to(root) else root.parent).as_posix()
                 self.files[name] = Lua(path.read_text("utf-8"), name)
                 self.own[name] = root == Path(folder)
         self.by_module = {name.split("/", 1)[-1][:-4].lower(): name for name in self.files if "/" in name}

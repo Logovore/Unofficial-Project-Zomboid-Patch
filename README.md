@@ -10,7 +10,7 @@ what the mod repairs, how to install it, how to switch a fix on or off, and what
 
 ## Overview
 
-- **What it repairs:** 44 bugs of the game, and two causes of lag near big farms. The worst of them cost you a save, an animal or
+- **What it repairs:** 45 bugs of the game, and two causes of lag near big farms. The worst of them cost you a save, an animal or
   a harvest.
 - **Where it works:** in single player and multiplayer, in new saves and in running ones.
 - **What it needs:** nothing else. It is written in Lua, and it replaces no file of the game. If a later fix needs Java, it will use the
@@ -18,7 +18,7 @@ what the mod repairs, how to install it, how to switch a fix on or off, and what
 - **What it leaves alone:** it adds no items, no recipes and no tiles.
 - **What it does to the difficulty:** two fixes change it, so they are off by default. With `GeneratorLoad`, a generator always needs
   its normal fuel once the power is out. With `HelicopterVisits`, the helicopter comes only once on its day.
-- **What you can choose:** each fix has its own switch, except the one for the masks.
+- **What you can choose:** each fix has its own switch, except the ones for the masks and for joining a server.
 - **Why it is unofficial:** a player makes it, and not The Indie Stone, who make the game.
 
 Contents:
@@ -35,8 +35,9 @@ Contents:
 ## What the mod repairs
 
 The bugs are sorted into categories: [Animals](#animals), [Characters and combat](#characters-and-combat), [Crafting](#crafting),
-[Farming](#farming), [Food](#food), [Foraging](#foraging), [Loot](#loot), [Performance](#performance), [Vehicles](#vehicles),
-[Windows and menus](#windows-and-menus) and [World](#world). In each category, the worst bugs come first.
+[Farming](#farming), [Food](#food), [Foraging](#foraging), [Loot](#loot), [Multiplayer](#multiplayer),
+[Performance](#performance), [Vehicles](#vehicles), [Windows and menus](#windows-and-menus) and [World](#world). In each category,
+the worst bugs come first.
 
 Two columns need an explanation:
 
@@ -109,6 +110,12 @@ Two columns need an explanation:
 | --- | --- | --- | --- | --- |
 | 15 misspelled items never turn up where they should | Some places never have boxes of .308 rounds, car magazines, books about flint knapping and more. | They turn up where the game means them to. | The loot tables have wrong names for these items, and the game skips them without a word. The mod corrects the names and lets the game read its tables again with `IsoWorld.parseDistributions()`. [LootNames.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/server/UnofficialProjectZomboidPatch/LootNames.lua) | [Report 103973](https://theindiestone.com/forums/topic/103973-x/) |
 | The tailor's shops in Muldraugh and Rosewood have the loot of any room | You find hardly anything there that a tailor needs. | Their shelves and boxes have fabric, dyes and a tailor's tools. | The map calls their rooms `tailorworkshop` and `tailorstorage`, but the loot tables know only `tailoringworkshop`. The mod adds the two names. [TailorShops.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/server/UnofficialProjectZomboidPatch/TailorShops.lua) | [Report 102435](https://theindiestone.com/forums/topic/102435-x/) |
+
+### Multiplayer
+
+| The bug | What it does to you | What the mod does | Technically | Report |
+| --- | --- | --- | --- | --- |
+| A translation or an add-on in your main menu can get you kicked from servers | The loading screen says "File doesn't exist on the client" or "File doesn't exist on the server", although you have the same files as the server. You have to restart the game. | You get in, and your translation still works. The server needs this mod for that. | `ZomboidFileSystem.loadTranslationMods()` loads mods that have nothing but texts, or no files at all, before the server's mods. It also loads the mods that they require, so these get ahead of their place. The Lua checksum depends on the order of the mods, so it no longer matches. The mod restores the server's order before the game makes the checksum. [registries.lua](mod/UnofficialProjectZomboidPatch/42/media/registries.lua), no switch | None known |
 
 ### Performance
 
@@ -227,6 +234,10 @@ player in another way. Both repairs should work side by side, but that hasn't be
   go on working, because no save lasts that long.
 - **Masks:** `CharacterMasks` has no switch, because you can create a character before the game knows the sandbox settings.
 - **XP boosts:** when you create a character in the main menu, `XpBoosts` is always on. The game doesn't know the sandbox settings yet.
+- **Joining a server:** `registries.lua` has no switch, because the game runs it before the server's sandbox settings arrive. It works
+  only on servers that have this mod. It can't help when two of the server's mods have a file with the same path, and your translation
+  changes the order of the two. Then switch the translation off in the main menu before you join. If your translation requires a mod
+  that the server doesn't have, your skill window can show a skill of that mod. It stays at 0.
 - **Loot names without an item:** five names in the loot tables don't belong to any item of the game, so the mod leaves them out:
   `Antlers`, `FishingTackle`, `FishingTackle2`, `KnifeSmall` and `WoodenCrucibleMold`.
 
@@ -238,10 +249,13 @@ be gone.
 
 | Test | Result |
 | --- | --- |
-| Checks outside the game, on 29 December 2026 with version 42.23.0 | All 47 checks of the Lua files and all 13 checks of the animations pass |
+| Checks outside the game, on 29 December 2026 with version 42.23.0 | All 48 checks of the Lua files and all 13 checks of the animations pass |
 | Farm plants that the game draws in every frame | 2,371 pictures without the mod, 0 with it |
 | Messages of a server about 175 plants in 12 hours of dry weather | 12,600 without the mod, 1,348 with it |
 | The same in two hours of rain | 2,100 without the mod, 760 with it |
+| Joining a server with translations and add-ons in the main menu, outside the game | Without the fix, the server kicks the player in 17 of 22 cases. With it, that happens only in the one case that [the limits](#know-the-limits) describe |
+| The same with the add-ons of Improved Hair Menu and More Traits Definitive Edition | Without the fix, the server kicks the player in 4 of 4 cases. With it, in none |
+| The same in the real game, on a server with two players and small test mods | Without the fix, 4 of 6 joins end with a kick. With it, all 8 joins work |
 | The real game in single player, with version 0.3.0 and seven other mods | 83 of 91 checks passed at once, and the other 8 after the test was corrected |
 | The real game on a server with two players, with version 0.3.0 | 102 of 111 checks passed at once, and the other 9 after corrections: 8 in the test, and 1 in a text of the mod. The fix for XP boosts came later, and all its checks passed at once |
 | The same with version 0.2.0 and seven other mods | 75 of 76 checks passed at once, and the last one after the test was corrected. They also pass after a player has left and come back, and after a restart |
@@ -266,6 +280,7 @@ In the real game, most checks look at the bug with the fix off as well. These th
 | --- | --- |
 | [mod/UnofficialProjectZomboidPatch](mod/UnofficialProjectZomboidPatch) | The mod, as the game loads it. |
 | [mod/UnofficialProjectZomboidPatch/42/media/lua](mod/UnofficialProjectZomboidPatch/42/media/lua) | One file for each fix. Each of them starts with a comment that explains the bug and the fix. |
+| [mod/UnofficialProjectZomboidPatch/42/media/registries.lua](mod/UnofficialProjectZomboidPatch/42/media/registries.lua) | The fix for joining a server. The game runs this file before all other Lua files. |
 | [mod/UnofficialProjectZomboidPatch/42/media/AnimSets](mod/UnofficialProjectZomboidPatch/42/media/AnimSets) | The two fixes that are animations. |
 | [scripts](scripts) | The checks, the script that puts the folder for the Workshop upload together, and the one that draws the pictures. They aren't part of the mod. |
 | [workshop](workshop) | The text and the picture for the mod's page on the Steam Workshop. |

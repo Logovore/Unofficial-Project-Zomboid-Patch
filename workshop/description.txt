@@ -91,6 +91,11 @@
 [*]The tailor's shops in Muldraugh and Rosewood have the loot of any room
 [/list]
 
+[h3]Multiplayer[/h3]
+[list]
+[*]A translation or an add-on in your main menu can get you kicked from servers
+[/list]
+
 [h3]Performance[/h3]
 [list]
 [*]Farm plants are drawn again in every frame
