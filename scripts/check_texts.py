@@ -1,12 +1,12 @@
 """Checks the texts about the mod: the pages in Markdown, and the description for the Steam Workshop.
 
-The table in README.md needs a row for each fix. The description has the same table in a shorter form, because Steam takes 8,000 bytes at
-most. It is only complete again when a new version gets ready for the Workshop. check_mod.py calls check() from here.
+README.md has the full list of the bugs, with one row for each fix. The description has only their names, in the same categories, so that
+nobody has to maintain two full lists. check_mod.py calls check() from here.
 """
 import re
 
 MARKDOWN = ("README.md", "CONTRIBUTING.md", "LICENSE.md")
-REPORT = re.compile(r"https://theindiestone\.com/forums/topic/(\d+)-x/")
+README_ON_GITHUB = "https://github.com/Logovore/Unofficial-Project-Zomboid-Patch#"
 
 MOST_BYTES = 8000
 # The game's uploader adds these two lines to the description. A number on the Workshop has ten digits.
@@ -21,16 +21,20 @@ def check(repository, mod, report):
     dead_links = [f"{name}: {link}" for name in pages for link in find_dead_links(repository, pages, name)]
     report("the links in the Markdown files lead to a file or a heading", not dead_links, str(dead_links))
 
-    rows = [line for line in pages["README.md"].splitlines() if line.startswith("| ") and "(mod/UnofficialProjectZomboidPatch/42/media/" in line]
-    rows = [row for row in rows if row.count(" | ") == 4]
+    rows = [line for line in pages["README.md"].splitlines() if is_row(line)]
     fix_files = [path for path in sorted((mod / "42/media").rglob("*")) if is_fix(path)]
     without_row = [path.name for path in fix_files if sum(f"]({path.relative_to(repository).as_posix()})" in row for row in rows) != 1]
-    report("the table in README.md has one row for each fix", not without_row and len(rows) == len(fix_files), str(without_row))
+    report("the full list in README.md has one row for each fix", not without_row and len(rows) == len(fix_files), str(without_row))
 
     info = dict(line.split("=", 1) for line in (mod / "42/mod.info").read_text("utf-8").splitlines())
     versions = re.search(r"^- \*\*Version:\*\* (\S+) .*, for version (\S+) of the game$", pages["README.md"], re.M)
     report("README.md has the versions from mod.info", versions and versions.groups() == (info["modversion"], info["versionMin"]), str(versions))
-    check_description((repository / "workshop/description.txt").read_text("utf-8").rstrip("\n"), REPORT.findall("\n".join(rows)), len(rows), report)
+    check_description((repository / "workshop/description.txt").read_text("utf-8").rstrip("\n"), pages["README.md"], report)
+
+
+def is_row(line):
+    """Whether the line is a bug in the full list."""
+    return line.startswith("| ") and line.count(" | ") == 4 and "(mod/UnofficialProjectZomboidPatch/42/media/" in line
 
 
 def is_fix(path):
@@ -52,23 +56,46 @@ def to_anchor(heading):
     return re.sub(r"[^\w\- ]", "", heading.lower()).replace(" ", "-")
 
 
-def check_description(description, reports, row_count, report):
+def check_description(description, readme, report):
     text = description + ADDED_LINES
-    size = len(text.encode())
-    # A browser sends each line break as two bytes, and the game's uploader as one.
-    size_in_browser = size + text.count("\n")
+    # A browser sends each line break as two bytes. The game's uploader sends one, but the text should fit on Steam's web page too.
+    size = len(text.encode()) + text.count("\n")
     report("the description has only plain letters, because the game's uploader can't handle others", description.isascii())
     report(f"the description isn't longer than Steam allows: {size} of {MOST_BYTES} bytes", size <= MOST_BYTES)
-    if size_in_browser > MOST_BYTES:
-        print(f"     In a browser, it has {size_in_browser} bytes, so Steam refuses it there. Send it with the game's uploader.")
     report("the description ends with the license", bool(LICENSE.fullmatch(description.rpartition("\n")[2])))
     report("the tags of the description are closed", not find_open_tags(description + "[/td][/tr][/table]"), str(find_open_tags(description)))
-    unknown = set(REPORT.findall(description)) - set(reports)
-    report("the description links only to reports that README.md has too", not unknown, str(unknown))
-    # The head of the table and the license have a row each.
-    count = description.count("[tr]") - 2
-    if count != row_count:
-        print(f"     The description has {count} of the {row_count} bugs in README.md. Complete it before the next upload to the Workshop.")
+
+    headings = [to_anchor(heading) for heading in re.findall(r"^#+ (.+)$", readme, re.M)]
+    links = re.findall(re.escape(README_ON_GITHUB) + r"([^\]]+)\]", description)
+    report("the description links to a heading of README.md", links and set(links) <= set(headings), str(links))
+
+    full_list = list(read_full_list(readme))
+    short_list = list(read_short_list(description))
+    differences = [f"only in README.md: {bug}" for bug in full_list if bug not in short_list]
+    differences += [f"only in description.txt: {bug}" for bug in short_list if bug not in full_list]
+    report("the description has the same bugs as README.md, in the same order", full_list and full_list == short_list,
+           "; ".join(differences) or "only the order is different")
+
+
+def read_full_list(readme):
+    """The category and the name of each bug in README.md."""
+    category = None
+    for line in readme.splitlines():
+        if line.startswith("### "):
+            category = line.removeprefix("### ")
+        elif is_row(line):
+            # The uploader can't handle the degree sign.
+            yield category, line.removeprefix("| ").split(" | ")[0].replace("°", "")
+
+
+def read_short_list(description):
+    """The category and the name of each bug in the description. Only the categories have small headings there."""
+    category = None
+    for line in description.splitlines():
+        if line.startswith(("[h2]", "[h3]")):
+            category = line[4:-5] if line.startswith("[h3]") else None
+        elif line.startswith("[*]") and category:
+            yield category, line.removeprefix("[*]")
 
 
 def find_open_tags(text):

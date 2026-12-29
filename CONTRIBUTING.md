@@ -41,7 +41,8 @@ A fix belongs in this mod if all of this is true:
 - **It repairs the game itself:** the bug happens in the current version of the game, without any mods.
 - **It matters to players:** the bug costs them something, stands in their way, or causes errors.
 - **It only repairs:** it adds no content, and it doesn't change the balance or a decision of the developers.
-- **It is written in Lua, or it is an animation file:** a fix that needs Java can't go in at the moment. Please open an issue for it.
+- **It is written in Lua, or it is an animation file:** a fix that needs Java can't go in yet, so please open an issue for it. Later,
+  such a fix will use the mod ZombieBuddy, and do nothing without it.
 - **It is safe for saves:** players can add it to a running save, and take it out again.
 - **It is yours to share:** it contains no files of the game, and nothing from another mod without the permission of its author.
 
@@ -83,7 +84,9 @@ To write your own:
 6. Make sure that the fix does no harm when an update of the game has repaired the bug.
 7. Add the switch to [sandbox-options.txt](mod/UnofficialProjectZomboidPatch/42/media/sandbox-options.txt), and its name and
    explanation to [Sandbox.json](mod/UnofficialProjectZomboidPatch/42/media/lua/shared/Translate/EN/Sandbox.json).
-8. Add a row for the bug to the table in the [README](README.md#what-the-mod-repairs). Logovore adds it to the text for the Workshop.
+8. Add a row for the bug to its category in the [README](README.md#what-the-mod-repairs). This is the full list.
+9. Add only the name of the bug to the same category in [description.txt](workshop/description.txt), the text for the Steam Workshop.
+   The name has to be the same in both files.
 
 | Folder | Where the game loads it |
 | --- | --- |
@@ -152,7 +155,7 @@ The script has only run on Linux so far. If you can't run it, say so in the pull
 
 ## Open a pull request
 
-Send one fix in each pull request. The template asks for the same facts as the table in the README:
+Send one fix in each pull request. The template asks for the same facts as the list in the README:
 
 - the bug, and what it does to players
 - what the fix does, in plain words and technically

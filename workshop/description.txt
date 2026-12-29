@@ -22,32 +22,65 @@
 [h2]Contribute[/h2]
 [url=https://github.com/Logovore/Unofficial-Project-Zomboid-Patch]Join in on GitHub[/url].
 
-[table][tr][th]The bug[/th][th]What it does to you[/th][th]What the mod does[/th][th]Technically[/th][th]Report[/th][/tr]
-[tr][td]A baby animal grows up at the water's edge[/td][td]The game stops, and the save no longer loads[/td][td]Babies move to dry land first[/td][td]Moves them before grow()[/td][td][url=https://theindiestone.com/forums/topic/103517-x/]Report[/url][/td][/tr]
-[tr][td]The game fails when an animal lands hard[/td][td]In single player, you are back in the main menu[/td][td]Animals land safely[/td][td]Levels in Nimble keep them from addHole()[/td][td][url=https://steamcommunity.com/app/108600/discussions/6/837251322967281952/]Report[/url][/td][/tr]
-[tr][td]A crash breaks water containers and drying racks[/td][td]Barrels, wells, troughs and pots take no water[/td][td]They work again, like new[/td][td]Makes new components when their land loads[/td][td][url=https://steamcommunity.com/app/108600/discussions/6/691996377956426825/]Report[/url][/td][/tr]
-[tr][td]No defense animation for knives and screwdrivers[/td][td]You fend off a bite and get stuck[/td][td]You can move again[/td][td]Adds an AnimNode for BiteDefended[/td][td][url=https://theindiestone.com/forums/topic/103907-x/]Report[/url][/td][/tr]
-[tr][td]A full hutch takes one more chicken[/td][td]The chicken is gone for good[/td][td]It stays in your hands[/td][td]complete() checks for room first[/td][td][url=https://theindiestone.com/forums/topic/104363-x/]Report[/url][/td][/tr]
-[tr][td]For crops, it's always sunny and -1 C (30 F)[/td][td]Most crops suffer all year, and pests never come[/td][td]Crops feel the real weather[/td][td]Sets season.currentTemp and setWeather()[/td][td][url=https://theindiestone.com/forums/topic/100057-x/]Report[/url][/td][/tr]
-[tr][td]Greenhouses don't count while nobody is near[/td][td]With Kill Crops Grown Inside on, your crops wither[/td][td]They count from any distance[/td][td]Asks the MetaGrid for the room[/td][td][url=https://theindiestone.com/forums/topic/100765-x/]Report[/url][/td][/tr]
-[tr][td]Fridges ignore Electricity Shutoff: Disabled[/td][td]Food spoils as if the power were out[/td][td]They keep food fresh[/td][td]Sets 1,000,000 days. The old number overflows[/td][td][url=https://theindiestone.com/forums/topic/102691-x/]Report[/url][/td][/tr]
-[tr][td]Farm plants are drawn again in every frame[/td][td]Low frame rate near a big farm[/td][td]The game draws them once[/td][td]Removes the tile property Translucent[/td][td]None[/td][/tr]
-[tr][td]Servers send every farm plant every ten game minutes[/td][td]Big farms make the server pause[/td][td]It sends only plants that have changed[/td][td]saveData() compares them with what was sent last[/td][td][url=https://theindiestone.com/forums/topic/103851-x/]Report[/url][/td][/tr]
-[tr][td]Servers drop queued farm jobs[/td][td]You queue three furrows and get one[/td][td]All of them get done[/td][td]isValid() waits for the server[/td][td]None[/td][/tr]
-[tr][td]Foraging uses the odds for the night all day[/td][td]You never find sunflower heads and more[/td][td]By day, it uses the odds for the day[/td][td]getTimeOfDayBonus() gets a boolean, not a text[/td][td][url=https://theindiestone.com/forums/topic/101325-x/]Report[/url][/td][/tr]
-[tr][td]Foraging in the dark ignores your occupation[/td][td]Ten occupations miss their bonus[/td][td]They get it[/td][td]Looks them up by name[/td][td][url=https://theindiestone.com/forums/topic/103785-x/]Report[/url][/td][/tr]
-[tr][td]15 items are misspelled in the loot tables[/td][td]Some places never have .308 boxes and more[/td][td]They turn up where they should[/td][td]Corrects the names and calls parseDistributions()[/td][td][url=https://theindiestone.com/forums/topic/103973-x/]Report[/url][/td][/tr]
-[tr][td]Fires can burn another item than the one you click[/td][td]You click the broken bat, and the good one burns[/td][td]The one you click burns[/td][td]The menu also looks for the name[/td][td][url=https://theindiestone.com/forums/topic/103937-x/]Report[/url][/td][/tr]
-[tr][td]Open and Eat rounds a half down to nothing[/td][td]In single player, you eat nothing[/td][td]You eat what you picked[/td][td]Divides by 100 without rounding[/td][td][url=https://theindiestone.com/forums/topic/103179-x/]Report[/url][/td][/tr]
-[tr][td]Consolidate all stops after the first full item[/td][td]You start it again and again[/td][td]It goes on to the end[/td][td]runAgain() skips the used one[/td][td][url=https://theindiestone.com/forums/topic/102181-x/]Report[/url][/td][/tr]
-[tr][td]Vehicle Mechanics fails at trailers and burnt cars[/td][td]You walk somewhere else[/td][td]You walk to the vehicle[/td][td]Sets the right floor for the path search[/td][td][url=https://theindiestone.com/forums/topic/104391-x/]Report[/url][/td][/tr]
-[tr][td]Belt tooltips vanish after a drive or Esc[/td][td]You can't check what's on your belt[/td][td]They come back[/td][td]ISHotbar makes a new tooltip[/td][td][url=https://theindiestone.com/forums/topic/104129-x/]Report[/url][/td][/tr]
-[tr][td]Race car radios ask for a missing function[/td][td]An error for each race car[/td][td]No more error[/td][td]Adds Vehicles.Init.Radio()[/td][td][url=https://theindiestone.com/forums/topic/103707-x/]Report[/url][/td][/tr]
-[tr][td]Radios speak to players who are still joining[/td][td]Errors on the server[/td][td]Radios wait for them[/td][td]checkPlayer() skips players without a square[/td][td]None[/td][/tr]
-[tr][td]The masks of doctors and engineers count as hats[/td][td]You can't find them under Mask[/td][td]They are there[/td][td]Moves them from Hat to Mask[/td][td][url=https://theindiestone.com/forums/topic/104117-x/]Report[/url][/td][/tr]
-[tr][td]Dead plants claim to have seeds[/td][td]The farm window says they are in bloom[/td][td]It doesn't any more[/td][td]deadPlant() clears hasSeed, not hasSeeds[/td][td][url=https://theindiestone.com/forums/topic/103977-x/]Report[/url][/td][/tr]
-[tr][td]The headache animation for spears is misspelled[/td][td]You take one hand off the spear[/td][td]Both hands stay on it[/td][td]The AnimNode asks for Weapon, not Waepon[/td][td][url=https://theindiestone.com/forums/topic/103959-x/]Report[/url][/td][/tr]
-[tr][td]Grass is left over on a road in Ekron[/td][td]It stands out at x 815, y 9673[/td][td]It's gone[/td][td]Removes the extra blend tile[/td][td]None[/td][/tr][/table]
+[h2]What it fixes[/h2]
+[url=https://github.com/Logovore/Unofficial-Project-Zomboid-Patch#what-the-mod-repairs]The full list on GitHub[/url] explains what each bug does to you and how the mod fixes it, with links to the reports.
+
+[h3]Animals[/h3]
+[list]
+[*]The game stops when a baby animal grows up at the water's edge
+[*]The game fails when an animal lands hard after a fall
+[*]A chicken vanishes when you put it into a full hutch
+[/list]
+
+[h3]Characters[/h3]
+[list]
+[*]You get stuck after you fend off a bite with a knife or screwdriver
+[*]Belt tooltips vanish after a drive or Esc
+[*]The masks of doctors and engineers count as hats
+[*]The headache animation for spears never plays
+[/list]
+
+[h3]Farming[/h3]
+[list]
+[*]For crops, it's always sunny and -1 C (30 F)
+[*]Greenhouses don't count while nobody is near
+[*]Servers drop queued farm jobs
+[*]Dead plants claim to have seeds
+[/list]
+
+[h3]Food and items[/h3]
+[list]
+[*]A crash breaks water containers and drying racks
+[*]Fridges ignore "Electricity Shutoff: Disabled"
+[*]15 misspelled items never turn up where they should
+[*]Fires can burn another item than the one you click
+[*]"Open and Eat" rounds a half or a quarter down to nothing
+[*]"Consolidate all" stops after the first full item
+[/list]
+
+[h3]Foraging[/h3]
+[list]
+[*]Foraging uses the odds for the night all day
+[*]Foraging in the dark ignores your occupation
+[/list]
+
+[h3]Performance[/h3]
+[list]
+[*]Farm plants are drawn again in every frame
+[*]Servers send every farm plant every ten game minutes
+[/list]
+
+[h3]Vehicles[/h3]
+[list]
+[*]"Vehicle Mechanics" fails at trailers and burnt cars
+[*]Race car radios cause an error
+[/list]
+
+[h3]World[/h3]
+[list]
+[*]Radios and TVs cause server errors while players are joining
+[*]A triangle of grass is left over on a road in Ekron
+[/list]
 
 [h2]Credit[/h2]
 Thanks to everyone who reported these bugs, and to The Indie Stone for creating Project Zomboid. This is an unofficial fan production for non-commercial purposes made under the [url=https://projectzomboid.com/blog/support/terms-conditions/]Indie Stone Terms[/url].
