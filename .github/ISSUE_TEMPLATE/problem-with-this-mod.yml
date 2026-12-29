@@ -37,7 +37,7 @@ body:
     id: versions
     attributes:
       label: Versions of the game and of the mod
-      placeholder: Game 42.23.0, mod 0.1.0
+      placeholder: Game 42.23.0, mod 0.1.1
     validations:
       required: true
   - type: textarea

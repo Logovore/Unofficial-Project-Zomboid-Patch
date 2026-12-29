@@ -189,7 +189,9 @@ function newCharacter()
     for _, name in pairs({ "isAsleep", "isDraggingCorpse", "isFarming", "isTurning", "shouldBeTurning" }) do
         character[name] = function() return false end
     end
-    for _, name in pairs({ "setTimedActionToRetrigger", "getTimedActionToRetrigger", "setIsFarming", "faceThisObject", "faceLocation", "setMetabolicTarget",
+    ---As in the game, turning to an object that is gone is an error.
+    function character:faceThisObject(object) if not object then error("faceThisObject: expected 1 argument, got 0") end end
+    for _, name in pairs({ "setTimedActionToRetrigger", "getTimedActionToRetrigger", "setIsFarming", "faceLocation", "setMetabolicTarget",
             "reportEvent", "SetVariable", "addBackMuscleStrain", "addArmMuscleStrain", "addCombatMuscleStrain" }) do
         character[name] = function() end
     end

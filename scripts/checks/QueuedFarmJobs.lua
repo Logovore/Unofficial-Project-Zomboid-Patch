@@ -171,7 +171,7 @@ for i = 1, #jobs do
     end
     counts = table.concat(counts, " ")
     checkBug("on a server, the player does only the first of three queued jobs: " .. job.name, counts == "1 1 1", counts)
-    if IS_FIXED then check("the player does all three", counts == "3 3 3", counts) end
+    if IS_FIXED then check("the player does all three, without an error", counts == "3 3 3" and #errors == 0, counts .. " " .. tostring(errors[1])) end
 end
 answerDelay = 3
 local count = countDone(newSquares(fertilizing.prepare), fertilizing.newJob, fertilizing.isDone)
@@ -192,16 +192,16 @@ local frames = workUntilDone(character)
 check("if the server's word never comes, the job ends within about a second, and the queue is empty", frames <= 110 + 70 and not isFurrow(plantAt(three[2])), frames)
 answerDelay = 3
 
----Another player's game or the server changes something shortly before a job is done.
+---Another player's game or the server changes something shortly before a job is done. That arrives between two frames.
 local function interfere(luaAction, change)
     local originalUpdate, updates = luaAction.update, 0
     function luaAction:update()
+        originalUpdate(self)
         updates = updates + 1
         if updates == luaAction.maxTime - 5 then
             onServer(change)
             receiveResults()
         end
-        originalUpdate(self)
     end
     ISTimedActionQueue.add(luaAction)
     workUntilDone(character)

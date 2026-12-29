@@ -22,11 +22,12 @@ local farmJobs = {
 }
 
 ---@class EverydayBugFixes.FarmJob : ISBaseTimedAction
----@field invalidSince number? the time in milliseconds
+---@field invalidSince number? the time in milliseconds. While it is set, the job waits for the server's word.
 
 ---@param farmJob ISBaseTimedAction
 local function waitForServer(farmJob)
     local originalIsValid = farmJob.isValid
+    local originalUpdate = farmJob.update
 
     ---@param self EverydayBugFixes.FarmJob
     ---@return boolean
@@ -40,6 +41,13 @@ local function waitForServer(farmJob)
 
         self.invalidSince = self.invalidSince or getTimestampMs()
         return getTimestampMs() - self.invalidSince < LONGEST_WAIT
+    end
+
+    ---The game calls isValid() just before. A job that waits has nothing left to do, and its plant may be gone. The game's update() would
+    ---leave an error in the log then, because it turns the player to the plant.
+    ---@param self EverydayBugFixes.FarmJob
+    function farmJob.update(self)
+        if not self.invalidSince then originalUpdate(self) end
     end
 end
 
