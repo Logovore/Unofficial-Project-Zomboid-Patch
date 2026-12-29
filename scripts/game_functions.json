@@ -379,6 +379,22 @@
                 "pathToLocation": "7f0c2c705a74"
             }
         },
+        "XpBoosts": {
+            "client/XpSystem/ISUI/ISSkillProgressBar.lua": {
+                "ISSkillProgressBar:updateTooltip": "1b23a4ec56a9"
+            },
+            "client/OptionScreens/CharacterCreationProfession.lua": {
+                "CharacterCreationProfession:drawXpBoostMap": "443227d51153"
+            },
+            "client/ISUI/PlayerStats/ISPlayerStatsUI.lua": {
+                "ISPlayerStatsUI.loadPerks": "d4dfbb3918e6"
+            },
+            "zombie.characters.IsoGameCharacter$XP": {
+                "AddXP": "4127b797f288",
+                "isSkillExcludedFromSpeedReduction": "22472262fae4",
+                "isSkillExcludedFromSpeedIncrease": "425774b5d1c3"
+            }
+        },
         "ZombiesGettingUp": {
             "zombie.characters.IsoZombie": {
                 "Hit": "2a528b5ac179"

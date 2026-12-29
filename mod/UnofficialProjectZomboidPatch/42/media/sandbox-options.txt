@@ -320,6 +320,14 @@ option UnofficialProjectZomboidPatch.ModSettings
     translation = UnofficialProjectZomboidPatch_ModSettings,
 }
 
+option UnofficialProjectZomboidPatch.XpBoosts
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_XpBoosts,
+}
+
 option UnofficialProjectZomboidPatch.RadioAtLogin
 {
     type = boolean,

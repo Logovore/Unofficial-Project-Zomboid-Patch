@@ -100,11 +100,15 @@ So a file in `server` starts with `if isClient() then return end` if only the se
 
 Please follow these rules for the code:
 
-- **Avoid globals:** a file that others need returns a local table, and they fetch it with `require`.
+- **Avoid globals:** a file that others need returns a local table, and they fetch it with `require`. If the game has to find a function
+  by its name, the name starts with `UnofficialProjectZomboidPatch_`, so that it can't collide with other mods.
 - **Annotate functions:** a named function has `---@param` for each parameter, and `---@return` for its result.
 - **Use numbered loops:** write `for i = 1, #list do` instead of `ipairs`, and `list[#list + 1] = value` instead of `table.insert`.
 - **Explain the reason:** a comment says why the code does something. It doesn't repeat what the line says.
 - **Write useful messages:** a message starts with `[UnofficialProjectZomboidPatch]`, names the problem, and says what to do.
+- **Use plain language:** names, comments and messages follow the principles of ISO 24495-1, the standard for plain language. Readers find
+  what they need, understand it, and can use it. So take everyday words, and always call the same thing by the same name. The standard is
+  about documents, so nobody certifies code with it.
 
 ## Write a check for it
 

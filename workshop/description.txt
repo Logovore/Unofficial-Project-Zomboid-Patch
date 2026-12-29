@@ -19,6 +19,14 @@
 [*]No known conflicts
 [/list]
 
+[h2]Coding standards[/h2]
+[list]
+[*]Fixes wrap the game's functions instead of replacing them
+[*]No global names that could collide with other mods
+[*]Typed and checked against the game's own code at every update
+[*]Names, comments and messages follow the plain language principles of ISO 24495
+[/list]
+
 [h2]Contribute[/h2]
 [url=https://github.com/Logovore/Unofficial-Project-Zomboid-Patch]Join in on GitHub[/url].
 
@@ -102,6 +110,7 @@
 [*]Belt tooltips vanish after a drive or Esc
 [*]The masks of doctors and engineers count as hats
 [*]The crafting window can show a minute too much
+[*]The XP boosts of occupations and traits show wrong numbers
 [/list]
 
 [h3]World[/h3]

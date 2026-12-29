@@ -10,7 +10,7 @@ what the mod repairs, how to install it, how to switch a fix on or off, and what
 
 ## Overview
 
-- **What it repairs:** 43 bugs of the game, and two causes of lag near big farms. The worst of them cost you a save, an animal or
+- **What it repairs:** 44 bugs of the game, and two causes of lag near big farms. The worst of them cost you a save, an animal or
   a harvest.
 - **Where it works:** in single player and multiplayer, in new saves and in running ones.
 - **What it needs:** nothing else. It is written in Lua, and it replaces no file of the game. If a later fix needs Java, it will use the
@@ -108,7 +108,7 @@ Two columns need an explanation:
 | The bug | What it does to you | What the mod does | Technically | Report |
 | --- | --- | --- | --- | --- |
 | 15 misspelled items never turn up where they should | Some places never have boxes of .308 rounds, car magazines, books about flint knapping and more. | They turn up where the game means them to. | The loot tables have wrong names for these items, and the game skips them without a word. The mod corrects the names and lets the game read its tables again with `IsoWorld.parseDistributions()`. [LootNames.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/server/UnofficialProjectZomboidPatch/LootNames.lua) | [Report 103973](https://theindiestone.com/forums/topic/103973-x/) |
-| The tailor's shops in Muldraugh and Rosewood have the loot of any room | You find hardly anything there that a tailor needs. | They have the loot of a tailor. | The map calls their rooms `tailorworkshop` and `tailorstorage`, but the loot tables know only `tailoringworkshop`. The mod adds the two names. [TailorShops.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/server/UnofficialProjectZomboidPatch/TailorShops.lua) | [Report 102435](https://theindiestone.com/forums/topic/102435-x/) |
+| The tailor's shops in Muldraugh and Rosewood have the loot of any room | You find hardly anything there that a tailor needs. | Their shelves and boxes have fabric, dyes and a tailor's tools. | The map calls their rooms `tailorworkshop` and `tailorstorage`, but the loot tables know only `tailoringworkshop`. The mod adds the two names. [TailorShops.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/server/UnofficialProjectZomboidPatch/TailorShops.lua) | [Report 102435](https://theindiestone.com/forums/topic/102435-x/) |
 
 ### Performance
 
@@ -133,6 +133,7 @@ Two columns need an explanation:
 | Belt tooltips vanish after a drive or Esc | You can't look up what is on your belt. | They come back. | The tooltip has left the screen for good, but `ISHotbar` keeps it. The mod lets `ISHotbar:update()` create a new one. [BeltTooltips.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/client/UnofficialProjectZomboidPatch/BeltTooltips.lua) | [Report 104129](https://theindiestone.com/forums/topic/104129-x/) |
 | The masks of doctors and engineers count as hats | You look for them in vain under "Mask" when you create a character. | They are in the list of masks. | The mod moves them from `Hat` to `Mask` in `ClothingSelectionDefinitions`. [CharacterMasks.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/shared/UnofficialProjectZomboidPatch/CharacterMasks.lua), no switch | [Report 104117](https://theindiestone.com/forums/topic/104117-x/) |
 | The crafting window can show a minute too much | A minute and a half is "02m 30s" there. | It is "01m 30s". | `ISWidgetHandCraftControl:prerender()` rounds the minutes to the nearest number before it adds the seconds. The mod rounds them down. [CraftingTime.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/client/UnofficialProjectZomboidPatch/CraftingTime.lua) | [Report 104453](https://theindiestone.com/forums/topic/104453-x/) and [report 103641](https://theindiestone.com/forums/topic/103641-x/) |
+| The XP boosts of occupations and traits show wrong numbers | The game shows +75%, +100% and +125% for a boost of 1, 2 and 3. So you can't tell how much faster you really learn a skill. | You see how much of the XP you get: 100%, 133% and 166%. A skill without a boost gets only 25%. | The numbers are fixed texts in `ISSkillProgressBar:updateTooltip()`, `CharacterCreationProfession:drawXpBoostMap()` and `ISPlayerStatsUI:loadPerks()`. The mod shows the ones from `IsoGameCharacter.XP.AddXP()`. Sprinting gets 125% for a boost of 1, and a boost brings nothing for fitness and strength. [XpBoosts.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/client/UnofficialProjectZomboidPatch/XpBoosts.lua) | None |
 
 ### World
 

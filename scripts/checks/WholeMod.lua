@@ -66,6 +66,7 @@ end
 if not isServer() then
     -- This file opens the game's windows for a new player.
     require("ISUI/PlayerData/ISPlayerData")
+    loadCharacterCreation()
     removeHandlers("OnCreatePlayer")
 end
 

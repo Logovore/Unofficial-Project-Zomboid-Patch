@@ -15,9 +15,11 @@ function getTexture() return nil end
 function getISUIStackTrace() return "" end
 function getMouseX() return 0 end
 function getMouseY() return 0 end
+local green = { getR = function() return 0 end, getG = function() return 1 end, getB = function() return 0 end }
 function getCore()
     local known = {
         getScreenWidth = function() return 1920 end, getScreenHeight = function() return 1080 end, getOptionContextMenuFont = function() return "Medium" end,
+        getGoodHighlitedColor = function() return green end,
     }
     -- All other options are off, and so are the debug mode and the tutorial.
     return setmetatable(known, { __index = function() return function() return false end end })
@@ -44,3 +46,12 @@ UIManager = {
 }
 ---Can the player see this window?
 function isShown(window) return window ~= nil and window.javaObject ~= nil and shownWindows[window.javaObject] == true and window:isVisible() == true end
+
+---The window for a new character counts on some files that the game loads earlier.
+function loadCharacterCreation()
+    require("ISUI/ISPanelJoypad")
+    require("ISUI/ISScrollingListBox")
+    -- The file that loads right before it. This one only adds functions there.
+    CharacterCreationMain = CharacterCreationMain or {}
+    require("OptionScreens/CharacterCreationProfession")
+end

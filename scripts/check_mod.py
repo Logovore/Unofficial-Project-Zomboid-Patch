@@ -84,6 +84,7 @@ def main():
         check_switches()
         problems, looked_at = check_lua.check(MOD_LUA, game)
         report(f"the Lua follows the coding rules, and its annotations fit: {looked_at}", not problems, "\n".join(["", *problems]))
+        check_coding_standards()
         print("The animations")
         check_animations.check(MOD_MEDIA, game / "media", report)
         print("The texts")
@@ -132,8 +133,32 @@ def check_switches():
     texts = json.loads((MOD_LUA / "shared/Translate/EN/Sandbox.json").read_text("utf-8"))
     expected = {f"Sandbox_{PREFIX}"} | {f"Sandbox_{PREFIX}_{name}{ending}" for name in options for ending in ("", "_tooltip")}
     report("each switch has a name and an explanation", set(texts) == expected and all(texts.values()), str(sorted(set(texts) ^ expected)))
+    with_percent = [name for name, text in texts.items() if "%" in text]
+    report("no text has a percent sign, because the game takes it for the start of a placeholder", not with_percent, str(with_percent))
     unchecked = [path.stem for path in lua if path.stem not in HELPERS and not (CHECKS / f"{path.stem}.lua").exists()]
     report("each fix has a check in scripts/checks", not unchecked, str(unchecked))
+
+
+def check_coding_standards():
+    """What the description on Steam promises about the code, as far as check_lua.py doesn't look at it."""
+    replaced, colliding = [], []
+    for path in sorted(MOD_LUA.rglob("*.lua")):
+        text = path.read_text("utf-8")
+        own_tables = re.findall(r"^local (\w+) = \{\}$", text, re.M)
+        for table, name in re.findall(r"^ *function (?:(\w+)[.:])?(\w+)\(", text, re.M):
+            function = f"{table}.{name}" if table else name
+            original = re.search(rf"^ *local (\w+) = {re.escape(function)}$", text, re.M)
+            is_original_used = original and len(re.findall(rf"\b{original[1]}\b", text)) > 1
+            # RaceCarRadio.lua adds a function that the game lacks, so there is no original.
+            is_missing_in_the_game = f"if {function} or " in text
+            if table not in own_tables and not is_original_used and not is_missing_in_the_game:
+                replaced.append(f"{path.stem}: {function}")
+        for constant in re.findall(r"^ *_G\[([\w.]+)\]", text, re.M):
+            value = re.search(rf'^(?:local )?{re.escape(constant)} = "(\w+)"$', text, re.M)
+            if not value or not value[1].startswith(f"{PREFIX}_"):
+                colliding.append(f"{path.stem}: {constant}")
+    report("a fix that changes a function of the game keeps the original and uses it", not replaced, str(replaced))
+    report("each global name starts with the mod's name, so that it can't collide with other mods", not colliding, str(colliding))
 
 
 # ---------------------------------------------------------------- the game's functions
