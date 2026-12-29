@@ -226,6 +226,7 @@ player in another way. Both repairs should work side by side, but that hasn't be
 - **Fridges:** when you switch `PowerShutoff` off or remove the mod, the save keeps 1,000,000 days for "Electricity Shutoff". Fridges
   go on working, because no save lasts that long.
 - **Masks:** `CharacterMasks` has no switch, because you can create a character before the game knows the sandbox settings.
+- **XP boosts:** when you create a character in the main menu, `XpBoosts` is always on. The game doesn't know the sandbox settings yet.
 - **Loot names without an item:** five names in the loot tables don't belong to any item of the game, so the mod leaves them out:
   `Antlers`, `FishingTackle`, `FishingTackle2`, `KnifeSmall` and `WoodenCrucibleMold`.
 
@@ -237,12 +238,13 @@ be gone.
 
 | Test | Result |
 | --- | --- |
-| Checks outside the game, on 29 December 2026 with version 42.23.0 | All 25 checks of the Lua files and all 13 checks of the animations pass |
+| Checks outside the game, on 29 December 2026 with version 42.23.0 | All 47 checks of the Lua files and all 13 checks of the animations pass |
 | Farm plants that the game draws in every frame | 2,371 pictures without the mod, 0 with it |
 | Messages of a server about 175 plants in 12 hours of dry weather | 12,600 without the mod, 1,348 with it |
 | The same in two hours of rain | 2,100 without the mod, 760 with it |
-| The real game in single player, with version 0.2.0 and seven other mods | 45 of 46 checks passed at once, and the last one after the test was corrected |
-| The real game on a server with two players, with version 0.2.0 and seven other mods | 75 of 76 checks passed at once, and the last one after the test was corrected. They also pass after a player has left and come back, and after a restart |
+| The real game in single player, with version 0.3.0 and seven other mods | 83 of 91 checks passed at once, and the other 8 after the test was corrected |
+| The real game on a server with two players, with version 0.3.0 | 102 of 111 checks passed at once, and the other 9 after corrections: 8 in the test, and 1 in a text of the mod. The fix for XP boosts came later, and all its checks passed at once |
+| The same with version 0.2.0 and seven other mods | 75 of 76 checks passed at once, and the last one after the test was corrected. They also pass after a player has left and come back, and after a restart |
 | The same with version 0.1.2 and twelve other mods | 53 of 54 checks passed at once, and the last one after the test was corrected. An error in the log came from the mod, and version 0.1.4 repairs it |
 | 2,000 hard landings of animals in the real game, with version 0.2.0 | 499 errors without the fix, none with it |
 | 30 cows that fall in the real game, with version 0.2.0 | Without the fix, the game goes back to the main menu in single player, and a server gets errors, 5 in one test and 14 in another. With it, all cows land without an error |
