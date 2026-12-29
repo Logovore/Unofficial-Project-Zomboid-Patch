@@ -2,10 +2,10 @@
 
 [h2]Basically...[/h2]
 [list]
-[b]This fixes numerous [u]VANILLA ONLY[/u] bugs.[/b]
-[b]Supports Build [u]42.23[/u][/b]
-[b]Supports multiplayer[/b]
-[b]As [u]official[/u] fixes come out, it leaves those alone.[/b]
+[*][b]This fixes numerous [u]VANILLA ONLY[/u] bugs.[/b]
+[*][b]Supports Build [u]42.23[/u][/b]
+[*][b]Supports multiplayer[/b]
+[*][b]As [u]official[/u] fixes come out, it leaves those alone.[/b]
 [/list]
 
 [h2]Additional info...[/h2]

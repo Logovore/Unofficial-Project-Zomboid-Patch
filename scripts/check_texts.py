@@ -64,6 +64,9 @@ def check_description(description, readme, report):
     report(f"the description isn't longer than Steam allows: {size} of {MOST_BYTES} bytes", size <= MOST_BYTES)
     report("the description ends with the license", bool(LICENSE.fullmatch(description.rpartition("\n")[2])))
     report("the tags of the description are closed", not find_open_tags(description + "[/td][/tr][/table]"), str(find_open_tags(description)))
+    lists = re.findall(r"^\[list\]\n(.*?)\n\[/list\]$", description, re.M | re.S)
+    without_bullet = [line for lines in lists for line in lines.split("\n") if not line.startswith("[*]")]
+    report("each line of a list starts with [*], because Steam drops the line breaks otherwise", not without_bullet, str(without_bullet))
 
     headings = [to_anchor(heading) for heading in re.findall(r"^#+ (.+)$", readme, re.M)]
     links = re.findall(re.escape(README_ON_GITHUB) + r"([^\]]+)\]", description)

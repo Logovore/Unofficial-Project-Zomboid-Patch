@@ -5,6 +5,7 @@ what the mod repairs, how to install it, how to switch a fix off, and what has b
 
 - **Version:** 0.2.0 of 29 December 2026, for version 42.23.0 of the game
 - **Readers:** players, and people who run a server
+- **To get the mod:** go to [its page on the Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3865878566)
 - **To report a bug or send a fix:** read [How to contribute](CONTRIBUTING.md) instead
 
 ## Overview
@@ -109,15 +110,21 @@ Two columns need an explanation:
 
 ## Install the mod
 
-To install the mod by hand:
-
-1. On this page, choose "Code" and then "Download ZIP". Unpack the ZIP file.
-2. Copy the folder `mod/UnofficialProjectZomboidPatch` into the folder `Zomboid/mods`. `Zomboid` is in your user folder.
-3. Switch the mod on. For a new world, use "Mods" in the main menu. For a running save, select the save under "Load" and use
+1. Open [the mod's page on the Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3865878566), and choose
+   "Subscribe".
+2. Switch the mod on. For a new world, use "Mods" in the main menu. For a running save, select the save under "Load" and use
    "Choose Mods...".
 
-On a server, the server and all players need the folder. Then add the mod to the line `Mods=` in the server's settings file. Its name
-there is `\UnofficialProjectZomboidPatch`, and a semicolon separates it from the next mod.
+**On a server**, add the mod to two lines of the server's settings file, `Zomboid/Server/NAME.ini`. A semicolon separates it from the
+next mod:
+
+- **`WorkshopItems=`** gets the number `3865878566`. The server downloads the mod from Steam, and so does the game of each player who
+  joins.
+- **`Mods=`** gets the name `\UnofficialProjectZomboidPatch`.
+
+**Without Steam**, choose "Code" and then "Download ZIP" on this page. Unpack the ZIP file, and copy the folder
+`mod/UnofficialProjectZomboidPatch` into the folder `Zomboid/mods` in your user folder. For a server without Steam, the server and all
+players need this folder, and only the line `Mods=` changes.
 
 You can remove the mod in the same way whenever you like. Your save stays valid, and the bugs come back.
 
