@@ -167,3 +167,11 @@ option EverydayBugFixes.RadioAtLogin
     page = EverydayBugFixes,
     translation = EverydayBugFixes_RadioAtLogin,
 }
+
+option EverydayBugFixes.MapLeftovers
+{
+    type = boolean,
+    default = true,
+    page = EverydayBugFixes,
+    translation = EverydayBugFixes_MapLeftovers,
+}

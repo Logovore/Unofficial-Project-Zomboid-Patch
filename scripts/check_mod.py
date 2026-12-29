@@ -28,6 +28,7 @@ from pathlib import Path
 import check_animations
 import check_lua
 import check_texts
+import game_map
 
 SCRIPTS = Path(__file__).resolve().parent
 REPOSITORY = SCRIPTS.parent
@@ -54,7 +55,7 @@ def main():
     arguments.add_argument("--accept", action="store_true")
     options = arguments.parse_args()
     game = options.game.resolve()
-    for needed in ("projectzomboid.jar", "media/lua", "media/scripts"):
+    for needed in ("projectzomboid.jar", "media/lua", "media/scripts", game_map.MAP):
         if not (game / needed).exists():
             sys.exit(f"The game's folder has no {needed}: {game}")
     for program in ("java", "javac", "javap"):
@@ -285,10 +286,14 @@ def get_game_data(game):
                 module = name
             elif module == "Base":
                 items.add(name)
+    # The corner of the lawn that MapLeftovers repairs
+    corner = game_map.read_ground(game, [(x, y) for x in range(814, 817) for y in range(9672, 9675)])
+    map_corner = [f'["{x} {y}"] = {to_lua_list(tiles)}' for (x, y), tiles in corner.items()]
     return "\n".join([
         f"VEHICLE_FUNCTIONS = {to_lua_list(sorted(vehicle_functions))}",
         f"ITEMS = {to_lua_list(sorted(items))}",
         f"TRANSLUCENT_TILES = {to_lua_list(read_translucent_tiles(game))}",
+        f"MAP_CORNER = {{ {', '.join(map_corner)} }}",
     ]) + "\n"
 
 

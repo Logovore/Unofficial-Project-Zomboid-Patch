@@ -41,5 +41,7 @@
     "Sandbox_EverydayBugFixes_HeadacheWithSpear": "Screen: headache with a spear",
     "Sandbox_EverydayBugFixes_HeadacheWithSpear_tooltip": "A character with a headache keeps both hands on the spear.",
     "Sandbox_EverydayBugFixes_RadioAtLogin": "Servers: radios during login",
-    "Sandbox_EverydayBugFixes_RadioAtLogin_tooltip": "A radio or TV that speaks while a player joins a server doesn't cause an error any more."
+    "Sandbox_EverydayBugFixes_RadioAtLogin_tooltip": "A radio or TV that speaks while a player joins a server doesn't cause an error any more.",
+    "Sandbox_EverydayBugFixes_MapLeftovers": "Map: grass on the road",
+    "Sandbox_EverydayBugFixes_MapLeftovers_tooltip": "Removes a triangle of grass that was left over on a road in Ekron, at x 815, y 9673."
 }

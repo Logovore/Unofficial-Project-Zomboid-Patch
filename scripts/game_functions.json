@@ -114,6 +114,14 @@
                 "parseDistributions": "eb551e77305b"
             }
         },
+        "MapLeftovers": {
+            "zombie.iso.CellLoader": {
+                "DoTileObjectCreation": "74d85ed85bff"
+            },
+            "zombie.iso.IsoObject": {
+                "RemoveAttachedAnim": "d461ff45d994"
+            }
+        },
         "OpenAndEat": {
             "shared/Entity/TimedActions/ISHandcraftAction.lua": {
                 "ISHandcraftAction:performRecipe": "3f86aee3a943"

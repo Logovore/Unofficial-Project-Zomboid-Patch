@@ -3,19 +3,19 @@
 Everyday Bug Fixes is a mod for Project Zomboid. It repairs bugs of the game itself, and it makes big farms faster. This page
 tells you what the mod repairs, how to install it, how to switch a fix off, and what has been tested.
 
-- **Version:** 0.1.1 of 29 December 2026, for version 42.23.0 of the game
+- **Version:** 0.1.2 of 29 December 2026, for version 42.23.0 of the game
 - **Readers:** players, and people who run a server
 - **To report a bug or send a fix:** read [How to contribute](CONTRIBUTING.md) instead
 
 ## Overview
 
-- **What it repairs:** 20 bugs of the game, and two causes of lag near big farms. The worst of them cost you a save, an animal or
+- **What it repairs:** 21 bugs of the game, and two causes of lag near big farms. The worst of them cost you a save, an animal or
   a harvest.
 - **Where it works:** in single player and multiplayer, in new saves and in running ones.
 - **What it needs:** nothing else. It is written in Lua, without Java, and it replaces no file of the game.
 - **What it leaves alone:** it adds no items and no tiles, and it doesn't change the balance of the game.
 - **What you can choose:** each fix has its own switch, except the one for the masks.
-- **What is still missing:** the test in the real game is running, and the mod isn't on the Steam Workshop yet.
+- **What is still missing:** the mod isn't on the Steam Workshop yet.
 
 Contents:
 
@@ -57,6 +57,7 @@ switch in a server's settings.
 | The masks of doctors and engineers count as hats. | You look for them in vain under "Mask" when you create a character. | They are in the list of masks. | The mod moves them from `Hat` to `Mask` in `ClothingSelectionDefinitions`. [CharacterMasks.lua](mod/EverydayBugFixes/42/media/lua/shared/EverydayBugFixes/CharacterMasks.lua), no switch | [Report 104117](https://theindiestone.com/forums/topic/104117-x/) |
 | Dead plants claim to have seeds. | The farm window says that they are in bloom. | It doesn't any more. | `SPlantGlobalObject:deadPlant()` sets `hasSeeds`, but the game reads `hasSeed`. The mod sets the right one. [DeadPlantSeeds.lua](mod/EverydayBugFixes/42/media/lua/server/EverydayBugFixes/DeadPlantSeeds.lua) | [Report 103977](https://theindiestone.com/forums/topic/103977-x/) |
 | The headache animation for spears is misspelled. | You take one hand off the spear. | Both hands stay on the spear. | The game's animation asks for the variable `Waepon`. The mod adds the same animation with `Weapon`. [EverydayBugFixesPainHeadSpear.xml](mod/EverydayBugFixes/42/media/AnimSets/player/ext/EverydayBugFixesPainHeadSpear.xml), switch `HeadacheWithSpear` | [Report 103959](https://theindiestone.com/forums/topic/103959-x/) |
+| A triangle of grass is left over on a road in Ekron. | It catches your eye when you pass x 815, y 9673. | The triangle is gone. | The map covers this corner of the lawn twice, with grass on the road and with road on the lawn. So the grass doesn't touch the lawn any more. The mod removes it from the floor when the land loads. [MapLeftovers.lua](mod/EverydayBugFixes/42/media/lua/client/EverydayBugFixes/MapLeftovers.lua) | None known |
 
 "Report" links to a bug report on the forum of The Indie Stone, the makers of the game. The developers have already announced a
 repair for foraging in the dark and for the radio of race cars.
@@ -126,11 +127,22 @@ be gone.
 
 | Test | Result |
 | --- | --- |
-| Checks outside the game, on 29 December 2026 with version 42.23.0 | All 22 checks of the Lua files and all 13 checks of the animations pass |
+| Checks outside the game, on 29 December 2026 with version 42.23.0 | All 23 checks of the Lua files and all 13 checks of the animations pass |
 | Farm plants that the game draws in every frame | 2,371 pictures without the mod, 0 with it |
 | Messages of a server about 175 plants in 12 hours of dry weather | 12,600 without the mod, 1,348 with it |
 | The same in two hours of rain | 2,100 without the mod, 760 with it |
-| The real game, on a server with two players and in single player | Still running |
+| The real game in single player, with version 0.1.1 | All 29 checks pass |
+| The real game on a server with two players, with version 0.1.1 | All 55 checks pass, also after a player has left and come back, and after a restart |
+| The corner in Ekron in the real game, with version 0.1.2 | The triangle is there with the switch off, and gone with it on |
+| Time that the mod takes for each piece of land that loads | About 2 microseconds, and up to 83 with water and 41 animals |
+
+In the real game, most checks look at the bug with the fix off as well. These things haven't been tested:
+
+- **Other mods:** the mod together with other mods, or with Lighter Farms
+- **On a server:** the fixes for the knife, the headache with a spear, baby animals at the water's edge, and the masks. They have only been
+  tried in single player.
+- **Frame rate:** how much faster the game is near a big farm. The checks count the pictures instead.
+- **Controllers:** everything was done with mouse and keyboard.
 
 [How to contribute](CONTRIBUTING.md#run-the-checks) explains how you run the checks yourself.
 
