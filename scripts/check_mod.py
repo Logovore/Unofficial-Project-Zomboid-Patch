@@ -12,7 +12,7 @@ The checks run the game's own Lua files in the game's own Lua interpreter. Each 
 times: without the mod, with the fix, and with the fix switched off. Without the fix it has to find the bug, and with the fix the bug has
 to be gone. A check that no longer finds the bug means that the game has repaired it.
 
-Needs Python 3.10 or later and Java with javac and javap (tested on 21). The type check also needs EmmyLua, see check_lua.py.
+Needs Python 3.10 or later, and version 22 or later of the Java Development Kit. The type check also needs EmmyLua, see check_lua.py.
 """
 import argparse
 import hashlib
@@ -37,6 +37,8 @@ MOD = REPOSITORY / "mod" / "UnofficialProjectZomboidPatch"
 MOD_MEDIA = MOD / "42" / "media"
 MOD_LUA = MOD_MEDIA / "lua"
 CHECKS = SCRIPTS / "checks"
+# The game's own code calls Path.resolve(String, String...) when it looks for the files of a mod. Java 21 doesn't have it.
+OLDEST_JAVA = 22
 GAME_FUNCTIONS = SCRIPTS / "game_functions.json"
 PREFIX = "UnofficialProjectZomboidPatch"
 
@@ -73,6 +75,9 @@ def main():
     for program in ("java", "javac", "javap"):
         if not shutil.which(program):
             sys.exit(f"The program {program} is missing. It is part of the Java Development Kit.")
+    java_version = read_java_version()
+    if java_version < OLDEST_JAVA:
+        sys.exit(f"The game's own code needs version {OLDEST_JAVA} or later of the Java Development Kit. Yours is version {java_version}.")
     known_fixes = sorted(path.stem for path in CHECKS.glob("*.lua"))
     unknown = sorted(set(options.fixes) - set(known_fixes) - set(read_game_functions()))
     if unknown:
@@ -102,6 +107,12 @@ def main():
     run_checks(game, options.fixes or known_fixes)
     print(f"FAILURES: {len(failures)} of {check_count} checks, with {result_count} results")
     sys.exit(bool(failures))
+
+
+def read_java_version():
+    # A computer with settings for Java in the environment gets a line about them first.
+    answer = subprocess.run(["javac", "-version"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True).stdout
+    return int(re.search(r"^javac (\d+)", answer, re.M)[1])
 
 
 def print_heading(heading):

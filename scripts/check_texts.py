@@ -1,4 +1,4 @@
-"""Checks the texts about the mod: the pages in Markdown, and the description for the Steam Workshop.
+"""Checks the texts about the mod: the pages in Markdown, and the description and the change note for the Steam Workshop.
 
 README.md has the full list of the bugs, with one row for each fix. The description has only their names, in the same categories, so that
 nobody has to maintain two full lists. check_mod.py and workshop_folder.py call check() from here.
@@ -9,8 +9,8 @@ MARKDOWN = ("README.md", "CONTRIBUTING.md", "LICENSE.md")
 README_ON_GITHUB = "https://github.com/Logovore/Unofficial-Project-Zomboid-Patch#"
 
 MOST_BYTES = 8000
-# The game's uploader adds these two lines to the description. A number on the Workshop has ten digits.
-ADDED_LINES = "\n\nWorkshop ID: 0000000000\nMod ID: UnofficialProjectZomboidPatch"
+# The game's uploader adds these two lines to the description. The first one gets the number of the page.
+ADDED_LINES = "\n\nWorkshop ID: {}\nMod ID: UnofficialProjectZomboidPatch"
 # The two lines land beside the picture of the license, because its table stays open.
 LICENSE = re.compile(r"\[table\]\[tr\]\[td\]\[url=https://theindiestone\.com/forums/topic/103789-mod-permissions/\].*\[/url\]\[/td\]\[td\]")
 
@@ -32,6 +32,8 @@ def check(repository, mod, helpers, report):
     versions = re.search(r"^- \*\*Version:\*\* (\S+) .*, for version (\S+) of the game$", pages["README.md"], re.M)
     report("README.md has the versions from mod.info", versions and versions.groups() == (info["modversion"], info["versionMin"]), str(versions))
     check_description((repository / "workshop/description.txt").read_text("utf-8").rstrip("\n"), pages["README.md"], report)
+    change_note = (repository / "workshop/change_note.txt").read_text("utf-8")
+    report("change_note.txt is about the version from mod.info", change_note.startswith(f"{info['modversion']}: "), change_note[:40])
 
 
 def is_row(line):
@@ -59,7 +61,7 @@ def to_anchor(heading):
 
 
 def check_description(description, readme, report):
-    text = description + ADDED_LINES
+    text = description + ADDED_LINES.format("0123456789")
     # A browser sends each line break as two bytes. The game's uploader sends one, but the text should fit on Steam's web page too.
     size = len(text.encode()) + text.count("\n")
     report("the description has only plain letters, because the game's uploader can't handle others", description.isascii())

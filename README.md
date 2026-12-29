@@ -3,7 +3,7 @@
 The Unofficial Project Zomboid Patch is a mod. It repairs bugs of the game itself, and it makes big farms faster. This page tells you
 what the mod repairs, how to install it, how to switch a fix on or off, and what has been tested.
 
-- **Version:** 0.3.0 of 29 December 2026, for version 42.23.0 of the game
+- **Version:** 0.3.1 of 29 December 2026, for version 42.23.0 of the game
 - **Readers:** players, and people who run a server
 - **To get the mod:** go to [its page on the Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3865878566)
 - **To report a bug or send a fix:** read [How to contribute](CONTRIBUTING.md) instead
@@ -262,6 +262,7 @@ be gone.
 | Land that never arrives, in the real game on a server with one player | Without the fix, 101 of 361 parts of the map stay missing. With it, the game asks for them again after ten seconds, and all of them are there 2 to 13 seconds later |
 | 15,000 tiles of driving there while nothing goes wrong | The fix never asks again without need, and land loads as fast as without the mod |
 | The real game in single player, with version 0.3.0 and seven other mods | 83 of 91 checks passed at once, and the other 8 after the test was corrected |
+| The same with version 0.3.1, a short test | All 9 checks passed |
 | The real game on a server with two players, with version 0.3.0 | 102 of 111 checks passed at once, and the other 9 after corrections: 8 in the test, and 1 in a text of the mod. The fix for XP boosts came later, and all its checks passed at once |
 | The same with version 0.2.0 and seven other mods | 75 of 76 checks passed at once, and the last one after the test was corrected. They also pass after a player has left and come back, and after a restart |
 | The same with version 0.1.2 and twelve other mods | 53 of 54 checks passed at once, and the last one after the test was corrected. An error in the log came from the mod, and version 0.1.4 repairs it |
@@ -288,7 +289,7 @@ In the real game, most checks look at the bug with the fix off as well. These th
 | [mod/UnofficialProjectZomboidPatch/42/media/registries.lua](mod/UnofficialProjectZomboidPatch/42/media/registries.lua) | The fix for joining a server. The game runs this file before all other Lua files. |
 | [mod/UnofficialProjectZomboidPatch/42/media/AnimSets](mod/UnofficialProjectZomboidPatch/42/media/AnimSets) | The two fixes that are animations. |
 | [scripts](scripts) | The checks, the script that puts the folder for the Workshop upload together, and the one that draws the pictures. They aren't part of the mod. |
-| [workshop](workshop) | The text and the picture for the mod's page on the Steam Workshop. |
+| [workshop](workshop) | The text, the picture and the newest change note for the mod's page on the Steam Workshop. |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How to report a bug and how to send a fix. |
 
 ## License and credits

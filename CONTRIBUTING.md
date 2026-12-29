@@ -2,7 +2,7 @@
 
 This page tells you how to report a bug, how to send a fix, and what happens to it then.
 
-- **Date:** 29 December 2026, for version 0.3.0 of the mod and version 42.23.0 of the game
+- **Date:** 29 December 2026, for version 0.3.1 of the mod and version 42.23.0 of the game
 - **Readers:** players who have found a bug, and modders who want to repair one
 - **To install the mod or to switch a fix on or off:** read the [README](README.md) instead
 
@@ -156,7 +156,7 @@ You need:
 
 - **The game:** your own complete copy of version 42.23.0. The script only reads it.
 - **Python:** version 3.10 or later.
-- **Java:** the Java Development Kit, version 21 or later.
+- **Java:** the Java Development Kit, version 22 or later. The game itself uses version 25.
 - **For the type check, if you like:** [EmmyLua's emmylua_check](https://github.com/EmmyLuaLs/emmylua-analyzer-rust/releases) on the
   `PATH`, and [Umbrella](https://github.com/PZ-Umbrella/Umbrella/releases). The environment variable `PZ_UMBRELLA` holds the path of
   Umbrella's folder `library`. The script leaves this part out if one of them is missing.
