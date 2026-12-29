@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""Puts together the folder that the game's own uploader for the Steam Workshop takes, and checks it by the uploader's rules.
+
+usage: python3 scripts/workshop_folder.py OUTPUT
+
+OUTPUT must not exist yet. In the folder Zomboid/Workshop, it has to be called "Everyday Bug Fixes". While Steam is running, the game also
+loads the mod from there, before it looks in Zomboid/mods. The folder gets:
+
+- workshop.txt: the title, the description, the tags, and who can see the page
+- preview.png: the picture on the Workshop
+- Contents/mods: the mod
+
+Each upload replaces all of that on the page. So if somebody has changed the text on Steam, bring it back into workshop/description.txt
+first.
+
+The rules are those of zombie.core.znet.SteamWorkshopItem and media/WorkshopTags.txt in the game, version 42.23.0. Needs Python 3.10 or
+later.
+"""
+import re
+import shutil
+import struct
+import sys
+from pathlib import Path
+
+import check_texts
+
+REPOSITORY = Path(__file__).resolve().parent.parent
+MOD = REPOSITORY / "mod" / "EverydayBugFixes"
+PAGE = REPOSITORY / "workshop"
+
+TITLE = "Everyday Bug Fixes"
+TAGS = ("Build 42", "Animals", "Farming", "Food", "Multiplayer", "QoL")
+VISIBILITY = "public"
+# The number of the mod's page on Steam. Without it, an upload makes a new page. So it has to go in here after the first upload.
+ITEM = ""
+
+KNOWN_TAGS = """Build 40;Build 41;Build 42;Animals;Audio;Balance;Building;Clothing/Armor;Farming;Food;Framework;Hardmode;
+Interface;Items;Language/Translation;Literature;Map;Military;Misc;Models;Multiplayer;Pop Culture;Realistic;Silly/Fun;Skills;
+Textures;Traits;Vehicles;QoL;WIP;Weapons""".replace("\n", "").split(";")
+REFUSED_ENDINGS = (".exe", ".dll", ".bat", ".app", ".dylib", ".sh", ".so", ".zip")
+PREVIEW_SIZES = ((256, 256), (512, 512))
+MOST_PREVIEW_BYTES = 1024000
+
+
+def main():
+    if len(sys.argv) != 2:
+        sys.exit(__doc__)
+    folder = Path(sys.argv[1])
+    make(folder)
+    problems = find_problems(folder)
+    for problem in problems:
+        print("PROBLEM:", problem)
+    files = [path for path in folder.rglob("*") if path.is_file()]
+    print(f"{len(files)} files, {sum(path.stat().st_size for path in files)} bytes, {len(problems)} problems")
+    sys.exit(bool(problems))
+
+
+def make(folder):
+    folder.mkdir(parents=True)
+    description = (PAGE / "description.txt").read_text("utf-8").rstrip("\n")
+    lines = ["version=1"] + ([f"id={ITEM}"] if ITEM else []) + [f"title={TITLE}"]
+    lines += [f"description={line}" for line in description.split("\n")]
+    lines += ["tags=" + ";".join(TAGS), f"visibility={VISIBILITY}"]
+    (folder / "workshop.txt").write_text("\n".join(lines) + "\n", "utf-8", newline="\n")
+    shutil.copytree(MOD, folder / "Contents" / "mods" / MOD.name)
+    if (PAGE / "preview.png").exists():
+        shutil.copyfile(PAGE / "preview.png", folder / "preview.png")
+
+
+def find_problems(folder):
+    """What the uploader would refuse, and what would look wrong on Steam."""
+    problems = [f"The game doesn't know the tag {tag}." for tag in TAGS if tag not in KNOWN_TAGS]
+    check_texts.check(REPOSITORY, MOD, lambda label, is_right, detail="":
+                      is_right or problems.append(f"This isn't true: {label}. {detail}"))
+
+    preview = folder / "preview.png"
+    if not preview.exists():
+        problems.append("workshop/preview.png is missing. You can play with the mod, but the uploader needs the picture.")
+    elif preview.stat().st_size > MOST_PREVIEW_BYTES or read_png_size(preview) not in PREVIEW_SIZES:
+        problems.append(f"preview.png has to be a PNG of 256 x 256 or 512 x 512 pixels and at most {MOST_PREVIEW_BYTES} bytes.")
+
+    contents = folder / "Contents"
+    problems += [f"The game refuses {path.relative_to(folder)}." for path in contents.rglob("*") if path.name.endswith(REFUSED_ENDINGS)]
+    if not re.search(r"^id=\w+$", (contents / "mods" / MOD.name / "42" / "mod.info").read_text("utf-8"), re.M):
+        problems.append("mod.info has no ID.")
+    return problems
+
+
+def read_png_size(path):
+    """Its width and height, or None if it isn't a PNG."""
+    start = path.read_bytes()[:24]
+    return struct.unpack(">II", start[16:]) if start.startswith(b"\x89PNG\r\n\x1a\n") else None
+
+
+if __name__ == "__main__":
+    main()

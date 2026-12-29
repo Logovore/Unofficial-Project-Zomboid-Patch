@@ -141,7 +141,7 @@ be gone.
 | [mod/EverydayBugFixes](mod/EverydayBugFixes) | The mod, as the game loads it. |
 | [mod/EverydayBugFixes/42/media/lua](mod/EverydayBugFixes/42/media/lua) | One file for each fix. Each of them starts with a comment that explains the bug and the fix. |
 | [mod/EverydayBugFixes/42/media/AnimSets](mod/EverydayBugFixes/42/media/AnimSets) | The two fixes that are animations. |
-| [scripts](scripts) | The checks. They aren't part of the mod. |
+| [scripts](scripts) | The checks, and the script that puts the folder for the Workshop upload together. They aren't part of the mod. |
 | [workshop](workshop) | The text for the mod's page on the Steam Workshop. |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How to report a bug and how to send a fix. |
 
