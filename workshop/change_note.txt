@@ -1,6 +1,12 @@
-0.3.5: improves one fix.
+0.3.5: improves three fixes.
+
+Crafting:
+- A primitive forge has a second, worse recipe for iron from a bloom
 
 Windows and menus:
+- A right-click opens no menu when a stack has food and something else in it
 - Mods can lose their settings when you save the game's options
+
+The forge now offers only the better recipe beside Neat Crafting, too. Beside CleanUI, "Drop" no longer leaves out one thing when such a stack has 200 or more.
 
 Settings that the game has mixed up before come back now, if they are still in its file.

@@ -75,7 +75,7 @@ Two columns need an explanation:
 | You can't refill a propane torch that is marked as a favorite | The recipe doesn't find your torch. | You can refill it, and it stays a favorite. | The recipe `RefillBlowTorch` swaps the old torch for a full one, and recipes don't use up favorites. The mod gives the torch the flags `AllowFavorite` and `InheritFavorite`. [FavoriteBlowTorch.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/shared/UnofficialProjectZomboidPatch/FavoriteBlowTorch.lua) | [Report 104009](https://theindiestone.com/forums/topic/104009-x/) |
 | "Consolidate all" stops after the first full item | You have to start it again and again. | It goes on until all items are combined. | `ISConsolidateDrainable:runAgain()` tries to fill the item that has just been used up. The mod takes the next one. [ConsolidateAll.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/shared/UnofficialProjectZomboidPatch/ConsolidateAll.lua) | [Report 102181](https://theindiestone.com/forums/topic/102181-x/) |
 | Refilling a lighter can leave less in it than before | When your can of lighter fluid is nearly empty, you lose what was in the lighter. | A refill always adds at least 30%, up to a full lighter. | `RecipeCodeOnCreate.refillLighter()` sets the lighter to the level of the can plus 30%. The mod looks at the level of the lighter, too, and takes the higher result. [LighterRefill.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/shared/UnofficialProjectZomboidPatch/LighterRefill.lua) | [Report 104179](https://theindiestone.com/forums/topic/104179-x/) |
-| A primitive forge has a second, worse recipe for iron from a bloom | It takes 18 pieces of charcoal instead of 4, and it gives no experience. The names are nearly the same. | The forge offers only the better one. | `ExtractIronFromIronBloom` and `ExtractIronFromBloom` give the same iron. The mod hides the first one with `OnAddToMenu`. [DoubleForgeRecipe.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/client/UnofficialProjectZomboidPatch/DoubleForgeRecipe.lua) | [Report on Steam](https://steamcommunity.com/app/108600/discussions/6/563671129707852439/) |
+| A primitive forge has a second, worse recipe for iron from a bloom | It takes 18 pieces of charcoal instead of 4, and it gives no experience. The names are nearly the same. | The forge offers only the better one. | `ExtractIronFromIronBloom` and `ExtractIronFromBloom` give the same iron. The mod takes the first one out of the recipes that a crafting window gives to `HandcraftLogic:setRecipes()`. [DoubleForgeRecipe.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/client/UnofficialProjectZomboidPatch/DoubleForgeRecipe.lua) | [Report on Steam](https://steamcommunity.com/app/108600/discussions/6/563671129707852439/) |
 
 ### Farming
 
@@ -206,7 +206,15 @@ loot tables, models and animations only then:
 ## Use it with other mods
 
 The mod wraps functions of the game and calls the original ones, so it should get along with most other mods. It has been tested with
-twelve other mods by the same author. It hasn't been tested with mods by others.
+seven other mods by the same author, and with these twelve by others: AutoCook, AutoMechanics, Clean HotBar, CleanUI, Fitted Sheets,
+Neat Building, Neat Crafting, NeatUI Framework, Obvious Skill Tapes, PZM Companion, True Line of Sight and Zombie Visibility Fix.
+
+Two of them replace a part of the game that has a bug, and their own part doesn't have it. So these fixes have nothing to do there:
+
+| Fix | Other mod |
+| --- | --- |
+| `BeltTooltips` | Clean HotBar |
+| `CraftingTime` | Neat Crafting |
 
 Three fixes stay off while another mod with the same repair is active:
 
@@ -279,8 +287,9 @@ be gone.
 | The clothes of all zombies near the player, before and after a save is loaded, in the real game with version 0.3.4 | Without the fix, none of 209 zombies wears the same clothes. With it, all 209 do, twice in a row |
 | Ground in frost, in the real game with version 0.3.4, in single player and on a server with two players | All 11 checks in single player and all 10 on the server passed. At -10 °C, dry ground stays dry with the fix. Without it, the ground is soaked after about three minutes |
 | Settings that the game has mixed up before, in the real game in single player, with version 0.3.5 | Without the fix, the mod starts with its default settings. With it, all settings have their values again |
+| The window of a real primitive forge, in the real game in single player, with version 0.3.5 | Without the fix, it shows both recipes for iron from a bloom. With it, it shows only the better one, also after a search and with "Show All Recipes" |
 | The real game on a server with two players, with version 0.3.4 and seven other mods | 139 of 143 checks passed at once, and the other 4 after the test was corrected. They also pass after a player has left and come back, and after a restart |
-| The same with version 0.1.2 and twelve other mods | 53 of 54 checks passed at once, and the last one after the test was corrected. An error in the log came from the mod, and version 0.1.4 repairs it |
+| The same with twelve more mods, all by others | 142 of 149 checks passed at once, and 6 more after the test was corrected. The last one showed that `DoubleForgeRecipe` did nothing beside Neat Crafting. Version 0.3.5 changes that |
 | 2,000 hard landings of animals in the real game, with version 0.2.0 | 499 errors without the fix, none with it |
 | 30 cows that fall in the real game, with version 0.2.0 | Without the fix, the game goes back to the main menu in single player, and a server gets errors, 5 in one test and 14 in another. With it, all cows land without an error |
 | Water containers and drying racks in the real game, with version 0.2.0, in single player and on a server with two players | Without the fix, none of them works any more after their file is gone. With it, all of them do, for the server and for both players |
@@ -288,7 +297,7 @@ be gone.
 
 In the real game, most checks look at the bug with the fix off as well. These things haven't been tested:
 
-- **Mods by others:** all other mods in the tests are by the same author.
+- **Most mods by others:** only the twelve under [Use it with other mods](#use-it-with-other-mods) have been tested.
 - **A real crash:** the tests take away the file `entity_data.bin`, which a crash can leave without its newest data.
 - **Frame rate:** how much faster the game is near a big farm. The checks count the pictures instead.
 - **Controllers:** everything was done with mouse and keyboard.

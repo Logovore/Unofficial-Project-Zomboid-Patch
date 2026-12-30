@@ -303,6 +303,8 @@ public class LuaHost {
         define("load", a -> run(Paths.get((String) a.get(0))));
         define("loadGameScripts", a -> loadGameScripts());
         define("takeGameErrors", a -> takeGameErrors());
+        // The game's Java code looks for the player of this computer in a list of its own.
+        define("setFirstPlayer", a -> { ((Object[]) staticField(type("zombie.characters.IsoPlayer"), "players"))[0] = a.get(0); return null; });
         define("readFile", a -> Files.readString(Paths.get((String) a.get(0))));
         define("writeFile", a -> writeFile((String) a.get(0), (String) a.get(1)));
         define("loadServerMods", a -> loadServerMods((String) a.get(0), (String) a.get(1), (String) a.get(2)));

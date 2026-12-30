@@ -24,10 +24,14 @@ local function copyFields(source)
 end
 
 ---Makes the item that isn't food the title of a mixed stack. Then the menu leaves out "Eat", and has everything else.
----@param stack umbrella.ISInventoryPane.ItemRecord its first item is there twice, because the inventory shows it as the title
+---@param stack umbrella.ISInventoryPane.ItemRecord
 ---@return umbrella.ISInventoryPane.ItemRecord
 local function getStackForMenu(stack)
-    if not instanceof(stack.items[1], "Food") then return stack end
+    local firstItem = stack.items[1]
+    -- The game has the first item in there twice, because the inventory shows it as the title. In a stack of another mod, the title can be
+    -- missing. Then the menu would miss an item if this put another one in its place.
+    local hasTitle = firstItem == stack.items[2]
+    if not hasTitle or not instanceof(firstItem, "Food") then return stack end
 
     local title = findOtherThanFood(stack.items)
     if not title then return stack end

@@ -7,6 +7,16 @@ require("luautils")
 require("ISUI/ISContextMenu")
 require("ISUI/ISInventoryPane")
 require("ISUI/ISInventoryPaneContextMenu")
+
+local originalCreateMenu = ISInventoryPaneContextMenu.createMenu
+---What the game's menu has got.
+---@type (InventoryItem|table)[]
+local menuItems
+function ISInventoryPaneContextMenu.createMenu(player, isInPlayerInventory, items, ...)
+    menuItems = items
+    return originalCreateMenu(player, isInPlayerInventory, items, ...)
+end
+
 loadFix()
 startGameWorld()
 
@@ -75,3 +85,9 @@ for _, names in ipairs({ { "Base.Apple", "Base.Hammer" }, { "Base.Apple", "Base.
     if IS_FIXED then check(label .. "the menu has everything but Eat", lines:contains("Drop") and lines:contains("Equip") and not lines:contains("Eat"), lines) end
     check(label .. "the inventory's own stack stays as it is", stack.items[1]:getType() == "Apple" and stack.items[2]:getType() == "Apple" and #stack.items == #names + 1)
 end
+
+-- CleanUI leaves out the title of a closed stack with 200 things or more, and its own menu knows that.
+local stackWithoutTitle = newStack("Base.Apple", "Base.Hammer")
+table.remove(stackWithoutTitle.items, 1)
+openMenu({ stackWithoutTitle })
+check("a stack without a title goes to the menu as it is", menuItems[1] == stackWithoutTitle)

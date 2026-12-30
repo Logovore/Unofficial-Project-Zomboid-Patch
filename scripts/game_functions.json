@@ -118,11 +118,11 @@
             }
         },
         "DoubleForgeRecipe": {
-            "client/Entity/ISUI/CraftRecipe/ISTiledIconPanel.lua": {
-                "ISTiledIconPanel:setDataList": "7c844fe04be7"
+            "zombie.entity.components.crafting.recipe.HandcraftLogic": {
+                "setRecipes": "fd5a6f7939c5"
             },
-            "client/Entity/ISUI/CraftRecipe/ISRecipeScrollingListBox.lua": {
-                "ISRecipeScrollingListBox:addGroup": "0e31cf5c3105"
+            "client/Entity/ISUI/CraftRecipe/ISHandCraftPanel.lua": {
+                "ISHandCraftPanel:refreshRecipeList": "2f8698306d08"
             }
         },
         "EmptyCans": {

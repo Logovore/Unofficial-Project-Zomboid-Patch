@@ -6,21 +6,30 @@
 local Switches = require("UnofficialProjectZomboidPatch/Switches")
 
 local WORSE_RECIPE, BETTER_RECIPE = "ExtractIronFromIronBloom", "ExtractIronFromBloom"
-local FUNCTION_NAME = "UnofficialProjectZomboidPatch_isWorseForgeRecipeShown"
 
----The game asks each time when it shows the recipes.
----@return boolean
-local function isWorseRecipeShown() return not Switches.isOn("DoubleForgeRecipe") end
+---@param recipes List<CraftRecipe>
+---@return List<CraftRecipe>
+local function withoutWorseRecipe(recipes)
+    if not Switches.isOn("DoubleForgeRecipe") then return recipes end
 
--- A global function, because the game looks for it by its name.
-_G[FUNCTION_NAME] = isWorseRecipeShown
-
-local function hideWorseRecipe()
     local scriptManager = getScriptManager()
-    local recipe = scriptManager:getCraftRecipe(WORSE_RECIPE)
-    if not recipe or not scriptManager:getCraftRecipe(BETTER_RECIPE) or recipe:getOnAddToMenu() then return end
+    local worse, better = scriptManager:getCraftRecipe(WORSE_RECIPE), scriptManager:getCraftRecipe(BETTER_RECIPE)
+    if not recipes:contains(worse) or not recipes:contains(better) then return recipes end
 
-    recipe:Load(WORSE_RECIPE, string.format("craftRecipe %s { OnAddToMenu = %s, }", WORSE_RECIPE, FUNCTION_NAME))
+    -- A copy, because the game keeps one list for all workstations of a kind, and nobody can change it.
+    local otherRecipes = ArrayList.new() --[[@as ArrayList<CraftRecipe>]]
+    otherRecipes:addAll(recipes)
+    otherRecipes:remove(worse)
+    return otherRecipes
 end
 
-Events.OnInitGlobalModData.Add(hideWorseRecipe)
+-- A recipe can hide itself with OnAddToMenu, but only the game's own crafting window asks for that. Windows of other mods don't. But each
+-- window gives its recipes to a HandcraftLogic, so the worse one is taken out there.
+local handcraftLogicMethods = __classmetatables[HandcraftLogic.class].__index
+local originalSetRecipes = handcraftLogicMethods.setRecipes
+
+---@param handcraftLogic HandcraftLogic
+---@param recipes List<CraftRecipe>
+function handcraftLogicMethods.setRecipes(handcraftLogic, recipes)
+    originalSetRecipes(handcraftLogic, withoutWorseRecipe(recipes))
+end
