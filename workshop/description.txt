@@ -45,6 +45,7 @@
 [*]You get stuck after you fend off a bite with a knife or screwdriver
 [*]A push doesn't stagger a zombie that gets up after sitting or eating
 [*]"Switch Outfit" at a mannequin goes wrong when you have a wound or a bandage
+[*]Nothing shows that your character can't sprint
 [*]Smoking hardly helps smokers against unhappiness
 [*]The headache animation for spears never plays
 [/list]

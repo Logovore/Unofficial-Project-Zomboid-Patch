@@ -296,6 +296,14 @@ option UnofficialProjectZomboidPatch.BeltTooltips
     translation = UnofficialProjectZomboidPatch_BeltTooltips,
 }
 
+option UnofficialProjectZomboidPatch.CantSprintMoodle
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_CantSprintMoodle,
+}
+
 option UnofficialProjectZomboidPatch.CraftingTime
 {
     type = boolean,

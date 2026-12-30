@@ -54,6 +54,24 @@
                 "OnPostWorldDictionaryInit": "f803ab43849d"
             }
         },
+        "CantSprintMoodle": {
+            "zombie.characters.IsoPlayer": {
+                "updateInternal2": "fdda6784705f",
+                "UpdateInputState": "ecdc289c55bd",
+                "setBeenMovingSprinting": "45dca0b0efeb",
+                "calculateWalkSpeed": "d9d38e799faa",
+                "setMoodleCantSprint": "70ba356ac29a"
+            },
+            "zombie.characters.IsoGameCharacter": {
+                "canSprint": "c219cf61338a",
+                "isSprinting": "54cc4c36bc69",
+                "calculateWalkSpeed": "6df24d7ece4e",
+                "getCurrentActionContextStateName": "9eea80c34ba7"
+            },
+            "zombie.characters.Moodles.Moodle": {
+                "Update": "8648fc116891"
+            }
+        },
         "ClickedFuel": {
             "shared/Camping/ISCampingMenu.lua": {
                 "ISCampingMenu.isValidFuel": "6eee4f39456c",
