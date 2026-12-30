@@ -74,9 +74,11 @@
 [*]Fridges ignore "Electricity Shutoff: Disabled"
 [*]The can, pot or bowl of an ingredient vanishes in nine recipes
 [*]"Open and Eat" rounds a half or a quarter down to nothing
+[*]Only the last portion of coffee or tea in a drink helps against tiredness
 [*]A can of old food gives an empty can with each dish
 [*]The last bit of a spice can last forever
 [*]The batters for cakes and muffins take only cow's milk
+[*]Burnt or baked food can look raw on the ground
 [/list]
 
 [h3]Foraging[/h3]
@@ -122,6 +124,7 @@
 [h3]World[/h3]
 [list]
 [*]A crash breaks water containers and drying racks
+[*]Zombies near you change their clothes when you load a save
 [*]The helicopter can come several times on its day (this fix is off by default)
 [*]A generator that is running when the power goes out needs next to no fuel (this fix is off by default)
 [*]Fires can burn another item than the one you click

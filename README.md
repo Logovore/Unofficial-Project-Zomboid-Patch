@@ -3,14 +3,14 @@
 The Unofficial Project Zomboid Patch is a mod. It repairs bugs of the game itself, and it makes big farms faster. This page tells you
 what the mod repairs, how to install it, how to switch a fix on or off, and what has been tested.
 
-- **Version:** 0.3.2 of 29 December 2026, for version 42.23.0 of the game
+- **Version:** 0.3.3 of 29 December 2026, for version 42.23.0 of the game
 - **Readers:** players, and people who run a server
 - **To get the mod:** go to [its page on the Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3865878566)
 - **To report a bug or send a fix:** read [How to contribute](CONTRIBUTING.md) instead
 
 ## Overview
 
-- **What it repairs:** 46 bugs of the game, and two causes of lag near big farms. The worst of them cost you a save, an animal or
+- **What it repairs:** 49 bugs of the game, and two causes of lag near big farms. The worst of them cost you a save, an animal or
   a harvest.
 - **Where it works:** in single player and multiplayer, in new saves and in running ones.
 - **What it needs:** nothing else. It is written in Lua, and it replaces no file of the game. If a later fix needs Java, it will use the
@@ -93,9 +93,11 @@ Two columns need an explanation:
 | Fridges ignore "Electricity Shutoff: Disabled" | Food in them spoils as if the power were out. | Fridges and freezers keep food fresh. | The game saves 2,147,483,647 days for "Disabled". `Food.updateAge()` turns them into hours, and the number overflows. The mod sets 1,000,000 days. [PowerShutoff.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/shared/UnofficialProjectZomboidPatch/PowerShutoff.lua) | [Report 102691](https://theindiestone.com/forums/topic/102691-x/) |
 | The can, pot or bowl of an ingredient vanishes in nine recipes | A bowl of beans costs you the empty can. A cake with sugar from beets costs you the cooking pot. | You get the empty container back. | While you craft, the game doesn't hand out containers (`ItemUser.UseItem()`). So a recipe has to name them as results, and these nine don't. The mod hands them out after `ISHandcraftAction:performRecipe()`. [RecipeContainers.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/shared/UnofficialProjectZomboidPatch/RecipeContainers.lua) | [Report on Steam](https://steamcommunity.com/app/108600/discussions/6/581690910205572426/) and [another one](https://steamcommunity.com/app/108600/discussions/6/581690910205718902/) |
 | "Open and Eat" rounds a half or a quarter down to nothing | In single player, you open the can, but you eat nothing. | You eat the share that you have picked. | `RecipeCodeOnCreate.openAndEat()` divides 50 or 25 by 100 as whole numbers. The mod hands the right share to `ISEatFoodAction:new()`. [OpenAndEat.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/shared/UnofficialProjectZomboidPatch/OpenAndEat.lua) | [Report 103179](https://theindiestone.com/forums/topic/103179-x/) |
+| Only the last portion of coffee or tea in a drink helps against tiredness | A mug with three portions of coffee helps only as much as a mug with one. | Each portion helps. | `EvolvedRecipe.addItem()` adds the calories and most other values of an ingredient to the dish. But the ingredient's value for tiredness replaces the one that is there. The mod adds both up after `ISAddItemInRecipe:complete()`. [CoffeeAndTea.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/shared/UnofficialProjectZomboidPatch/CoffeeAndTea.lua) | None known |
 | A can of old food gives an empty can with each dish | One can of old tomatoes gives you three empty cans or more. | You get one empty can when the food is used up. | After a dish, `EvolvedRecipe.addItem()` uses a little more of food that is rotten or nearly gone. Each time, `InventoryItem.Use()` hands out an empty can. The mod prevents that, and hands out the can itself at the end. [EmptyCans.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/shared/UnofficialProjectZomboidPatch/EmptyCans.lua) | [Report on Steam](https://steamcommunity.com/app/108600/discussions/6/586188528590947577/) |
 | The last bit of a spice can last forever | You can season with it without end, and it weighs less than nothing. | It's gone when you have used it up. | When there is less than a portion left, `EvolvedRecipe.useSpice()` takes a whole one anyway. The amount falls below zero, and the game ignores the sign. The mod removes such an item. [UsedUpSpices.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/shared/UnofficialProjectZomboidPatch/UsedUpSpices.lua) | [Report 104181](https://theindiestone.com/forums/topic/104181-x/) and [one on Steam](https://steamcommunity.com/app/108600/discussions/6/586188069723600362/) |
 | The batters for cakes and muffins take only cow's milk | Milk from sheep, milk from powder and mixed milk don't work, although other recipes take them. | The batters take all kinds of animal milk, also mixed. | `MakeCakeBatter` and `PrepareMuffins` name only the fluid `CowMilk`. The mod adds `SheepMilk` and `AnimalMilk`. [CakeMilk.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/shared/UnofficialProjectZomboidPatch/CakeMilk.lua) | [Report 102643](https://theindiestone.com/forums/topic/102643-x/) |
+| Burnt or baked food can look raw on the ground | Burnt dough looks raw, and burnt mussels look like cooked ones. Rotten mussels only look a little darker. | Burnt mussels, dough, bread and pancakes look burnt, and baked dough looks baked. Rotten mussels, sugar beets and food in forged pots look moldy. | The game looks for a model with `Cooked`, `Burnt` or `Rotten` at the end of its name (`ModelScript`). For these foods, the model is missing or has the wrong texture. The mod adds the models with `ScriptManager.addModelScript()`, and uses only shapes and textures that the game has already. [FoodModels.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/client/UnofficialProjectZomboidPatch/FoodModels.lua) | None known |
 
 ### Foraging
 
@@ -141,13 +143,14 @@ Two columns need an explanation:
 | Belt tooltips vanish after a drive or Esc | You can't look up what is on your belt. | They come back. | The tooltip has left the screen for good, but `ISHotbar` keeps it. The mod lets `ISHotbar:update()` create a new one. [BeltTooltips.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/client/UnofficialProjectZomboidPatch/BeltTooltips.lua) | [Report 104129](https://theindiestone.com/forums/topic/104129-x/) |
 | The masks of doctors and engineers count as hats | You look for them in vain under "Mask" when you create a character. | They are in the list of masks. | The mod moves them from `Hat` to `Mask` in `ClothingSelectionDefinitions`. [CharacterMasks.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/shared/UnofficialProjectZomboidPatch/CharacterMasks.lua), no switch | [Report 104117](https://theindiestone.com/forums/topic/104117-x/) |
 | The crafting window can show a minute too much | A minute and a half is "02m 30s" there. | It is "01m 30s". | `ISWidgetHandCraftControl:prerender()` rounds the minutes to the nearest number before it adds the seconds. The mod rounds them down. [CraftingTime.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/client/UnofficialProjectZomboidPatch/CraftingTime.lua) | [Report 104453](https://theindiestone.com/forums/topic/104453-x/) and [report 103641](https://theindiestone.com/forums/topic/103641-x/) |
-| The XP boosts of occupations and traits show wrong numbers | The game shows +75%, +100% and +125% for a boost of 1, 2 and 3. So you can't tell how much faster you really learn a skill. | You see how much of the XP you get: 100%, 133% and 166%. A skill without a boost gets only 25%. | The numbers are fixed texts in `ISSkillProgressBar:updateTooltip()`, `CharacterCreationProfession:drawXpBoostMap()` and `ISPlayerStatsUI:loadPerks()`. The mod shows the ones from `IsoGameCharacter.XP.AddXP()`. Sprinting gets 125% for a boost of 1, and a boost brings nothing for fitness and strength. [XpBoosts.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/client/UnofficialProjectZomboidPatch/XpBoosts.lua) | None |
+| The XP boosts of occupations and traits show wrong numbers | The game shows +75%, +100% and +125% for a boost of 1, 2 and 3. So you can't tell how much faster you really learn a skill. | You see how much of the XP you get: 100%, 133% and 166%. Fast Learner, Slow Learner, Crafty and Reluctant Fighter count, too. A skill without a boost gets only 25%. | The numbers are fixed texts in `ISSkillProgressBar:updateTooltip()`, `CharacterCreationProfession:drawXpBoostMap()` and `ISPlayerStatsUI:loadPerks()`. The mod shows the ones from `IsoGameCharacter.XP.AddXP()`. Sprinting gets 125% for a boost of 1, and a boost brings nothing for fitness and strength. [XpBoosts.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/client/UnofficialProjectZomboidPatch/XpBoosts.lua) | None known |
 
 ### World
 
 | The bug | What it does to you | What the mod does | Technically | Report |
 | --- | --- | --- | --- | --- |
 | A crash breaks water containers and drying racks | After a crash of the game or the server, barrels, wells, troughs and pots on the ground lose their options and take no water, for good. | They work again as if they were new, once their land has loaded. | While land isn't loaded, the game keeps the components of these objects in `entity_data.bin`. When they are missing there, it never makes new ones. The mod does that with `GameEntityFactory`, and a joined player's game asks the server for them. [BrokenWaterContainers.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/server/UnofficialProjectZomboidPatch/BrokenWaterContainers.lua) | [Report on Steam](https://steamcommunity.com/app/108600/discussions/6/691996377956426825/) |
+| Zombies near you change their clothes when you load a save | In single player, a soldier at your fence can be a cook after you load the game. What such a zombie carries changes, too. | The zombies wear the same clothes as before. In a crowd, two neighbors can swap theirs. | A zombie gets its clothes when you first see it. By then, the game has already put it on its list of zombies, without a number for the clothes (`VirtualZombieManager.createRealZombieAlways()`). A save keeps only that list. The mod saves the missing numbers with each zombie's place, and hands them out again at the event `OnZombieCreate`. [ZombieClothes.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/server/UnofficialProjectZomboidPatch/ZombieClothes.lua) | [Report 102045](https://theindiestone.com/forums/topic/102045-x/) |
 | The helicopter can come several times on its day (this fix is off by default) | It comes back again and again for up to four hours, and each time it draws zombies to you. | It comes once. This makes the game a little easier, so you decide whether you want it. | `GameTime.update()` should end the helicopter's hours when it comes, but the line that does it changes nothing. The mod ends them. [HelicopterVisits.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/server/UnofficialProjectZomboidPatch/HelicopterVisits.lua) | [Report 104085](https://theindiestone.com/forums/topic/104085-x/) |
 | A generator that is running when the power goes out needs next to no fuel (this fix is off by default) | Its fuel lasts for months, until something near it is switched on or off, or until you come back from a trip. | It needs its normal amount of fuel. This makes the game a little harder, so you decide whether you want it. | A generator counts only what the power grid doesn't supply. It doesn't count again when the grid ends, so the mod calls `IsoGenerator.setSurroundingElectricity()`. [GeneratorLoad.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/shared/UnofficialProjectZomboidPatch/GeneratorLoad.lua) | [Report 101555](https://theindiestone.com/forums/topic/101555-x/) |
 | Fires can burn another item than the one you click | You click the broken bat, and the good one burns. | The one you click burns. | The menu keeps only the type of an item, and both bats have the same. The mod also looks at the name, in `ISCampingMenu.isValidFuel()` and `isValidTinder()`. [ClickedFuel.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/client/UnofficialProjectZomboidPatch/ClickedFuel.lua) | [Report 103937](https://theindiestone.com/forums/topic/103937-x/) |
@@ -190,12 +193,12 @@ All of them are on by default, except `GeneratorLoad` and `HelicopterVisits`, be
 | Server that is running | In the admin panel, under "Sandbox Options" |
 | Server that is stopped | In the file `Zomboid/Server/NAME_SandboxVars.lua`, in the part `UnofficialProjectZomboidPatch`. `NAME` is the name of your server |
 
-Most switches count at once. These eleven count from the next start of the game or the server, because the game reads its recipes,
-loot tables and animations only then:
+Most switches count at once. These twelve count from the next start of the game or the server, because the game reads its recipes,
+loot tables, models and animations only then:
 
 - **Recipes:** `CakeMilk`, `DiamondJewelry`, `FavoriteBlowTorch`, `IronIngots` and `SeedPackets`
 - **Loot tables:** `LootNames` and `TailorShops`
-- **Others:** `FarmDrawing`, `HeadacheWithSpear`, `KnifeDefense` and `RaceCarRadio`
+- **Others:** `FarmDrawing`, `FoodModels`, `HeadacheWithSpear`, `KnifeDefense` and `RaceCarRadio`
 
 ## Use it with other mods
 
@@ -233,6 +236,8 @@ player in another way. Both repairs should work side by side, but that hasn't be
   same moment. Babies in a trailer aren't covered either.
 - **Fridges:** when you switch `PowerShutoff` off or remove the mod, the save keeps 1,000,000 days for "Electricity Shutoff". Fridges
   go on working, because no save lasts that long.
+- **Zombies' clothes:** `ZombieClothes` knows only what the last save has. So zombies can still change their clothes when you go on after
+  a crash. A server doesn't need this fix, because zombies get their clothes at once there.
 - **Masks:** `CharacterMasks` has no switch, because you can create a character before the game knows the sandbox settings.
 - **XP boosts:** when you create a character in the main menu, `XpBoosts` is always on. The game doesn't know the sandbox settings yet.
 - **Joining a server:** `registries.lua` has no switch, because the game runs it before the server's sandbox settings arrive. It works
@@ -252,7 +257,7 @@ be gone.
 
 | Test | Result |
 | --- | --- |
-| Checks outside the game, on 29 December 2026 with version 42.23.0 | All 49 checks of the Lua files and all 13 checks of the animations pass |
+| Checks outside the game, on 29 December 2026 with version 42.23.0 | All 52 checks of the Lua files and all 13 checks of the animations pass |
 | Farm plants that the game draws in every frame | 2,371 pictures without the mod, 0 with it |
 | Messages of a server about 175 plants in 12 hours of dry weather | 12,600 without the mod, 1,348 with it |
 | The same in two hours of rain | 2,100 without the mod, 760 with it |
@@ -263,6 +268,8 @@ be gone.
 | 15,000 tiles of driving there while nothing goes wrong, and 1,500 in single player | The fix never asks again without need, and land loads as fast as without the mod |
 | The real game in single player, with version 0.3.0 and seven other mods | 83 of 91 checks passed at once, and the other 8 after the test was corrected |
 | The same with version 0.3.1, a short test | All 9 checks passed |
+| The new parts of version 0.3.3 in the real game, in single player and on a server with two players | All 12 checks in single player and all 13 on the server passed |
+| The clothes of all zombies near the player, before and after a save is loaded, in the real game with version 0.3.3 | Without the fix, none of 203 zombies wears the same clothes. With it, all 207 do, twice in a row |
 | The real game on a server with two players, with version 0.3.0 | 102 of 111 checks passed at once, and the other 9 after corrections: 8 in the test, and 1 in a text of the mod. The fix for XP boosts came later, and all its checks passed at once |
 | The same with version 0.2.0 and seven other mods | 75 of 76 checks passed at once, and the last one after the test was corrected. They also pass after a player has left and come back, and after a restart |
 | The same with version 0.1.2 and twelve other mods | 53 of 54 checks passed at once, and the last one after the test was corrected. An error in the log came from the mod, and version 0.1.4 repairs it |

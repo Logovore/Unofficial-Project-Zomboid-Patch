@@ -11,7 +11,8 @@ running, the game also loads the mod from there, before it looks in Zomboid/mods
 - Contents/mods: the mod
 - Change note.txt: what is new. The uploader doesn't read it, so paste it there after a click on "Edit Change Notes"
 - update.vdf, only with PLACE: the same upload for SteamCMD, Valve's own command line tool. It has the change note in it, and it leaves
-  the title, the tags, the picture, and who can see the page as they are on Steam
+  the title, the tags, the picture, and who can see the page as they are on Steam. SteamCMD can't change tags, so new tags need the
+  game's uploader
 
 UPLOADED is the folder that was uploaded last. The game has written into its workshop.txt which page on Steam belongs to the mod, and who
 can see it, and OUTPUT takes over both. Without UPLOADED, the next upload makes a second page.
@@ -39,7 +40,22 @@ MOD = REPOSITORY / "mod" / "UnofficialProjectZomboidPatch"
 PAGE = REPOSITORY / "workshop"
 
 TITLE = "Unofficial Project Zomboid Patch"
-TAGS = ("Build 42", "Animals", "Farming", "Food", "Multiplayer", "QoL")
+TAGS_FOR_ALL = {"Build 42", "QoL"}
+# Players search with these tags, so each category of the description brings its own. The game has no tag that fits a None.
+TAG_BY_CATEGORY = {
+    "Animals": "Animals",
+    "Characters and combat": None,
+    "Crafting": "Items",
+    "Farming": "Farming",
+    "Food": "Food",
+    "Foraging": "Skills",
+    "Loot": "Items",
+    "Multiplayer": "Multiplayer",
+    "Performance": None,
+    "Vehicles": "Vehicles",
+    "Windows and menus": "Interface",
+    "World": None,
+}
 # For the first upload. After that, the folder that was uploaded says it.
 VISIBILITY = "public"
 
@@ -85,7 +101,7 @@ def make(folder, page):
     description = read_text("description.txt")
     lines = ["version=1"] + ([f"id={page['id']}"] if page else []) + [f"title={TITLE}"]
     lines += [f"description={line}" for line in description.split("\n")]
-    lines += ["tags=" + ";".join(TAGS), f"visibility={page.get('visibility', VISIBILITY)}"]
+    lines += ["tags=" + ";".join(find_tags(find_categories())), f"visibility={page.get('visibility', VISIBILITY)}"]
     (folder / "workshop.txt").write_text("\n".join(lines) + "\n", "utf-8", newline="\n")
     shutil.copytree(MOD, folder / "Contents" / "mods" / MOD.name)
     shutil.copyfile(PAGE / "change_note.txt", folder / "Change note.txt")
@@ -95,6 +111,15 @@ def make(folder, page):
 
 def read_text(name):
     return (PAGE / name).read_text("utf-8").rstrip("\n")
+
+
+def find_categories():
+    return {category for category, _ in check_texts.read_short_list(read_text("description.txt"))}
+
+
+def find_tags(categories):
+    tags = TAGS_FOR_ALL | {TAG_BY_CATEGORY.get(category) for category in categories}
+    return [tag for tag in KNOWN_TAGS if tag in tags]
 
 
 def write_update(folder, page_id, place):
@@ -112,7 +137,10 @@ def to_curly_quotes(text):
 
 def find_problems(folder):
     """What the uploader would refuse, and what would look wrong on Steam."""
-    problems = [f"The game doesn't know the tag {tag}." for tag in TAGS if tag not in KNOWN_TAGS]
+    problems = [f"The category {category} is missing in TAG_BY_CATEGORY. Add it with the tag that fits, or with None."
+                for category in find_categories() - TAG_BY_CATEGORY.keys()]
+    tags = {tag for tag in TAG_BY_CATEGORY.values() if tag} | TAGS_FOR_ALL
+    problems += [f"The game doesn't know the tag {tag}." for tag in tags - set(KNOWN_TAGS)]
     check_texts.check(REPOSITORY, MOD, check_mod.HELPERS, lambda label, is_right, detail="":
                       is_right or problems.append(f"This isn't true: {label}. {detail}"))
 

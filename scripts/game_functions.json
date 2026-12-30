@@ -68,6 +68,14 @@
                 "ISContextMenu:addActionsOption": "762a89edd227"
             }
         },
+        "CoffeeAndTea": {
+            "zombie.scripting.objects.EvolvedRecipe": {
+                "addItem": "bb8913efd5cc"
+            },
+            "shared/TimedActions/ISAddItemInRecipe.lua": {
+                "ISAddItemInRecipe:complete": "2107fb6d056b"
+            }
+        },
         "ConsolidateAll": {
             "shared/TimedActions/ISConsolidateDrainable.lua": {
                 "ISConsolidateDrainable:perform": "1deb496a42b8",
@@ -174,6 +182,21 @@
             "zombie.scripting.entity.components.crafting.InputScript": {
                 "OnPostWorldDictionaryInit": "f803ab43849d",
                 "allowFavorites": "297390f95c4b"
+            }
+        },
+        "FoodModels": {
+            "zombie.core.skinnedmodel.model.ItemModelRenderer": {
+                "renderMain": "5343459f1c07"
+            },
+            "zombie.core.skinnedmodel.model.WorldItemAtlas$ItemParams": {
+                "init": "99d8eca8f2ad"
+            },
+            "zombie.scripting.objects.ModelScript": {
+                "InitLoadPP": "37926615727c",
+                "Load": "015418fa4131"
+            },
+            "zombie.scripting.objects.BaseScriptObject": {
+                "getLoadedScriptBodies": "140ff0ebd87c"
             }
         },
         "ForagingInTheDark": {
@@ -415,6 +438,19 @@
                 "AddXP": "4127b797f288",
                 "isSkillExcludedFromSpeedReduction": "22472262fae4",
                 "isSkillExcludedFromSpeedIncrease": "425774b5d1c3"
+            }
+        },
+        "ZombieClothes": {
+            "zombie.VirtualZombieManager": {
+                "createRealZombieAlways": "d521d7a9fe03"
+            },
+            "zombie.popman.ZombiePopulationManager": {
+                "registerZombie": "13cb9b78fc26",
+                "addZombieStanding": "4a9f598fa3ee",
+                "addZombieMoving": "79df23841683"
+            },
+            "zombie.characters.IsoZombie": {
+                "dressInPersistentOutfitID": "0727f126ad20"
             }
         },
         "ZombiesGettingUp": {

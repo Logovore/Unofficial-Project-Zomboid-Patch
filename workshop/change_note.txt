@@ -1,6 +1,10 @@
-0.3.2: fixes one more bug of the game.
+0.3.3: fixes 3 more bugs of the game. Each fix has its own switch in the sandbox settings.
 
-Multiplayer:
-- The map can stop loading on a server
+Food:
+- Only the last portion of coffee or tea in a drink helps against tiredness
+- Burnt or baked food can look raw on the ground
 
-The land then ends in a straight edge, and nothing loads behind it any more. With this fix, your game asks the server for the land again when none has arrived for ten seconds. The fix has its own switch in the sandbox settings.
+World:
+- Zombies near you change their clothes when you load a save
+
+The numbers for XP boosts also count four traits now: Fast Learner, Slow Learner, Crafty and Reluctant Fighter.

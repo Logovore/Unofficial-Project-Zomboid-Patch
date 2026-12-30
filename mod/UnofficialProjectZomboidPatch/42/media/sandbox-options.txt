@@ -168,6 +168,22 @@ option UnofficialProjectZomboidPatch.CakeMilk
     translation = UnofficialProjectZomboidPatch_CakeMilk,
 }
 
+option UnofficialProjectZomboidPatch.CoffeeAndTea
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_CoffeeAndTea,
+}
+
+option UnofficialProjectZomboidPatch.FoodModels
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_FoodModels,
+}
+
 option UnofficialProjectZomboidPatch.LootNames
 {
     type = boolean,
@@ -342,6 +358,14 @@ option UnofficialProjectZomboidPatch.RadioAtLogin
     default = true,
     page = UnofficialProjectZomboidPatch,
     translation = UnofficialProjectZomboidPatch_RadioAtLogin,
+}
+
+option UnofficialProjectZomboidPatch.ZombieClothes
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_ZombieClothes,
 }
 
 option UnofficialProjectZomboidPatch.HelicopterVisits
