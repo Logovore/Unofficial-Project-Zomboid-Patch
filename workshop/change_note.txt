@@ -1,6 +1,6 @@
-0.3.4: fixes one more bug of the game. The fix has its own switch in the sandbox settings.
+0.3.5: improves one fix.
 
-World:
-- Frost makes the ground wet without rain
+Windows and menus:
+- Mods can lose their settings when you save the game's options
 
-Below 0 °C, the ground stays as it is now. Before, it got dark and wet, and characters were slower on grass.
+Settings that the game has mixed up before come back now, if they are still in its file.

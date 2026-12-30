@@ -71,4 +71,21 @@ if IS_FIXED then
     PZAPI.ModOptions:save()
     check("saving again changes nothing", file == saved, file)
 end
+-- A file that the game has saved before: with a new value for the setting of the boats, and with the old one among others on one line.
+local oldLine = "slider|Trains|speed|0.4textentry|Trains|name|multipletickbox|Trains|days|true false tickbox|Boats|wake|truekeybind|Cars|horn|35"
+writeFile({ "tickbox|Boats|wake|false", oldLine, "textentry|Notes|text|one|two|three" })
+local trains = PZAPI.ModOptions:create("Trains", "Trains")
+local speed = trains:addSlider("speed", "Speed", 0, 1, 0.1, 1, "")
+local days = trains:addMultipleTickBox("days", "Days", "")
+days:addTickBox("Monday", false)
+days:addTickBox("Tuesday", true)
+PZAPI.ModOptions:load()
+checkBug("settings that are on one line start with their default values", speed.value == 1 and not days:getValue(1), speed.value)
+if IS_FIXED then
+    check("settings that were on one line have their values again", speed.value == 0.4 and days:getValue(1) and not days:getValue(2), speed.value)
+    check("the newer value of a setting counts", options:getOption("wake").value == false, file)
+    PZAPI.ModOptions:save()
+    local others = { "textentry|Trains|name|", "keybind|Cars|horn|35", "textentry|Notes|text|one|two|three" }
+    check("all of them are on lines of their own", countFound(others) == 3 and #getLines() == 6, file)
+end
 check("no errors", #errors == 0, errors[1])
