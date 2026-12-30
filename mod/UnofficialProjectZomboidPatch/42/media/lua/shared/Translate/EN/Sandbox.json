@@ -78,6 +78,8 @@
     "Sandbox_UnofficialProjectZomboidPatch_RaceCarRadio_tooltip": "Race cars don't cause an error because of their radio any more.",
     "Sandbox_UnofficialProjectZomboidPatch_BeltTooltips": "Screen: tooltips of the belt",
     "Sandbox_UnofficialProjectZomboidPatch_BeltTooltips_tooltip": "The tooltips of the belt slots come back after a drive or after Esc.",
+    "Sandbox_UnofficialProjectZomboidPatch_CantSprintMoodle": "Screen: moodle for refused sprints",
+    "Sandbox_UnofficialProjectZomboidPatch_CantSprintMoodle_tooltip": "The moodle \"Restricted Movement\" shows up when a character is too slow to sprint, such as on wet grass with a backpack, or holds an open umbrella. Without this fix, it shows up only when shoes are missing or broken.",
     "Sandbox_UnofficialProjectZomboidPatch_CraftingTime": "Screen: crafting time",
     "Sandbox_UnofficialProjectZomboidPatch_CraftingTime_tooltip": "The crafting window shows the right time. Without this fix, a minute and a half is \"02m 30s\" there.",
     "Sandbox_UnofficialProjectZomboidPatch_HeadacheWithSpear": "Screen: headache with a spear",

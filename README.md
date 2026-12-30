@@ -10,7 +10,7 @@ what the mod repairs, how to install it, how to switch a fix on or off, and what
 
 ## Overview
 
-- **What it repairs:** 49 bugs of the game, and two causes of lag near big farms. The worst of them cost you a save, an animal or
+- **What it repairs:** 50 bugs of the game, and two causes of lag near big farms. The worst of them cost you a save, an animal or
   a harvest.
 - **Where it works:** in single player and multiplayer, in new saves and in running ones.
 - **What it needs:** nothing else. It is written in Lua, and it replaces no file of the game. If a later fix needs Java, it will use the
@@ -61,6 +61,7 @@ Two columns need an explanation:
 | You get stuck after you fend off a bite with a knife or screwdriver | You can't move or defend yourself any more. | You push the zombie off and can move again. | Knives and screwdrivers have no animation for the moment after the bite, so the character goes through three animation states in a circle. The mod adds an animation for `BiteDefended` that ends it. [UnofficialProjectZomboidPatchBiteDefended.xml](mod/UnofficialProjectZomboidPatch/42/media/AnimSets/player/hitreaction-biteGeneric/UnofficialProjectZomboidPatchBiteDefended.xml), switch `KnifeDefense` | [Report 103907](https://theindiestone.com/forums/topic/103907-x/) |
 | A push doesn't stagger a zombie that gets up after sitting or eating | Your push seems to do nothing. When it takes effect, the zombie already stands and attacks. | The zombie staggers at once. | Two of the game's rules for zombies ask for the variable `useRagdollVehicle`, but its name is `useRagdollVehicleCollision`. So these rules never apply. The game reads them only from its own folder, so the mod sets the missing variable when somebody hits a zombie. [ZombiesGettingUp.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/client/UnofficialProjectZomboidPatch/ZombiesGettingUp.lua) | [Report 103965](https://theindiestone.com/forums/topic/103965-x/) |
 | "Switch Outfit" at a mannequin goes wrong when you have a wound or a bandage | On a server, it stops halfway, and your own clothes stay in your bag. In single player, the wound or the bandage moves to the mannequin. | Only clothes change places. | The game keeps wounds and bandages among the clothes that a character wears. The mod takes them out while `MannequinSwitchOutfit` lists the steps. On a server, `ISUnequipAction:complete()` also fails for an item that the server can't find, and the mod lets it go on. [SwitchOutfit.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/client/UnofficialProjectZomboidPatch/SwitchOutfit.lua) and [UnequipOnServer.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/shared/UnofficialProjectZomboidPatch/UnequipOnServer.lua) | [Report on Steam](https://steamcommunity.com/app/108600/discussions/6/564798511301865918/) |
+| Nothing shows that your character can't sprint | You press the sprint key, but your character only runs, and you may think that the key is broken. It happens on wet grass with a backpack, for example, or when you are out of breath and carry a lot. An open umbrella does it on any ground. | The moodle "Restricted Movement" shows up, as it does without shoes. It doesn't make you faster. | `IsoPlayer.updateInternal2()` turns a sprint into a run when a character is too slow or limps too much. But it shows the moodle only if shoes are missing or broken. An umbrella forbids the sprint in another place, `IsoGameCharacter.canSprint()`, which never shows the moodle. The mod compares the character with the same limits, looks at the items in both hands, and shows the moodle. [CantSprintMoodle.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/client/UnofficialProjectZomboidPatch/CantSprintMoodle.lua) | None known |
 | Smoking hardly helps smokers against unhappiness | A cigarette takes away 5% of the stress, but only 0.05% of the unhappiness. | It takes away 5% of both. A pipe takes away 15%, and chewing tobacco 10%. | `RecipeCodeOnEat.consumeNicotineLogic()` uses the same number for both. But stress goes up to 1, and unhappiness goes up to 100. [SmokingUnhappiness.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/shared/UnofficialProjectZomboidPatch/SmokingUnhappiness.lua) | [Report 104149](https://theindiestone.com/forums/topic/104149-x/) |
 | The headache animation for spears never plays | You take one hand off the spear. | Both hands stay on the spear. | The animation asks for the variable `Waepon`, which is misspelled. The mod adds the same animation with `Weapon`. [UnofficialProjectZomboidPatchPainHeadSpear.xml](mod/UnofficialProjectZomboidPatch/42/media/AnimSets/player/ext/UnofficialProjectZomboidPatchPainHeadSpear.xml), switch `HeadacheWithSpear` | [Report 103959](https://theindiestone.com/forums/topic/103959-x/) |
 
@@ -240,6 +241,9 @@ player in another way. Both repairs should work side by side, but that hasn't be
   a crash. A server doesn't need this fix, because zombies get their clothes at once there.
 - **Masks:** `CharacterMasks` has no switch, because you can create a character before the game knows the sandbox settings.
 - **XP boosts:** when you create a character in the main menu, `XpBoosts` is always on. The game doesn't know the sandbox settings yet.
+- **Refused sprints:** the text of the moodle is the game's own. It names only heavy clothing, bags and large items, although wet
+  ground, a wound or a lack of breath can be the reason too. The moodle doesn't show up when you hold an umbrella and double-tap the
+  run key to sprint, which is an option of the game.
 - **Joining a server:** `registries.lua` has no switch, because the game runs it before the server's sandbox settings arrive. It works
   only on servers that have this mod. It can't help when two of the server's mods have a file with the same path, and your translation
   changes the order of the two. Then switch the translation off in the main menu before you join. If your translation requires a mod
@@ -257,7 +261,7 @@ be gone.
 
 | Test | Result |
 | --- | --- |
-| Checks outside the game, on 29 December 2026 with version 42.23.0 | All 52 checks of the Lua files and all 13 checks of the animations pass |
+| Checks outside the game, on 29 December 2026 with version 42.23.0 | All 53 checks of the Lua files and all 13 checks of the animations pass |
 | Farm plants that the game draws in every frame | 2,371 pictures without the mod, 0 with it |
 | Messages of a server about 175 plants in 12 hours of dry weather | 12,600 without the mod, 1,348 with it |
 | The same in two hours of rain | 2,100 without the mod, 760 with it |
@@ -269,6 +273,7 @@ be gone.
 | The real game in single player, with version 0.3.0 and seven other mods | 83 of 91 checks passed at once, and the other 8 after the test was corrected |
 | The same with version 0.3.1, a short test | All 9 checks passed |
 | The new parts of version 0.3.3 in the real game, in single player and on a server with two players | All 12 checks in single player and all 13 on the server passed |
+| The moodle for refused sprints there, tried on its own before it came into version 0.3.3 | All 13 checks in single player and all 15 on the server passed. The test itself made the ground wet, so real rain hasn't been tried |
 | The clothes of all zombies near the player, before and after a save is loaded, in the real game with version 0.3.3 | Without the fix, none of 203 zombies wears the same clothes. With it, all 207 do, twice in a row |
 | The real game on a server with two players, with version 0.3.0 | 102 of 111 checks passed at once, and the other 9 after corrections: 8 in the test, and 1 in a text of the mod. The fix for XP boosts came later, and all its checks passed at once |
 | The same with version 0.2.0 and seven other mods | 75 of 76 checks passed at once, and the last one after the test was corrected. They also pass after a player has left and come back, and after a restart |

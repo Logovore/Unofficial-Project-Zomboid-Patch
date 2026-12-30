@@ -1,4 +1,7 @@
-0.3.3: fixes 3 more bugs of the game. Each fix has its own switch in the sandbox settings.
+0.3.3: fixes 4 more bugs of the game. Each fix has its own switch in the sandbox settings.
+
+Characters and combat:
+- Nothing shows that your character can't sprint
 
 Food:
 - Only the last portion of coffee or tea in a drink helps against tiredness
@@ -8,3 +11,5 @@ World:
 - Zombies near you change their clothes when you load a save
 
 The numbers for XP boosts also count four traits now: Fast Learner, Slow Learner, Crafty and Reluctant Fighter.
+
+When your character can't sprint, the moodle "Restricted Movement" says so now, for example on wet grass with a backpack, or with an open umbrella.
