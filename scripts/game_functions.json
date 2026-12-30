@@ -442,6 +442,19 @@
                 "pathToLocation": "7f0c2c705a74"
             }
         },
+        "WetGroundInFrost": {
+            "zombie.iso.IsoPuddles": {
+                "update": "60e408e34e42",
+                "getPuddlesFloat": "9c0128fea205"
+            },
+            "zombie.iso.IsoPuddles$PuddlesFloat": {
+                "setFinalValue": "59c9bf062ec4"
+            },
+            "zombie.iso.weather.ClimateManager": {
+                "getRainIntensity": "982fecb8f757",
+                "getTemperature": "bebcbcc0f190"
+            }
+        },
         "XpBoosts": {
             "client/XpSystem/ISUI/ISSkillProgressBar.lua": {
                 "ISSkillProgressBar:updateTooltip": "1b23a4ec56a9"

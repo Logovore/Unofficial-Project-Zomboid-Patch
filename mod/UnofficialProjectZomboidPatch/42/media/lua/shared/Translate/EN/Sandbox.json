@@ -94,6 +94,8 @@
     "Sandbox_UnofficialProjectZomboidPatch_RadioAtLogin_tooltip": "A radio or TV that speaks while a player joins a server doesn't cause an error any more.",
     "Sandbox_UnofficialProjectZomboidPatch_ZombieClothes": "World: zombies' clothes",
     "Sandbox_UnofficialProjectZomboidPatch_ZombieClothes_tooltip": "In single player, zombies near you wear the same clothes again after you load a save. Without this fix, they wear other ones each time.",
+    "Sandbox_UnofficialProjectZomboidPatch_WetGroundInFrost": "World: wet ground in frost",
+    "Sandbox_UnofficialProjectZomboidPatch_WetGroundInFrost_tooltip": "The ground stays as it is while it freezes. Without this fix, frost makes it wet without any rain, and characters are slower on grass.",
     "Sandbox_UnofficialProjectZomboidPatch_HelicopterVisits": "World: helicopter",
     "Sandbox_UnofficialProjectZomboidPatch_HelicopterVisits_tooltip": "The helicopter comes once on its day. Without this fix, it can come again and again for up to four hours. This fix is off by default, because it makes the game a little easier.",
     "Sandbox_UnofficialProjectZomboidPatch_GeneratorLoad": "World: generators",

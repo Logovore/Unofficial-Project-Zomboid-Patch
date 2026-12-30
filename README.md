@@ -3,14 +3,14 @@
 The Unofficial Project Zomboid Patch is a mod. It repairs bugs of the game itself, and it makes big farms faster. This page tells you
 what the mod repairs, how to install it, how to switch a fix on or off, and what has been tested.
 
-- **Version:** 0.3.3 of 29 December 2026, for version 42.23.0 of the game
+- **Version:** 0.3.4 of 29 December 2026, for version 42.23.0 of the game
 - **Readers:** players, and people who run a server
 - **To get the mod:** go to [its page on the Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3865878566)
 - **To report a bug or send a fix:** read [How to contribute](CONTRIBUTING.md) instead
 
 ## Overview
 
-- **What it repairs:** 50 bugs of the game, and two causes of lag near big farms. The worst of them cost you a save, an animal or
+- **What it repairs:** 51 bugs of the game, and two causes of lag near big farms. The worst of them cost you a save, an animal or
   a harvest.
 - **Where it works:** in single player and multiplayer, in new saves and in running ones.
 - **What it needs:** nothing else. It is written in Lua, and it replaces no file of the game. If a later fix needs Java, it will use the
@@ -152,6 +152,7 @@ Two columns need an explanation:
 | --- | --- | --- | --- | --- |
 | A crash breaks water containers and drying racks | After a crash of the game or the server, barrels, wells, troughs and pots on the ground lose their options and take no water, for good. | They work again as if they were new, once their land has loaded. | While land isn't loaded, the game keeps the components of these objects in `entity_data.bin`. When they are missing there, it never makes new ones. The mod does that with `GameEntityFactory`, and a joined player's game asks the server for them. [BrokenWaterContainers.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/server/UnofficialProjectZomboidPatch/BrokenWaterContainers.lua) | [Report on Steam](https://steamcommunity.com/app/108600/discussions/6/691996377956426825/) |
 | Zombies near you change their clothes when you load a save | In single player, a soldier at your fence can be a cook after you load the game. What such a zombie carries changes, too. | The zombies wear the same clothes as before. In a crowd, two neighbors can swap theirs. | A zombie gets its clothes when you first see it. By then, the game has already put it on its list of zombies, without a number for the clothes (`VirtualZombieManager.createRealZombieAlways()`). A save keeps only that list. The mod saves the missing numbers with each zombie's place, and hands them out again at the event `OnZombieCreate`. [ZombieClothes.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/server/UnofficialProjectZomboidPatch/ZombieClothes.lua) | [Report 102045](https://theindiestone.com/forums/topic/102045-x/) |
+| Frost makes the ground wet without rain | Below 0 °C, the ground gets darker and wetter until it is soaked. At -10 °C, that takes about three minutes of play. On grass, characters then run 17% slower and walk 10% slower, and their clothes get dirty faster. | Frozen ground stays as it is. Rain still makes it wet, and warm air still dries it. | While no rain falls, `IsoPuddles.update()` dries the ground, and it multiplies by the temperature in °C for that. Below 0 °C, the result is negative, so the ground gets wetter. The mod takes that back in each frame. [WetGroundInFrost.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/server/UnofficialProjectZomboidPatch/WetGroundInFrost.lua) | None known |
 | The helicopter can come several times on its day (this fix is off by default) | It comes back again and again for up to four hours, and each time it draws zombies to you. | It comes once. This makes the game a little easier, so you decide whether you want it. | `GameTime.update()` should end the helicopter's hours when it comes, but the line that does it changes nothing. The mod ends them. [HelicopterVisits.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/server/UnofficialProjectZomboidPatch/HelicopterVisits.lua) | [Report 104085](https://theindiestone.com/forums/topic/104085-x/) |
 | A generator that is running when the power goes out needs next to no fuel (this fix is off by default) | Its fuel lasts for months, until something near it is switched on or off, or until you come back from a trip. | It needs its normal amount of fuel. This makes the game a little harder, so you decide whether you want it. | A generator counts only what the power grid doesn't supply. It doesn't count again when the grid ends, so the mod calls `IsoGenerator.setSurroundingElectricity()`. [GeneratorLoad.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/shared/UnofficialProjectZomboidPatch/GeneratorLoad.lua) | [Report 101555](https://theindiestone.com/forums/topic/101555-x/) |
 | Fires can burn another item than the one you click | You click the broken bat, and the good one burns. | The one you click burns. | The menu keeps only the type of an item, and both bats have the same. The mod also looks at the name, in `ISCampingMenu.isValidFuel()` and `isValidTinder()`. [ClickedFuel.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/client/UnofficialProjectZomboidPatch/ClickedFuel.lua) | [Report 103937](https://theindiestone.com/forums/topic/103937-x/) |
@@ -239,6 +240,7 @@ player in another way. Both repairs should work side by side, but that hasn't be
   go on working, because no save lasts that long.
 - **Zombies' clothes:** `ZombieClothes` knows only what the last save has. So zombies can still change their clothes when you go on after
   a crash. A server doesn't need this fix, because zombies get their clothes at once there.
+- **Frozen ground:** ground that was wet when the frost began stays wet until the air is warmer than 0 °C.
 - **Masks:** `CharacterMasks` has no switch, because you can create a character before the game knows the sandbox settings.
 - **XP boosts:** when you create a character in the main menu, `XpBoosts` is always on. The game doesn't know the sandbox settings yet.
 - **Refused sprints:** the text of the moodle is the game's own. It names only heavy clothing, bags and large items, although wet
@@ -261,7 +263,7 @@ be gone.
 
 | Test | Result |
 | --- | --- |
-| Checks outside the game, on 29 December 2026 with version 42.23.0 | All 53 checks of the Lua files and all 13 checks of the animations pass |
+| Checks outside the game, on 29 December 2026 with version 42.23.0 | All 54 checks of the Lua files and all 13 checks of the animations pass |
 | Farm plants that the game draws in every frame | 2,371 pictures without the mod, 0 with it |
 | Messages of a server about 175 plants in 12 hours of dry weather | 12,600 without the mod, 1,348 with it |
 | The same in two hours of rain | 2,100 without the mod, 760 with it |
@@ -275,6 +277,7 @@ be gone.
 | The new parts of version 0.3.3 in the real game, in single player and on a server with two players | All 12 checks in single player and all 13 on the server passed |
 | The moodle for refused sprints there, tried on its own before it came into version 0.3.3 | All 13 checks in single player and all 15 on the server passed. The test itself made the ground wet, so real rain hasn't been tried |
 | The clothes of all zombies near the player, before and after a save is loaded, in the real game with version 0.3.3 | Without the fix, none of 203 zombies wears the same clothes. With it, all 207 do, twice in a row |
+| Ground in frost, in the real game with version 0.3.4, in single player and on a server with two players | All 11 checks in single player and all 10 on the server passed. At -10 °C, dry ground stays dry with the fix. Without it, the ground is soaked after about three minutes |
 | The real game on a server with two players, with version 0.3.0 | 102 of 111 checks passed at once, and the other 9 after corrections: 8 in the test, and 1 in a text of the mod. The fix for XP boosts came later, and all its checks passed at once |
 | The same with version 0.2.0 and seven other mods | 75 of 76 checks passed at once, and the last one after the test was corrected. They also pass after a player has left and come back, and after a restart |
 | The same with version 0.1.2 and twelve other mods | 53 of 54 checks passed at once, and the last one after the test was corrected. An error in the log came from the mod, and version 0.1.4 repairs it |

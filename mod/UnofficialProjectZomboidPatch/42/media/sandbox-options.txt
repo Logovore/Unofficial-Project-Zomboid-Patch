@@ -376,6 +376,14 @@ option UnofficialProjectZomboidPatch.ZombieClothes
     translation = UnofficialProjectZomboidPatch_ZombieClothes,
 }
 
+option UnofficialProjectZomboidPatch.WetGroundInFrost
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_WetGroundInFrost,
+}
+
 option UnofficialProjectZomboidPatch.HelicopterVisits
 {
     type = boolean,

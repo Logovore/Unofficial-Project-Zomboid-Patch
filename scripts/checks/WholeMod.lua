@@ -56,6 +56,18 @@ function getGameTime()
 end
 function isHelicopterActive() return true end
 
+-- The game's own puddles need a screen.
+local wetness = 0
+IsoPuddles = { FLOAT_WETGROUND = 1 }
+local wetGround = { getFinalValue = function() return wetness end, setFinalValue = function(_, value) wetness = value end }
+function getPuddlesManager() return { getPuddlesFloat = function() return wetGround end } end
+local getClimate = getClimateManager
+function getClimateManager()
+    local climate = getClimate()
+    function climate:getRainIntensity() return rain end
+    return climate
+end
+
 -- The game's own items, recipes and characters
 load(TOOLS .. "/game_items.lua")
 require("luautils")
@@ -145,6 +157,14 @@ local function passDays(days)
         for _ = 1, 3 do serverRound() end
     end
 end
+---@return number wetness after a frame in frost, on ground that was dry before
+local function freeze()
+    temperature, rain, wetness = -10, 0, 0
+    fire("OnTick", 0)
+    wetness = 0.1
+    fire("OnTick", 0)
+    return wetness
+end
 passDays(1)
 hasPowerGrid = false
 passDays(1)
@@ -158,6 +178,8 @@ if farm then
     check("a dead plant has no seeds", crops[4].hasSeed == false)
 end
 
+check("only the side with the weather keeps frozen ground dry", freeze() == (SIDE ~= "client" and 0 or 0.1), wetness)
+
 -- ---------------------------------------------------------------- the same with everything switched off
 errors, SandboxVars.UnofficialProjectZomboidPatch = {}, setmetatable({}, { __index = function() return false end })
 isParsed, shutoff, changedTiles, endHour, countedLoads, hasPowerGrid = false, 2147483647, 0, 16, 0, true
@@ -165,6 +187,7 @@ startWorld()
 passDays(1)
 hasPowerGrid = false
 passDays(1)
-check("with all switches off, the mod does nothing", not isParsed and shutoff == 2147483647 and changedTiles == 0 and endHour == 16 and countedLoads == 0)
+check("with all switches off, the mod does nothing", not isParsed and shutoff == 2147483647 and changedTiles == 0 and endHour == 16 and countedLoads == 0
+    and freeze() == 0.1)
 if SIDE ~= "server" then check("also the animations are off", player.variables.UnofficialProjectZomboidPatchNoKnifeDefense and player.variables.UnofficialProjectZomboidPatchNoHeadacheWithSpear) end
 check("and the world runs without an error", #errors == 0, errors[1])
