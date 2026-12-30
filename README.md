@@ -17,7 +17,8 @@ what the mod repairs, how to install it, how to switch a fix on or off, and what
   mod [ZombieBuddy](https://steamcommunity.com/sharedfiles/filedetails/?id=3619862853), and simply do nothing without it.
 - **What it leaves alone:** it adds no items, no recipes and no tiles.
 - **What it does to the difficulty:** two fixes change it, so they are off by default. With `GeneratorLoad`, a generator always needs
-  its normal fuel once the power is out. With `HelicopterVisits`, the helicopter comes only once on its day.
+  its normal fuel once the power is out. With `HelicopterVisits`, the helicopter comes only once on its day. A third fix makes winter
+  a little easier, but it is on by default: with `WetGroundInFrost`, frost no longer slows you down on grass.
 - **What you can choose:** each fix has its own switch, except the ones for the masks and for joining a server.
 - **Why it is unofficial:** a player makes it, and not The Indie Stone, who make the game.
 
