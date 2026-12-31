@@ -3,14 +3,14 @@
 The Unofficial Project Zomboid Patch is a mod. It repairs bugs of the game itself, and it makes big farms faster. This page tells you
 what the mod repairs, how to install it, how to switch a fix on or off, and what has been tested.
 
-- **Version:** 0.3.5 of 29 December 2026, for version 42.23.0 of the game
+- **Version:** 0.3.6 of 31 December 2026, for version 42.23.0 of the game
 - **Readers:** players, and people who run a server
 - **To get the mod:** go to [its page on the Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3865878566)
 - **To report a bug or send a fix:** read [How to contribute](CONTRIBUTING.md) instead
 
 ## Overview
 
-- **What it repairs:** 51 bugs of the game, and two causes of lag near big farms. The worst of them cost you a save, an animal or
+- **What it repairs:** 55 bugs of the game, and two causes of lag near big farms. The worst of them cost you a save, an animal or
   a harvest.
 - **Where it works:** in single player and multiplayer, in new saves and in running ones.
 - **What it needs:** nothing else. It is written in Lua, and it replaces no file of the game. If a later fix needs Java, it will use the
@@ -114,6 +114,7 @@ Two columns need an explanation:
 | --- | --- | --- | --- | --- |
 | 15 misspelled items never turn up where they should | Some places never have boxes of .308 rounds, car magazines, books about flint knapping and more. | They turn up where the game means them to. | The loot tables have wrong names for these items, and the game skips them without a word. The mod corrects the names and lets the game read its tables again with `IsoWorld.parseDistributions()`. [LootNames.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/server/UnofficialProjectZomboidPatch/LootNames.lua) | [Report 103973](https://theindiestone.com/forums/topic/103973-x/) |
 | The tailor's shops in Muldraugh and Rosewood have the loot of any room | You find hardly anything there that a tailor needs. | Their shelves and boxes have fabric, dyes and a tailor's tools. | The map calls their rooms `tailorworkshop` and `tailorstorage`, but the loot tables know only `tailoringworkshop`. The mod adds the two names. [TailorShops.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/server/UnofficialProjectZomboidPatch/TailorShops.lua) | [Report 102435](https://theindiestone.com/forums/topic/102435-x/) |
+| Hat boxes and some cigar boxes are always empty | You open them for nothing. | They have hats, keepsakes, toys or dice in them. | The game has loot for these four kinds of boxes, but its list of all containers, `SuburbsDistributions`, leaves out three of them. The entry for the hat box takes its loot from a variable that doesn't exist. The mod adds the entries. As the game wants it for these kinds, a box that gets nothing isn't there at all. [EmptyBoxes.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/server/UnofficialProjectZomboidPatch/EmptyBoxes.lua) | None known |
 
 ### Multiplayer
 
@@ -121,6 +122,7 @@ Two columns need an explanation:
 | --- | --- | --- | --- | --- |
 | A translation or an add-on in your main menu can get you kicked from servers | The loading screen says "File doesn't exist on the client" or "File doesn't exist on the server", although you have the same files as the server. You have to restart the game. | You get in, and your translation still works. The server needs this mod for that. | `ZomboidFileSystem.loadTranslationMods()` loads mods that have nothing but texts, or no files at all, before the server's mods. It also loads the mods that they require, so these get ahead of their place. The Lua checksum depends on the order of the mods, so it no longer matches. The mod restores the server's order before the game makes the checksum. [registries.lua](mod/UnofficialProjectZomboidPatch/42/media/registries.lua), no switch | None known |
 | The map can stop loading on a server | The land ends in a straight edge, and nothing loads behind it any more. You have to go a long way back or join again. It's rare. | When land is missing and none arrives for ten seconds, your game asks the server for it again. | `WorldStreamer.updateMain()` sends the requests for land first, and notes them down afterwards. An answer that arrives in between is thrown away, and the game waits for it forever. With more than 20 such requests, it sends no new ones. The mod drops the missing chunks with `IsoChunkMap.removeChunk()` and requests them again with `LoadChunkForLater()`. [MissingLand.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/client/UnofficialProjectZomboidPatch/MissingLand.lua) | [Report 98025](https://theindiestone.com/forums/topic/98025-x/), from version 42.20.0 |
+| The invitation to a faction doesn't say which faction it is | The window says "Ann is inviting you to  faction, accept?" | It says the faction's name. | `ISFactionUI.ReceiveFactionInvite()` takes the name from the variable `factionName`, which doesn't exist. The mod puts the name into the window right after that. [FactionInvitation.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/client/UnofficialProjectZomboidPatch/FactionInvitation.lua) | None known |
 
 ### Performance
 
@@ -134,6 +136,7 @@ Two columns need an explanation:
 | The bug | What it does to you | What the mod does | Technically | Report |
 | --- | --- | --- | --- | --- |
 | "Vehicle Mechanics" fails at trailers and burnt cars | You get an error, and your character walks somewhere else. | Your character walks to the vehicle. | `PathFindBehavior2.pathToVehicleAdjacent()` searches on the floor of the last walk. The mod sets the right floor in `ISPathFindAction:start()`. [VehicleMechanics.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/client/UnofficialProjectZomboidPatch/VehicleMechanics.lua) | [Report 104391](https://theindiestone.com/forums/topic/104391-x/) |
+| "Grab Corpse From" and "Drop Corpse Into" do nothing at a vehicle that is closed | Your character only walks to the vehicle. You have to open the door or the trunk yourself first. With a corpse in your hands, you can't. | Your character opens it first. It stays open afterwards. | The functions in `corpseStorageCheck` ask whether the character can unlock the door, and the answer is no for a door that isn't locked. For a trunk, they also look for the door of a seat. The mod opens the right door, and then it calls the game's function. [CorpsesInVehicles.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/client/UnofficialProjectZomboidPatch/CorpsesInVehicles.lua) | None known |
 | Race car radios cause an error | You get an error for each race car. | There is no error any more. | The script of their radio asks for `Vehicles.Init.Radio()`, which doesn't exist. The mod adds this function, and it does nothing. [RaceCarRadio.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/server/UnofficialProjectZomboidPatch/RaceCarRadio.lua) | [Report 103707](https://theindiestone.com/forums/topic/103707-x/) |
 
 ### Windows and menus
@@ -152,7 +155,8 @@ Two columns need an explanation:
 | The bug | What it does to you | What the mod does | Technically | Report |
 | --- | --- | --- | --- | --- |
 | A crash breaks water containers and drying racks | After a crash of the game or the server, barrels, wells, troughs and pots on the ground lose their options and take no water, for good. | They work again as if they were new, once their land has loaded. | While land isn't loaded, the game keeps the components of these objects in `entity_data.bin`. When they are missing there, it never makes new ones. The mod does that with `GameEntityFactory`, and a joined player's game asks the server for them. [BrokenWaterContainers.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/server/UnofficialProjectZomboidPatch/BrokenWaterContainers.lua) | [Report on Steam](https://steamcommunity.com/app/108600/discussions/6/691996377956426825/) |
-| Zombies near you change their clothes when you load a save | In single player, a soldier at your fence can be a cook after you load the game. What such a zombie carries changes, too. | The zombies wear the same clothes as before. In a crowd, two neighbors can swap theirs. | A zombie gets its clothes when you first see it. By then, the game has already put it on its list of zombies, without a number for the clothes (`VirtualZombieManager.createRealZombieAlways()`). A save keeps only that list. The mod saves the missing numbers with each zombie's place, and hands them out again at the event `OnZombieCreate`. [ZombieClothes.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/server/UnofficialProjectZomboidPatch/ZombieClothes.lua) | [Report 102045](https://theindiestone.com/forums/topic/102045-x/) |
+| Zombies near you change their clothes when you load a save | In single player, a soldier at your fence can be a cook after you load the game. What such a zombie carries changes, too. | The zombies wear the same clothes as before. | A zombie gets its clothes when you first see it. By then, the game has already put it on its list of zombies, without a number for the clothes (`VirtualZombieManager.createRealZombieAlways()`). A save keeps only that list. At the event `OnZombieCreate`, the mod gives each of these zombies a number of its own, and the save keeps which clothes belong to it. [ZombieClothes.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/server/UnofficialProjectZomboidPatch/ZombieClothes.lua) | [Report 102045](https://theindiestone.com/forums/topic/102045-x/) |
+| Zombies that play dead can be naked | A zombie that only plays dead lies there without clothes, or in the clothes of another zombie. In single player, this happens when you come back to it. On a server, it can also happen when you see it for the first time. | It wears its own clothes. | The game dresses a zombie when it draws it for the first time. For one that plays dead, `IsoZombie.render()` does so only while the zombie still needs random clothes, and not when it already has the number of its clothes. The mod dresses these zombies on the first tick after the event `OnZombieCreate`. [ZombiesPlayingDead.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/client/UnofficialProjectZomboidPatch/ZombiesPlayingDead.lua) | None known |
 | Frost makes the ground wet without rain | Below 0 °C, the ground gets darker and wetter until it is soaked. At -10 °C, that takes about three minutes of play. On grass, characters then run 17% slower and walk 10% slower, and their clothes get dirty faster. | Frozen ground stays as it is. Rain still makes it wet, and warm air still dries it. This makes winter a little easier. | While no rain falls, `IsoPuddles.update()` dries the ground, and it multiplies by the temperature in °C for that. Below 0 °C, the result is negative, so the ground gets wetter, with or without snow. The similar calculation for drying racks, `DryingCraftLogic.getDryingFactor()`, stops at 0 °C. The mod takes back in each frame what the frost adds. [WetGroundInFrost.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/server/UnofficialProjectZomboidPatch/WetGroundInFrost.lua) | None known |
 | The helicopter can come several times on its day (this fix is off by default) | It comes back again and again for up to four hours, and each time it draws zombies to you. | It comes once. This makes the game a little easier, so you decide whether you want it. | `GameTime.update()` should end the helicopter's hours when it comes, but the line that does it changes nothing. The mod ends them. [HelicopterVisits.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/server/UnofficialProjectZomboidPatch/HelicopterVisits.lua) | [Report 104085](https://theindiestone.com/forums/topic/104085-x/) |
 | A generator that is running when the power goes out needs next to no fuel (this fix is off by default) | Its fuel lasts for months, until something near it is switched on or off, or until you come back from a trip. | It needs its normal amount of fuel. This makes the game a little harder, so you decide whether you want it. | A generator counts only what the power grid doesn't supply. It doesn't count again when the grid ends, so the mod calls `IsoGenerator.setSurroundingElectricity()`. [GeneratorLoad.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/shared/UnofficialProjectZomboidPatch/GeneratorLoad.lua) | [Report 101555](https://theindiestone.com/forums/topic/101555-x/) |
@@ -196,11 +200,11 @@ All of them are on by default, except `GeneratorLoad` and `HelicopterVisits`, be
 | Server that is running | In the admin panel, under "Sandbox Options" |
 | Server that is stopped | In the file `Zomboid/Server/NAME_SandboxVars.lua`, in the part `UnofficialProjectZomboidPatch`. `NAME` is the name of your server |
 
-Most switches count at once. These twelve count from the next start of the game or the server, because the game reads its recipes,
+Most switches count at once. These 13 count from the next start of the game or the server, because the game reads its recipes,
 loot tables, models and animations only then:
 
 - **Recipes:** `CakeMilk`, `DiamondJewelry`, `FavoriteBlowTorch`, `IronIngots` and `SeedPackets`
-- **Loot tables:** `LootNames` and `TailorShops`
+- **Loot tables:** `EmptyBoxes`, `LootNames` and `TailorShops`
 - **Others:** `FarmDrawing`, `FoodModels`, `HeadacheWithSpear`, `KnifeDefense` and `RaceCarRadio`
 
 ## Use it with other mods
@@ -234,11 +238,13 @@ player in another way. Both repairs should work side by side, but that hasn't be
 
 ## Know the limits
 
-- **Loot:** `LootNames` and `TailorShops` can't change a container that already has its loot.
+- **Loot:** `EmptyBoxes`, `LootNames` and `TailorShops` can't change a container that already has its loot.
 - **Settings of other mods:** in the main menu, `ModSettings` works only while this mod is switched on there, and its switch doesn't
   count there.
 - **Wounds on mannequins:** when the game has already moved a wound or a bandage to a mannequin, it stays there. "Switch Outfit" ignores
   it from then on.
+- **Corpses in vehicles:** on a server, a corpse can fall to the ground beside the vehicle when you take it out or put it in. That comes
+  from the game. It also happens without this mod, and at a vehicle that is open.
 - **Weather for crops:** `FarmWeather` repairs the temperature and the sunshine. The phase of the moon still has no effect on new
   crops ([Report 100197](https://theindiestone.com/forums/topic/100197-x/)).
 - **Broken water containers:** what was in them is lost. A well starts with 20 to 100 percent of its water, and the others are empty or
@@ -251,7 +257,8 @@ player in another way. Both repairs should work side by side, but that hasn't be
 - **Fridges:** when you switch `PowerShutoff` off or remove the mod, the save keeps 1,000,000 days for "Electricity Shutoff". Fridges
   go on working, because no save lasts that long.
 - **Zombies' clothes:** `ZombieClothes` knows only what the last save has. So zombies can still change their clothes when you go on after
-  a crash. A server doesn't need this fix, because zombies get their clothes at once there.
+  a crash. When you take the mod out of a save, the zombies near you wear ordinary clothes from then on. A server doesn't need this
+  fix, because zombies get their clothes at once there.
 - **Frozen ground:** ground that was wet when the frost began stays wet until the air is warmer than 0 °C.
 - **Masks:** `CharacterMasks` has no switch, because you can create a character before the game knows the sandbox settings.
 - **XP boosts:** when you create a character in the main menu, `XpBoosts` is always on. The game doesn't know the sandbox settings yet.
@@ -275,7 +282,7 @@ be gone.
 
 | Test | Result |
 | --- | --- |
-| Checks outside the game, on 29 December 2026 with version 42.23.0 | All 54 checks of the Lua files and all 13 checks of the animations pass |
+| Checks outside the game, on 31 December 2026 with version 42.23.0 | All 58 checks of the Lua files and all 13 checks of the animations pass |
 | Farm plants that the game draws in every frame | 2,371 pictures without the mod, 0 with it |
 | Messages of a server about 175 plants in 12 hours of dry weather | 12,600 without the mod, 1,348 with it |
 | The same in two hours of rain | 2,100 without the mod, 760 with it |
@@ -289,8 +296,13 @@ be gone.
 | Both changed fixes beside these 19 mods, in the real game in single player, with version 0.3.5 | All 21 checks passed. Neat Crafting's window of a primitive forge shows only the better recipe, and CleanUI's menu drops all 201 things of a mixed stack |
 | The new parts of version 0.3.3 in the real game, in single player and on a server with two players | All 12 checks in single player and all 13 on the server passed |
 | The moodle for refused sprints there, tried on its own before it came into version 0.3.3 | All 13 checks in single player and all 15 on the server passed. The test itself made the ground wet, so real rain hasn't been tried |
-| The clothes of all zombies near the player, before and after a save is loaded, in the real game with version 0.3.4 | Without the fix, none of 209 zombies wears the same clothes. With it, all 209 do, twice in a row |
+| The clothes of all zombies near the player, before and after a save is loaded, in the real game in single player with version 0.3.6 | Without the fix, none of 213 zombies wears the same clothes. With it, all 205 do, three times in a row |
+| Zombies that play dead, when a player comes back to them, in the real game in single player with version 0.3.6 | Without the fix, all 10 of them are naked. With it, none is |
+| The same on a server with two players | Without the fix, up to 9 of 12 are naked for one of the players. With it, all 12 wear the same clothes for the server and for both players, in both tests |
 | Ground in frost, in the real game with version 0.3.4, in single player and on a server with two players | All 11 checks in single player and all 10 on the server passed. At -10 °C, dry ground stays dry with the fix. Without it, the ground is soaked after about three minutes |
+| Hat boxes and three kinds of cigar boxes, 200 of each, in the real game with version 0.3.6, in single player and on a server with two players | Without the fix, all of them are empty. With it, all of them have something in them |
+| A corpse in the trunk and on the back seat of a closed car, in the real game with version 0.3.6 | All 21 checks in single player and all 24 on a server passed. On the server, the corpse fell to the ground beside the car each time that the player put it in. The unchanged game does the same there |
+| An invitation to a faction, in the real game on a server with two players, with version 0.3.6 | Without the fix, the name of the faction is missing. With it, the name is there, and both buttons work |
 | Settings that the game has mixed up before, in the real game in single player, with version 0.3.5 | Without the fix, the mod starts with its default settings. With it, all settings have their values again |
 | The window of a real primitive forge, in the real game in single player, with version 0.3.5 | Without the fix, it shows both recipes for iron from a bloom. With it, it shows only the better one, also after a search and with "Show All Recipes" |
 | The real game on a server with two players, with version 0.3.4 and seven other mods | 139 of 143 checks passed at once, and the other 4 after the test was corrected. They also pass after a player has left and come back, and after a restart |

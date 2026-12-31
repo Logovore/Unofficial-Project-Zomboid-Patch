@@ -524,6 +524,9 @@ class JavaClass:
         for name, signature, flags, lua_name in self.members():
             if flags & 1 and not flags & 0x1000:
                 made = self.signature(signature)
+                if flags & 0x80:                                # the last parameter takes any number of values
+                    made.params.pop()
+                    made.rest = ANY
                 self.methods.setdefault(name, []).append(made)
                 if lua_name:
                     self.globals.setdefault(lua_name, []).append(made)

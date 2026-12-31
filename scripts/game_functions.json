@@ -514,6 +514,43 @@
             "zombie.Lua.LuaManager$GlobalObject": {
                 "getActivatedMods": "4fc1576ef602"
             }
+        },
+        "CorpsesInVehicles": {
+            "shared/BodyDragging/corpseStorageCheck.lua": {
+                "corpseStorageCheck.onGrabCorpseFrom": "b0870de9da6f",
+                "corpseStorageCheck.onDropCorpseInto": "17c0ae3061cd",
+                "corpseStorageCheck.openContainerVehicleDoor": "471093c00a75"
+            },
+            "zombie.inventory.ItemContainer": {
+                "doesVehicleDoorNeedOpening": "812304cf7682",
+                "canCharacterOpenVehicleDoor": "59bbbf885a12",
+                "canCharacterUnlockVehicleDoor": "4f758603d427"
+            }
+        },
+        "FactionInvitation": {
+            "client/ISUI/UserPanel/ISFactionUI.lua": {
+                "ISFactionUI.ReceiveFactionInvite": "724816d544de"
+            }
+        },
+        "EmptyBoxes": {
+            "zombie.iso.IsoWorld": {
+                "parseDistributions": "eb551e77305b"
+            }
+        },
+        "ZombiesPlayingDead": {
+            "zombie.characters.IsoZombie": {
+                "render": "8e3b48243477",
+                "dressInPersistentOutfitID": "0727f126ad20"
+            },
+            "zombie.core.skinnedmodel.ModelManager": {
+                "dressInRandomOutfit": "43de47725319"
+            },
+            "zombie.popman.ZombiePopulationManager": {
+                "addZombieStanding": "4a9f598fa3ee"
+            },
+            "zombie.popman.NetworkZombieSimulator": {
+                "parseZombie": "0c2fa7a9e21d"
+            }
         }
     }
 }

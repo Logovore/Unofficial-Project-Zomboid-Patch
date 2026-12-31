@@ -1,12 +1,15 @@
-0.3.5: improves three fixes.
+0.3.6: fixes 4 more bugs of the game, and improves the fix for zombies' clothes. Each new fix has its own switch in the sandbox settings.
 
-Crafting:
-- A primitive forge has a second, worse recipe for iron from a bloom
+Loot:
+- Hat boxes and some cigar boxes are always empty
 
-Windows and menus:
-- A right-click opens no menu when a stack has food and something else in it
-- Mods can lose their settings when you save the game's options
+Multiplayer:
+- The invitation to a faction doesn't say which faction it is
 
-The forge now offers only the better recipe beside Neat Crafting, too. Beside CleanUI, "Drop" no longer leaves out one thing when such a stack has 200 or more.
+Vehicles:
+- "Grab Corpse From" and "Drop Corpse Into" do nothing at a vehicle that is closed
 
-Settings that the game has mixed up before come back now, if they are still in its file.
+World:
+- Zombies that play dead can be naked
+
+When you load a save, every zombie near you gets its own clothes back now. Before, some of them got the clothes of a zombie next to them.

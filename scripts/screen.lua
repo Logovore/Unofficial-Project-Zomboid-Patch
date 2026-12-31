@@ -16,10 +16,11 @@ function getISUIStackTrace() return "" end
 function getMouseX() return 0 end
 function getMouseY() return 0 end
 local green = { getR = function() return 0 end, getG = function() return 1 end, getB = function() return 0 end }
+local red = { getR = function() return 1 end, getG = function() return 0 end, getB = function() return 0 end }
 function getCore()
     local known = {
         getScreenWidth = function() return 1920 end, getScreenHeight = function() return 1080 end, getOptionContextMenuFont = function() return "Medium" end,
-        getGoodHighlitedColor = function() return green end,
+        getGoodHighlitedColor = function() return green end, getBadHighlitedColor = function() return red end,
     }
     -- All other options are off, and so are the debug mode and the tutorial.
     return setmetatable(known, { __index = function() return function() return false end end })
@@ -36,6 +37,9 @@ UIElement = { new = function(luaElement)
         return function() end
     end })
 end }
+
+---Buttons fade when the mouse is over them.
+UITransition = { new = function() return setmetatable({}, { __index = function() return function() return 0 end end }) end }
 
 ---All windows that the game knows, in no order.
 shownWindows = {}

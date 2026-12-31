@@ -200,6 +200,14 @@ option UnofficialProjectZomboidPatch.TailorShops
     translation = UnofficialProjectZomboidPatch_TailorShops,
 }
 
+option UnofficialProjectZomboidPatch.EmptyBoxes
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_EmptyBoxes,
+}
+
 option UnofficialProjectZomboidPatch.ClickedFuel
 {
     type = boolean,
@@ -296,6 +304,14 @@ option UnofficialProjectZomboidPatch.VehicleMechanics
     translation = UnofficialProjectZomboidPatch_VehicleMechanics,
 }
 
+option UnofficialProjectZomboidPatch.CorpsesInVehicles
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_CorpsesInVehicles,
+}
+
 option UnofficialProjectZomboidPatch.RaceCarRadio
 {
     type = boolean,
@@ -368,12 +384,28 @@ option UnofficialProjectZomboidPatch.RadioAtLogin
     translation = UnofficialProjectZomboidPatch_RadioAtLogin,
 }
 
+option UnofficialProjectZomboidPatch.FactionInvitation
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_FactionInvitation,
+}
+
 option UnofficialProjectZomboidPatch.ZombieClothes
 {
     type = boolean,
     default = true,
     page = UnofficialProjectZomboidPatch,
     translation = UnofficialProjectZomboidPatch_ZombieClothes,
+}
+
+option UnofficialProjectZomboidPatch.ZombiesPlayingDead
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_ZombiesPlayingDead,
 }
 
 option UnofficialProjectZomboidPatch.WetGroundInFrost

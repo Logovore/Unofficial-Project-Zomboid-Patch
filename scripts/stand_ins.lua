@@ -134,8 +134,9 @@ function LuaTimedActionNew.new(luaAction, character)
     function action:start()
         self.started, self.currentTime, self.isStopForced, self.isCompleteForced = true, 0, false, false
         call("start")
-        self.waitsForServer = isClient()
-        if isClient() then sendToServer(luaAction) end
+        -- Only the player's game does an action without complete(), such as walking.
+        self.waitsForServer = isClient() and luaAction.complete ~= nil
+        if self.waitsForServer then sendToServer(luaAction) end
     end
     function action:update()
         self.currentTime = self.currentTime + 1
@@ -166,7 +167,7 @@ function LuaTimedActionNew.new(luaAction, character)
         character:removeAction(self)
     end
     for _, name in pairs({ "setActionAnim", "setAnimVariable", "setOverrideHandModelsObject", "setPathfinding", "setAllowedWhileDraggingCorpses",
-            "setTime", "setCurrentTime" }) do
+            "setTime", "setCurrentTime", "setOverrideAnimation" }) do
         action[name] = function() end
     end
     return action
@@ -215,7 +216,7 @@ local serverJobs = {}
 function sendToServer(luaAction)
     local job = {}
     for key, value in pairs(luaAction) do job[key] = value end
-    serverJobs[#serverJobs + 1] = { job = setmetatable(job, getmetatable(luaAction)), action = luaAction.action, framesLeft = luaAction.maxTime }
+    serverJobs[#serverJobs + 1] = { job = setmetatable(job, getmetatable(luaAction)), action = luaAction.action, framesLeft = math.max(luaAction.maxTime, 1) }
 end
 
 ---Runs a function as the server does it.

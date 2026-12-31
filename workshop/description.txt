@@ -92,12 +92,14 @@
 [list]
 [*]15 misspelled items never turn up where they should
 [*]The tailor's shops in Muldraugh and Rosewood have the loot of any room
+[*]Hat boxes and some cigar boxes are always empty
 [/list]
 
 [h3]Multiplayer[/h3]
 [list]
 [*]A translation or an add-on in your main menu can get you kicked from servers
 [*]The map can stop loading on a server
+[*]The invitation to a faction doesn't say which faction it is
 [/list]
 
 [h3]Performance[/h3]
@@ -109,6 +111,7 @@
 [h3]Vehicles[/h3]
 [list]
 [*]"Vehicle Mechanics" fails at trailers and burnt cars
+[*]"Grab Corpse From" and "Drop Corpse Into" do nothing at a vehicle that is closed
 [*]Race car radios cause an error
 [/list]
 
@@ -126,6 +129,7 @@
 [list]
 [*]A crash breaks water containers and drying racks
 [*]Zombies near you change their clothes when you load a save
+[*]Zombies that play dead can be naked
 [*]Frost makes the ground wet without rain
 [*]The helicopter can come several times on its day (this fix is off by default)
 [*]A generator that is running when the power goes out needs next to no fuel (this fix is off by default)
