@@ -551,6 +551,16 @@
             "zombie.popman.NetworkZombieSimulator": {
                 "parseZombie": "0c2fa7a9e21d"
             }
+        },
+        "StuckGrabbingCorpse": {
+            "zombie.characters.IsoGameCharacter": {
+                "pickUpCorpseItem": "8317179e5838",
+                "setDefaultState": "04d65fd006d3"
+            },
+            "zombie.ai.states.PlayerDraggingCorpse": {
+                "execute": "e49acf636cdd",
+                "exit": "9552ba77e03c"
+            }
         }
     }
 }

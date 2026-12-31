@@ -1,9 +1,10 @@
-0.3.6: fixes 4 more bugs of the game, and improves the fix for zombies' clothes. Each new fix has its own switch in the sandbox settings.
+0.3.7: fixes 5 more bugs of the game, and improves the fix for zombies' clothes. Each new fix has its own switch in the sandbox settings.
 
 Loot:
 - Hat boxes and some cigar boxes are always empty
 
 Multiplayer:
+- You can get stuck when you take a corpse out of a vehicle or container
 - The invitation to a faction doesn't say which faction it is
 
 Vehicles:

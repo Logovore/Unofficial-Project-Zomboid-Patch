@@ -3,14 +3,14 @@
 The Unofficial Project Zomboid Patch is a mod. It repairs bugs of the game itself, and it makes big farms faster. This page tells you
 what the mod repairs, how to install it, how to switch a fix on or off, and what has been tested.
 
-- **Version:** 0.3.6 of 31 December 2026, for version 42.23.0 of the game
+- **Version:** 0.3.7 of 31 December 2026, for version 42.23.0 of the game
 - **Readers:** players, and people who run a server
 - **To get the mod:** go to [its page on the Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3865878566)
 - **To report a bug or send a fix:** read [How to contribute](CONTRIBUTING.md) instead
 
 ## Overview
 
-- **What it repairs:** 55 bugs of the game, and two causes of lag near big farms. The worst of them cost you a save, an animal or
+- **What it repairs:** 56 bugs of the game, and two causes of lag near big farms. The worst of them cost you a save, an animal or
   a harvest.
 - **Where it works:** in single player and multiplayer, in new saves and in running ones.
 - **What it needs:** nothing else. It is written in Lua, and it replaces no file of the game. If a later fix needs Java, it will use the
@@ -122,6 +122,7 @@ Two columns need an explanation:
 | --- | --- | --- | --- | --- |
 | A translation or an add-on in your main menu can get you kicked from servers | The loading screen says "File doesn't exist on the client" or "File doesn't exist on the server", although you have the same files as the server. You have to restart the game. | You get in, and your translation still works. The server needs this mod for that. | `ZomboidFileSystem.loadTranslationMods()` loads mods that have nothing but texts, or no files at all, before the server's mods. It also loads the mods that they require, so these get ahead of their place. The Lua checksum depends on the order of the mods, so it no longer matches. The mod restores the server's order before the game makes the checksum. [registries.lua](mod/UnofficialProjectZomboidPatch/42/media/registries.lua), no switch | None known |
 | The map can stop loading on a server | The land ends in a straight edge, and nothing loads behind it any more. You have to go a long way back or join again. It's rare. | When land is missing and none arrives for ten seconds, your game asks the server for it again. | `WorldStreamer.updateMain()` sends the requests for land first, and notes them down afterwards. An answer that arrives in between is thrown away, and the game waits for it forever. With more than 20 such requests, it sends no new ones. The mod drops the missing chunks with `IsoChunkMap.removeChunk()` and requests them again with `LoadChunkForLater()`. [MissingLand.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/client/UnofficialProjectZomboidPatch/MissingLand.lua) | [Report 98025](https://theindiestone.com/forums/topic/98025-x/), from version 42.20.0 |
+| You can get stuck when you take a corpse out of a vehicle or container | On a server, the corpse can slip out of your hands and fall to the ground. After that, your character can't walk or do anything else, and no key helps. You have to leave the server and join again. | Your character can move again after a second. The corpse lies on the ground, and you can pick it up there. | The action state `grabCorpseFromContainer` ends only when the character holds the corpse. `pickUpBody`, the one for a corpse on the ground, also has a way back to `idle`. When a player is in the first one without a corpse for a second, the mod calls `setDefaultState()`. [StuckGrabbingCorpse.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/client/UnofficialProjectZomboidPatch/StuckGrabbingCorpse.lua) | None known |
 | The invitation to a faction doesn't say which faction it is | The window says "Ann is inviting you to  faction, accept?" | It says the faction's name. | `ISFactionUI.ReceiveFactionInvite()` takes the name from the variable `factionName`, which doesn't exist. The mod puts the name into the window right after that. [FactionInvitation.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/client/UnofficialProjectZomboidPatch/FactionInvitation.lua) | None known |
 
 ### Performance
@@ -244,7 +245,8 @@ player in another way. Both repairs should work side by side, but that hasn't be
 - **Wounds on mannequins:** when the game has already moved a wound or a bandage to a mannequin, it stays there. "Switch Outfit" ignores
   it from then on.
 - **Corpses in vehicles:** on a server, a corpse can fall to the ground beside the vehicle when you take it out or put it in. That comes
-  from the game. It also happens without this mod, and at a vehicle that is open.
+  from the game. It also happens without this mod, and at a vehicle that is open. `StuckGrabbingCorpse` only makes sure that your
+  character can move again afterwards.
 - **Weather for crops:** `FarmWeather` repairs the temperature and the sunshine. The phase of the moon still has no effect on new
   crops ([Report 100197](https://theindiestone.com/forums/topic/100197-x/)).
 - **Broken water containers:** what was in them is lost. A well starts with 20 to 100 percent of its water, and the others are empty or
@@ -282,7 +284,7 @@ be gone.
 
 | Test | Result |
 | --- | --- |
-| Checks outside the game, on 31 December 2026 with version 42.23.0 | All 58 checks of the Lua files and all 13 checks of the animations pass |
+| Checks outside the game, on 31 December 2026 with version 42.23.0 | All 59 checks of the Lua files and all 13 checks of the animations pass |
 | Farm plants that the game draws in every frame | 2,371 pictures without the mod, 0 with it |
 | Messages of a server about 175 plants in 12 hours of dry weather | 12,600 without the mod, 1,348 with it |
 | The same in two hours of rain | 2,100 without the mod, 760 with it |
@@ -296,13 +298,15 @@ be gone.
 | Both changed fixes beside these 19 mods, in the real game in single player, with version 0.3.5 | All 21 checks passed. Neat Crafting's window of a primitive forge shows only the better recipe, and CleanUI's menu drops all 201 things of a mixed stack |
 | The new parts of version 0.3.3 in the real game, in single player and on a server with two players | All 12 checks in single player and all 13 on the server passed |
 | The moodle for refused sprints there, tried on its own before it came into version 0.3.3 | All 13 checks in single player and all 15 on the server passed. The test itself made the ground wet, so real rain hasn't been tried |
-| The clothes of all zombies near the player, before and after a save is loaded, in the real game in single player with version 0.3.6 | Without the fix, none of 213 zombies wears the same clothes. With it, all 205 do, three times in a row |
+| The clothes of all zombies near the player, before and after a save is loaded, in the real game in single player with version 0.3.6 | Without the fix, none of 213 zombies wears the same clothes. With it, all 205 do, three times in a row. A second computer gave the same result, with 158 zombies |
 | Zombies that play dead, when a player comes back to them, in the real game in single player with version 0.3.6 | Without the fix, all 10 of them are naked. With it, none is |
 | The same on a server with two players | Without the fix, up to 9 of 12 are naked for one of the players. With it, all 12 wear the same clothes for the server and for both players, in both tests |
 | Ground in frost, in the real game with version 0.3.4, in single player and on a server with two players | All 11 checks in single player and all 10 on the server passed. At -10 °C, dry ground stays dry with the fix. Without it, the ground is soaked after about three minutes |
 | Hat boxes and three kinds of cigar boxes, 200 of each, in the real game with version 0.3.6, in single player and on a server with two players | Without the fix, all of them are empty. With it, all of them have something in them |
 | A corpse in the trunk and on the back seat of a closed car, in the real game with version 0.3.6 | All 21 checks in single player and all 24 on a server passed. On the server, the corpse fell to the ground beside the car each time that the player put it in. The unchanged game does the same there |
 | An invitation to a faction, in the real game on a server with two players, with version 0.3.6 | Without the fix, the name of the faction is missing. With it, the name is there, and both buttons work |
+| The new parts of version 0.3.6 beside other mods, in the real game | All 35 checks passed in single player with seven other mods, and all 62 on a server with two players and nineteen other mods |
+| A corpse that slips away from a player, in the real game on a server with two players, with version 0.3.7 | Without the fix, the player is stuck, and no key helps. With it, the player can walk again after about two seconds |
 | Settings that the game has mixed up before, in the real game in single player, with version 0.3.5 | Without the fix, the mod starts with its default settings. With it, all settings have their values again |
 | The window of a real primitive forge, in the real game in single player, with version 0.3.5 | Without the fix, it shows both recipes for iron from a bloom. With it, it shows only the better one, also after a search and with "Show All Recipes" |
 | The real game on a server with two players, with version 0.3.4 and seven other mods | 139 of 143 checks passed at once, and the other 4 after the test was corrected. They also pass after a player has left and come back, and after a restart |

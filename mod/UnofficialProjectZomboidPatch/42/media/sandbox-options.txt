@@ -384,6 +384,14 @@ option UnofficialProjectZomboidPatch.RadioAtLogin
     translation = UnofficialProjectZomboidPatch_RadioAtLogin,
 }
 
+option UnofficialProjectZomboidPatch.StuckGrabbingCorpse
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_StuckGrabbingCorpse,
+}
+
 option UnofficialProjectZomboidPatch.FactionInvitation
 {
     type = boolean,

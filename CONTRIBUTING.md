@@ -2,7 +2,7 @@
 
 This page tells you how to report a bug, how to send a fix, and what happens to it then.
 
-- **Date:** 31 December 2026, for version 0.3.6 of the mod and version 42.23.0 of the game
+- **Date:** 31 December 2026, for version 0.3.7 of the mod and version 42.23.0 of the game
 - **Readers:** players who have found a bug, and modders who want to repair one
 - **To install the mod or to switch a fix on or off:** read the [README](README.md) instead
 

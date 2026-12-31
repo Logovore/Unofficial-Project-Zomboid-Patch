@@ -99,6 +99,7 @@
 [list]
 [*]A translation or an add-on in your main menu can get you kicked from servers
 [*]The map can stop loading on a server
+[*]You can get stuck when you take a corpse out of a vehicle or container
 [*]The invitation to a faction doesn't say which faction it is
 [/list]
 
