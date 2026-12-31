@@ -32,14 +32,6 @@ option UnofficialProjectZomboidPatch.FarmingAbundance
     translation = UnofficialProjectZomboidPatch_FarmingAbundance,
 }
 
-option UnofficialProjectZomboidPatch.QueuedFarmJobs
-{
-    type = boolean,
-    default = true,
-    page = UnofficialProjectZomboidPatch,
-    translation = UnofficialProjectZomboidPatch_QueuedFarmJobs,
-}
-
 option UnofficialProjectZomboidPatch.DeadPlantSeeds
 {
     type = boolean,
@@ -366,6 +358,14 @@ option UnofficialProjectZomboidPatch.XpBoosts
     default = true,
     page = UnofficialProjectZomboidPatch,
     translation = UnofficialProjectZomboidPatch_XpBoosts,
+}
+
+option UnofficialProjectZomboidPatch.QueuedActions
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_QueuedActions,
 }
 
 option UnofficialProjectZomboidPatch.MissingLand

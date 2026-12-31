@@ -1,4 +1,9 @@
-0.3.9: improves the fix for zombies that play dead.
+0.4.0: repairs the queue on servers, and improves the fix for zombies that play dead.
+
+Multiplayer:
+- Servers drop queued actions
+
+On a server, the game forgot the rest of your queue after the first action. "Place All" put down one can of six, and only the first of three trees was cut down. Now your character does everything that you have queued. That works for about 80 kinds of actions, such as farming, removing grass, taking parts off a car and treating wounds. It replaces the fix for queued farm jobs, and its switch is called "Servers: queued actions".
 
 World:
 - Zombies that play dead can fly through the air, and most of them never attack

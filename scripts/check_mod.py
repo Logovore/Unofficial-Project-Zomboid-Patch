@@ -102,6 +102,7 @@ def main():
         print_heading("The texts")
         check_texts.check(REPOSITORY, MOD, HELPERS, report)
     print_heading("The game's functions that the fixes rely on")
+    check_queued_actions()
     check_game_functions(game, options.fixes)
     print_heading("The fixes, on the game's own code")
     run_checks(game, options.fixes or known_fixes)
@@ -191,6 +192,15 @@ def check_coding_standards():
 # ---------------------------------------------------------------- the game's functions
 def read_game_functions():
     return json.loads(GAME_FUNCTIONS.read_text("utf-8"))["functions"]
+
+
+def check_queued_actions():
+    """The game wouldn't complain about a misspelled name in QueuedActions.lua, and the queue would still drop that action."""
+    lua = (MOD_LUA / "shared" / PREFIX / "QueuedActions.lua").read_text("utf-8")
+    listed = re.findall(r'"(\w+)"', re.search(r"^local waitingActions = \{(.*?)^\}", lua, re.M | re.S)[1])
+    known = {name for functions in read_game_functions()["QueuedActions"].values() for name in functions}
+    missing = [name for name in listed if not {f"{name}:isValid", f"{name}:complete"} <= known]
+    report(f"{GAME_FUNCTIONS.name} has the functions of each action that QueuedActions.lua names", listed and not missing, str(missing))
 
 
 def check_game_functions(game, fixes):

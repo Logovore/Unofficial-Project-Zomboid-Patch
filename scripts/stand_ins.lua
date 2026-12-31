@@ -212,10 +212,12 @@ function receiveResults() end
 ---@type { job: table, action: table, framesLeft: integer, answer: string? }[]
 local serverJobs = {}
 
----The server makes its own object for a job, so the one in the player's game stays as it is.
+---The server makes its own object for a job, so the one in the player's game stays as it is. The game sends no functions.
 function sendToServer(luaAction)
     local job = {}
-    for key, value in pairs(luaAction) do job[key] = value end
+    for key, value in pairs(luaAction) do
+        if type(value) ~= "function" then job[key] = value end
+    end
     serverJobs[#serverJobs + 1] = { job = setmetatable(job, getmetatable(luaAction)), action = luaAction.action, framesLeft = math.max(luaAction.maxTime, 1) }
 end
 

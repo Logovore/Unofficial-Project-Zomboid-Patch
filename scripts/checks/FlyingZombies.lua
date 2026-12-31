@@ -18,6 +18,7 @@ local LIES_AS_IT_SHOULD, MOVES_AS_A_RAGDOLL = LIES_AND_WAITS .. ", plays dead, o
 ---@field ragdollFrames integer? how long the ragdoll has moved
 ---@field ragdollsWithoutPose integer ragdolls of a zombie that had no pose when it began to fall over. In the game, those can fly
 ---@field hadPose boolean
+---@field restlessRagdolls integer how many of its ragdolls never come to rest
 
 ---@type table<IsoZombie, Body>
 local bodies = {}
@@ -25,7 +26,9 @@ local bodies = {}
 local zombies = {}
 function getCell() return { getZombieList = function() return javaList(zombies) end } end
 
-local timesReported, timesStoodUp, timesPoseForgotten = 0, 0, 0
+function getGameTime() return { getTimeDelta = function() return 1 / 60 end } end
+
+local timesReported, timesStoodUp, timesPoseForgotten, timesReleased = 0, 0, 0, 0
 local zombieFunctions = __classmetatables[IsoZombie.class].__index
 local originalReportEvent, originalSetDefaultState = zombieFunctions.reportEvent, zombieFunctions.setDefaultState
 function zombieFunctions.getCurrentSquare(zombie) return bodies[zombie].isInWorld and {} or nil end
@@ -33,6 +36,11 @@ function zombieFunctions.canUseCurrentPoseForCorpse(zombie) return bodies[zombie
 function zombieFunctions.isRagdoll(zombie) return bodies[zombie].ragdollFrames ~= nil end
 function zombieFunctions.setSceneCulled() end
 function zombieFunctions.releaseAnimationPlayer() timesPoseForgotten = timesPoseForgotten + 1 end
+function zombieFunctions.releaseRagdollController(zombie)
+    timesReleased = timesReleased + 1
+    local body = bodies[zombie]
+    body.ragdollFrames, body.restlessRagdolls = nil, math.max(body.restlessRagdolls - 1, 0)
+end
 function zombieFunctions.reportEvent(zombie, event)
     timesReported = timesReported + 1
     originalReportEvent(zombie, event)
@@ -42,11 +50,12 @@ function zombieFunctions.setDefaultState(zombie)
     originalSetDefaultState(zombie)
 end
 
-local function countAgain() timesReported, timesStoodUp, timesPoseForgotten = 0, 0, 0 end
+local function countAgain() timesReported, timesStoodUp, timesPoseForgotten, timesReleased = 0, 0, 0, 0 end
 
 ---@param name string
 local function checkThatNothingIsDone(name)
-    check(name, timesReported + timesStoodUp + timesPoseForgotten == 0, timesReported .. ", " .. timesStoodUp .. ", " .. timesPoseForgotten)
+    check(name, timesReported + timesStoodUp + timesPoseForgotten + timesReleased == 0,
+        timesReported .. ", " .. timesStoodUp .. ", " .. timesPoseForgotten .. ", " .. timesReleased)
 end
 
 ---The game says only after OnZombieCreate that a zombie plays dead, see ZombiePopulationManager.addZombieStanding().
@@ -57,7 +66,7 @@ local function bringIntoWorld(zombie, isPlayingDead)
     startActionStates(zombie, "zombie")
     zombie:setOnFloor(false)
     zombie:setFakeDead(false)
-    bodies[zombie] = { isInWorld = true, isSeen = false, ragdollsWithoutPose = 0, hadPose = false }
+    bodies[zombie] = { isInWorld = true, isSeen = false, ragdollsWithoutPose = 0, hadPose = false, restlessRagdolls = 0 }
     fire("OnZombieCreate", zombie)
     zombie:setFakeDead(isPlayingDead)
     zombies[#zombies + 1] = zombie
@@ -68,8 +77,8 @@ end
 ---@return IsoZombie
 local function newZombie(isPlayingDead) return bringIntoWorld(IsoZombie.new(nil, SurvivorDesc.new(), 0), isPlayingDead) end
 
----The ragdoll begins with the zombie's pose, moves for a second and lies still. Without a pose, the game takes it away again, see
----AnimationPlayer.updateRagdoll().
+---The ragdoll begins with the zombie's pose, moves for a second and lies still, unless it is restless. Without a pose, the game takes it
+---away again, see AnimationPlayer.updateRagdoll().
 ---@param zombie IsoZombie
 local function moveRagdoll(zombie)
     local body, state = bodies[zombie], zombie:getActionStateName()
@@ -84,7 +93,7 @@ local function moveRagdoll(zombie)
     end
     local hasRagdoll = body.ragdollFrames ~= nil
     zombie:setVariable("isRagdoll", hasRagdoll)
-    zombie:setVariable("isSimulationActive", hasRagdoll and body.ragdollFrames < FRAMES_OF_A_RAGDOLL)
+    zombie:setVariable("isSimulationActive", hasRagdoll and (body.ragdollFrames < FRAMES_OF_A_RAGDOLL or body.restlessRagdolls > 0))
     if hasRagdoll then zombie:setOnFloor(true) end
 end
 
@@ -169,6 +178,28 @@ bodies[seen].isSeen = false
 pass(FRAMES_IN_TEN_SECONDS)
 check("it still lies there when the player has looked away", describe(seen) == LIES_AS_IT_SHOULD, describe(seen))
 checkThatNothingIsDone("the fix leaves such a fall alone")
+
+-- For the game, a ragdoll that trembles by 1/128 of a square still moves, see RagdollController.calculateSimulationData().
+local restless = letFall(true, true)
+bodies[restless].restlessRagdolls = 1
+pass(FRAMES_IN_TEN_SECONDS - FRAMES_OF_A_RAGDOLL)
+check("a restless ragdoll has ten seconds to come to rest", describe(restless) == MOVES_AS_A_RAGDOLL, describe(restless))
+pass(FRAMES_IN_TEN_SECONDS)
+checkBug("a zombie with a restless ragdoll never gets out of its fall", restless:getActionStateName() == IS_RAGDOLL, describe(restless))
+if IS_FIXED then
+    check("it comes to rest with its second ragdoll", describe(restless) == LIES_AS_IT_SHOULD and timesReleased == 1,
+        describe(restless) .. ", " .. timesReleased)
+    check("the fix does nothing else with it", timesReported + timesStoodUp + timesPoseForgotten == 0,
+        timesReported .. ", " .. timesStoodUp .. ", " .. timesPoseForgotten)
+end
+
+local veryRestless = letFall(true, true)
+bodies[veryRestless].restlessRagdolls = 2
+pass(3 * FRAMES_IN_TEN_SECONDS)
+if IS_FIXED then
+    check("a zombie can need three ragdolls", describe(veryRestless) == LIES_AS_IT_SHOULD and timesReleased == 2,
+        describe(veryRestless) .. ", " .. timesReleased)
+end
 
 local unseen = letFall(true, false)
 pass(FRAMES_IN_TEN_SECONDS)

@@ -65,7 +65,6 @@
 [*]For crops, it's always sunny and -1 C (30 F)
 [*]Greenhouses don't count while nobody is near
 [*]A seed packet takes 25 pumpkin or sunflower seeds, and gives back 5
-[*]Servers drop queued farm jobs
 [*]The sandbox setting "Farming Abundance" does nothing
 [*]Dead plants claim to have seeds
 [/list]
@@ -97,6 +96,7 @@
 
 [h3]Multiplayer[/h3]
 [list]
+[*]Servers drop queued actions
 [*]A translation or an add-on in your main menu can get you kicked from servers
 [*]The map can stop loading on a server
 [*]You can get stuck when you take a corpse out of a vehicle or container

@@ -1,14 +1,17 @@
 -- Unofficial Project Zomboid Patch: a zombie that plays dead lies still where the player sees it, and attacks when a player comes close.
 --
 -- A zombie can play dead after a fall from a roof. The game lets it fall over as a ragdoll, and when the ragdoll has come to rest, the
--- zombie lies in the state fakedead and waits. That goes wrong in two ways:
+-- zombie lies in the state fakedead and waits. That goes wrong in three ways:
 -- - The ragdoll flies through the air. In the second frame that shows a zombie, the game takes the way of each bone from zero to its place
 --   for the movement of one frame. So a zombie flies if it falls over just when the player begins to see it. That happens after each
 --   loading, too, because the save doesn't say that the zombie lies already.
 -- - The game takes the ragdoll away from a zombie that the player no longer sees. The state for the ragdoll, falldown-fakedead-ragdoll, has
 --   no other way out then. So the zombie never attacks. When the player looks at it again, it gets a new ragdoll and begins its fall again.
+-- - Some ragdolls never come to rest. They lie still, but rounding errors look like movement to the game. So these zombies don't attack
+--   either, for as long as the player sees them. The more frames per second, the more often it happens.
 --
--- This file lays down a zombie whose fall would go wrong. It leaves a ragdoll alone that falls in front of the player.
+-- This file lays down a zombie whose fall would go wrong, and gives it a new ragdoll when the first one doesn't come to rest. It leaves all
+-- other ragdolls alone.
 --
 -- On a server, there are no ragdolls.
 
@@ -22,13 +25,21 @@ local STANDING, FALLING_OVER, RAGDOLL, LYING = "idle", "falldown-fakedead", "fal
 -- With 500 zombies around the player, each one has its turn once in 10 frames.
 local ZOMBIES_PER_FRAME = 50
 
+---On the floor, in seconds. Most ragdolls come to rest after 4 to 8 seconds.
+local LONGEST_RAGDOLL = 10
+
 ---The fall of a zombie that plays dead
 ---@class UnofficialProjectZomboidPatch.Fall
 ---@field isBroken boolean The game must not go on with this fall
 ---@field wasRagdoll boolean
+---@field secondsOnFloor number as a ragdoll
 
 ---@type table<IsoZombie, UnofficialProjectZomboidPatch.Fall>
 local falls = {}
+
+---@param isBroken boolean
+---@return UnofficialProjectZomboidPatch.Fall
+local function newFall(isBroken) return { isBroken = isBroken, wasRagdoll = false, secondsOnFloor = 0 } end
 
 ---The place in the game's list of zombies where the search has stopped
 local lastPlace = 0
@@ -42,7 +53,7 @@ local function findFalls()
     for _ = 1, math.min(count, ZOMBIES_PER_FRAME) do
         lastPlace = (lastPlace + 1) % count
         local zombie = zombies:get(lastPlace)
-        if zombie:isFakeDead() and not falls[zombie] then falls[zombie] = { isBroken = false, wasRagdoll = false } end
+        if zombie:isFakeDead() and not falls[zombie] then falls[zombie] = newFall(false) end
     end
 end
 
@@ -63,6 +74,17 @@ local function forgetPose(zombie)
     zombie:releaseAnimationPlayer()
 end
 
+---The game makes the new ragdoll in the pose that the zombie has. So the player hardly sees it.
+---@param zombie IsoZombie
+---@param fall UnofficialProjectZomboidPatch.Fall
+local function replaceRestlessRagdoll(zombie, fall)
+    fall.secondsOnFloor = zombie:isOnFloor() and fall.secondsOnFloor + getGameTime():getTimeDelta() or 0
+    if fall.secondsOnFloor < LONGEST_RAGDOLL then return end
+
+    fall.wasRagdoll, fall.secondsOnFloor = false, 0
+    zombie:releaseRagdollController()
+end
+
 ---@param zombie IsoZombie
 ---@param fall UnofficialProjectZomboidPatch.Fall
 ---@return boolean goesOn
@@ -81,6 +103,7 @@ local function watch(zombie, fall)
     if state == RAGDOLL then
         if zombie:isRagdoll() then
             fall.wasRagdoll = true
+            replaceRestlessRagdoll(zombie, fall)
         elseif fall.wasRagdoll or not hasPose then
             fall.isBroken = true
             standUp(zombie)
@@ -107,7 +130,7 @@ end
 ---The game says only after this event whether the zombie plays dead. If it does, it's about to fall over again.
 ---@param zombie IsoZombie
 local function onZombieCreate(zombie)
-    if Switches.isOn("FlyingZombies") then falls[zombie] = { isBroken = true, wasRagdoll = false } end
+    if Switches.isOn("FlyingZombies") then falls[zombie] = newFall(true) end
 end
 
 Events.OnZombieCreate.Add(onZombieCreate)
