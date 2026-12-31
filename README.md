@@ -206,7 +206,7 @@ loot tables, models and animations only then:
 ## Use it with other mods
 
 The mod wraps functions of the game and calls the original ones, so it should get along with most other mods. It has been tested with
-seven other mods by the same author, and with these twelve by others: AutoCook, AutoMechanics, Clean HotBar, CleanUI, Fitted Sheets,
+eight other mods by the same author, and with these twelve by others: AutoCook, AutoMechanics, Clean HotBar, CleanUI, Fitted Sheets,
 Neat Building, Neat Crafting, NeatUI Framework, Obvious Skill Tapes, PZM Companion, True Line of Sight and Zombie Visibility Fix.
 
 Two of them replace a part of the game that has a bug, and their own part doesn't have it. So these fixes have nothing to do there:
@@ -215,6 +215,9 @@ Two of them replace a part of the game that has a bug, and their own part doesn'
 | --- | --- |
 | `BeltTooltips` | Clean HotBar |
 | `CraftingTime` | Neat Crafting |
+
+A mod can also replace a function of the game with its own copy. If a fix belongs to that function, the bug can come back, because the
+game uses only one of the two. Nothing else breaks.
 
 Three fixes stay off while another mod with the same repair is active:
 
@@ -292,6 +295,7 @@ be gone.
 | The window of a real primitive forge, in the real game in single player, with version 0.3.5 | Without the fix, it shows both recipes for iron from a bloom. With it, it shows only the better one, also after a search and with "Show All Recipes" |
 | The real game on a server with two players, with version 0.3.4 and seven other mods | 139 of 143 checks passed at once, and the other 4 after the test was corrected. They also pass after a player has left and come back, and after a restart |
 | The same with twelve more mods, all by others | 142 of 149 checks passed at once, and 6 more after the test was corrected. The last one failed because `DoubleForgeRecipe` did nothing beside Neat Crafting. The change of this fix in version 0.3.5 hasn't been tried on a server beside these mods |
+| Version 0.3.5 and eight other mods by the same author, for an hour on a server with two players, between two test mods that keep the game busy | 558 of 572 checks passed at once, and the other 14 after the test was corrected. No failure came from a mod |
 | 2,000 hard landings of animals in the real game, with version 0.2.0 | 499 errors without the fix, none with it |
 | 30 cows that fall in the real game, with version 0.2.0 | Without the fix, the game goes back to the main menu in single player, and a server gets errors, 5 in one test and 14 in another. With it, all cows land without an error |
 | Water containers and drying racks in the real game, with version 0.2.0, in single player and on a server with two players | Without the fix, none of them works any more after their file is gone. With it, all of them do, for the server and for both players |

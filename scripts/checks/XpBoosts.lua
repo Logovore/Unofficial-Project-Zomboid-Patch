@@ -9,6 +9,13 @@ require("ISUI/PlayerStats/ISPlayerStatsUI")
 require("XpSystem/XpSystem_text")
 require("XpSystem/ISUI/ISSkillProgressBar")
 function getText(key, number) return key == "IGUI_XP_tooltipxpboost" and "XP Boost: +" .. number or key end
+
+-- Another mod can change the rows for a new character before this one does, and keep something in their list.
+local originalDrawXpBoostMap = CharacterCreationProfession.drawXpBoostMap
+function CharacterCreationProfession:drawXpBoostMap(y, row, isAlternate)
+    self.lastRowOfOtherMod = row
+    return originalDrawXpBoostMap(self, y, row, isAlternate)
+end
 loadFix()
 
 ---@type CharacterTrait[]
@@ -66,8 +73,10 @@ local function getNumberInCharacterCreation(perk, boost)
     local chosenTraits = {}
     for i = 1, #traits do chosenTraits[i] = { item = CharacterTraitDefinition.getCharacterTraitDefinition(traits[i]) } end
     CharacterCreationProfession.instance = { listboxTraitSelected = { items = chosenTraits } }
-    local nextY = CharacterCreationProfession.drawXpBoostMap(list, 40, { text = "", item = { perk = perk, level = boost } }, false)
+    local row = { text = "", item = { perk = perk, level = boost } }
+    local nextY = CharacterCreationProfession.drawXpBoostMap(list, 40, row, false)
     check("the next row comes right below", nextY == 60, nextY)
+    check("what another mod keeps in the list is there", list.lastRowOfOtherMod == row, list.lastRowOfOtherMod)
     return shown
 end
 

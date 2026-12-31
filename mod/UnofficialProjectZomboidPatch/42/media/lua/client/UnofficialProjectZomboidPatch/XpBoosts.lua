@@ -137,13 +137,14 @@ function CharacterCreationProfession:drawXpBoostMap(y, row, isAlternate)
     local list = self
     local skill = row.item --[[@as { perk: PerkFactory.Perk, level: integer }]]
     local shownText = "+ " .. (shownNumbers[math.min(skill.level, HIGHEST_BOOST)] or "")
-    -- The game's function draws on this stand-in. It writes the right number, and does everything else like the list.
+    -- The game's function draws on this stand-in. It writes the right number, and does everything else like the list. When another mod has
+    -- changed that function and keeps something in the list, it goes into the real one.
     local listWithRightNumber = {
         drawTextRight = function(_, text, ...)
             list:drawTextRight(text == shownText and getRightNumber(skill.perk, skill.level, isChosen) or text, ...)
         end,
     }
-    return originalDrawXpBoostMap(setmetatable(listWithRightNumber, { __index = list }), y, row, isAlternate)
+    return originalDrawXpBoostMap(setmetatable(listWithRightNumber, { __index = list, __newindex = list }), y, row, isAlternate)
 end
 
 local originalLoadPerks = ISPlayerStatsUI.loadPerks
