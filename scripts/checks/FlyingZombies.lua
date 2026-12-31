@@ -26,7 +26,11 @@ local bodies = {}
 local zombies = {}
 function getCell() return { getZombieList = function() return javaList(zombies) end } end
 
-function getGameTime() return { getTimeDelta = function() return 1 / 60 end } end
+-- Ragdolls don't move faster when the player speeds up the time, see WorldSimulation.updatePhysic().
+local speedOfTime = 1
+function getGameTime()
+    return { getTimeDelta = function() return speedOfTime / 60 end, getPhysicsSecondsSinceLastUpdate = function() return 1 / 60 end }
+end
 
 local timesReported, timesStoodUp, timesPoseForgotten, timesReleased = 0, 0, 0, 0
 local zombieFunctions = __classmetatables[IsoZombie.class].__index
@@ -200,6 +204,14 @@ if IS_FIXED then
     check("a zombie can need three ragdolls", describe(veryRestless) == LIES_AS_IT_SHOULD and timesReleased == 2,
         describe(veryRestless) .. ", " .. timesReleased)
 end
+
+-- At the game's highest speed, ten seconds of its time are over long before a ragdoll has come to rest.
+speedOfTime = 40
+local hurried = letFall(true, true)
+pass(3 * FRAMES_OF_A_RAGDOLL)
+check("a ragdoll comes to rest by itself when the player speeds up the time, too", describe(hurried) == LIES_AS_IT_SHOULD, describe(hurried))
+checkThatNothingIsDone("the fix leaves that fall alone, too")
+speedOfTime = 1
 
 local unseen = letFall(true, false)
 pass(FRAMES_IN_TEN_SECONDS)

@@ -265,7 +265,7 @@ player in another way. Both repairs should work side by side, but that hasn't be
   fix, because zombies get their clothes at once there.
 - **Zombies that play dead:** when one of them falls in front of you, the game's ragdoll moves it, as without the mod. The zombie can sink
   into the ground for a few seconds then, because the game lets it. Until it has come to rest, it can't attack. That usually takes 4 to 8
-  seconds on the ground. If it takes longer than 10, the mod gives the zombie a new ragdoll.
+  seconds on the ground. If it takes longer than 10, the mod gives the zombie a new ragdoll, and you may see it stir.
 - **Attacks from the ground:** a zombie that plays dead has to notice you before it attacks. So not every one attacks when you stand
   beside it.
 - **Frozen ground:** ground that was wet when the frost began stays wet until the air is warmer than 0 °C.
@@ -314,6 +314,7 @@ be gone.
 | The same on a server with two players | Without the fix, up to 9 of 12 are naked for one of the players. With it, all 12 wear the same clothes for the server and for both players, in both tests |
 | Zombies that play dead, after a save is loaded, in the real game in single player with version 0.3.9 | Without the fix, 6 of 16 fly through the air, and none of the 8 that the player goes to attacks. With it, all 16 lie still, three times in a row, and the second one that the player goes to attacks. The result is the same beside nineteen other mods, and on a second computer that shows 60 pictures a second |
 | Zombies that fall three floors, all around the player, and play dead then, in the real game in single player with version 0.3.9 | Without the fix, 12 of 13 don't come to rest, and 11 of these fly through the air. With it, all 16 lie where they have fallen, also after the save is loaded again, and the first one that the player goes to attacks. The result is the same beside nineteen other mods. On the second computer, none of 401 zombies flew, and all of them lay where they had fallen |
+| Both of these tests with version 0.4.0, which gives restless ragdolls a new one | All 21 checks passed in the real game, on two computers. One line changed afterwards, so that the 10 seconds don't get shorter when the player speeds up the time. That line has only passed the mod's own checks |
 | Ground in frost, in the real game with version 0.3.4, in single player and on a server with two players | All 11 checks in single player and all 10 on the server passed. At -10 °C, dry ground stays dry with the fix. Without it, the ground is soaked after about three minutes |
 | Hat boxes and three kinds of cigar boxes, 200 of each, in the real game with version 0.3.6, in single player and on a server with two players | Without the fix, all of them are empty. With it, all of them have something in them |
 | A corpse in the trunk and on the back seat of a closed car, in the real game with version 0.3.6 | All 21 checks in single player and all 24 on a server passed. On the server, the corpse fell to the ground beside the car each time that the player put it in. The unchanged game does the same there |

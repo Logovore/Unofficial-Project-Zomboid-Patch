@@ -74,11 +74,13 @@ local function forgetPose(zombie)
     zombie:releaseAnimationPlayer()
 end
 
----The game makes the new ragdoll in the pose that the zombie has. So the player hardly sees it.
+---The game makes the new ragdoll in the pose that the zombie has. For the player, it looks as if the zombie stirs.
 ---@param zombie IsoZombie
 ---@param fall UnofficialProjectZomboidPatch.Fall
 local function replaceRestlessRagdoll(zombie, fall)
-    fall.secondsOnFloor = zombie:isOnFloor() and fall.secondsOnFloor + getGameTime():getTimeDelta() or 0
+    -- getTimeDelta() would be wrong here, because a ragdoll doesn't move faster when the player speeds up the time.
+    local seconds = getGameTime():getPhysicsSecondsSinceLastUpdate()
+    fall.secondsOnFloor = zombie:isOnFloor() and fall.secondsOnFloor + seconds or 0
     if fall.secondsOnFloor < LONGEST_RAGDOLL then return end
 
     fall.wasRagdoll, fall.secondsOnFloor = false, 0
