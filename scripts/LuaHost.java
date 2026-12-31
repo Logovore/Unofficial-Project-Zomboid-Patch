@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
  *   readFile(path)     returns the text of a file
  *   writeFile(path, text)       writes a file into the folder that stands in for the player's folder "Zomboid"
  *   loadServerMods(mods, side, setting)  loads the mods of a server that are in that folder, see below
- *   startActionStates(character)  gives a character the action states of a player, with the game's own rules
+ *   startActionStates(character, group)  gives a character the action states of a "player" or a "zombie", with the game's own rules
  *   updateActionState(character)  lets the game choose the character's next action state, as it does in each frame
  *
  * usage: java LuaHost <projectzomboid.jar> <folder with Lua>[;<folder>...] <file.lua>...
@@ -217,10 +217,14 @@ public class LuaHost {
         return gameEnv;
     }
 
-    /** Gives a character the action states of a player, with the game's own rules in media/actiongroups, as IsoPlayer.checkActionGroup() does. */
-    static Object startActionStates(Object character) throws Exception {
+    /** Gives a character the action states of a "player" or a "zombie", with the game's own rules in media/actiongroups, as IsoPlayer.checkActionGroup() does. */
+    static Object startActionStates(Object character, String groupName) throws Exception {
+        // One of the rules asks whether the character can become a ragdoll. The game needs an animation player to answer that, but it doesn't have to have a model.
+        Constructor<?> newAnimationPlayer = type("zombie.core.skinnedmodel.animation.AnimationPlayer").getDeclaredConstructor();
+        newAnimationPlayer.setAccessible(true);
+        setField(type("zombie.characters.IsoGameCharacter"), character, "animPlayer", newAnimationPlayer.newInstance());
         Object states = character.getClass().getMethod("getActionContext").invoke(character);
-        Object group = call("zombie.characters.action.ActionGroup", "getActionGroup", "player");
+        Object group = call("zombie.characters.action.ActionGroup", "getActionGroup", groupName);
         states.getClass().getMethod("setGroup", group.getClass()).invoke(states, group);
         return null;
     }
@@ -320,7 +324,7 @@ public class LuaHost {
         define("load", a -> run(Paths.get((String) a.get(0))));
         define("loadGameScripts", a -> loadGameScripts());
         define("takeGameErrors", a -> takeGameErrors());
-        define("startActionStates", a -> startActionStates(a.get(0)));
+        define("startActionStates", a -> startActionStates(a.get(0), (String) a.get(1)));
         define("updateActionState", a -> updateActionState(a.get(0)));
         // The game's Java code looks for the player of this computer in a list of its own.
         define("setFirstPlayer", a -> { ((Object[]) staticField(type("zombie.characters.IsoPlayer"), "players"))[0] = a.get(0); return null; });

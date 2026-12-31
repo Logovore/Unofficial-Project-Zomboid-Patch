@@ -3,22 +3,23 @@
 The Unofficial Project Zomboid Patch is a mod. It repairs bugs of the game itself, and it makes big farms faster. This page tells you
 what the mod repairs, how to install it, how to switch a fix on or off, and what has been tested.
 
-- **Version:** 0.3.7 of 31 December 2026, for version 42.23.0 of the game
+- **Version:** 0.3.8 of 31 December 2026, for version 42.23.0 of the game
 - **Readers:** players, and people who run a server
 - **To get the mod:** go to [its page on the Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3865878566)
 - **To report a bug or send a fix:** read [How to contribute](CONTRIBUTING.md) instead
 
 ## Overview
 
-- **What it repairs:** 56 bugs of the game, and two causes of lag near big farms. The worst of them cost you a save, an animal or
+- **What it repairs:** 57 bugs of the game, and two causes of lag near big farms. The worst of them cost you a save, an animal or
   a harvest.
 - **Where it works:** in single player and multiplayer, in new saves and in running ones.
 - **What it needs:** nothing else. It is written in Lua, and it replaces no file of the game. If a later fix needs Java, it will use the
   mod [ZombieBuddy](https://steamcommunity.com/sharedfiles/filedetails/?id=3619862853), and simply do nothing without it.
 - **What it leaves alone:** it adds no items, no recipes and no tiles.
 - **What it does to the difficulty:** two fixes change it, so they are off by default. With `GeneratorLoad`, a generator always needs
-  its normal fuel once the power is out. With `HelicopterVisits`, the helicopter comes only once on its day. A third fix makes winter
-  a little easier, but it is on by default: with `WetGroundInFrost`, frost no longer slows you down on grass.
+  its normal fuel once the power is out. With `HelicopterVisits`, the helicopter comes only once on its day. Two others change it only
+  a little, so they are on by default. With `WetGroundInFrost`, frost no longer slows you down on grass. With `FlyingZombies`, a zombie
+  that plays dead can attack you after you have loaded a save.
 - **What you can choose:** each fix has its own switch, except the ones for the masks and for joining a server.
 - **Why it is unofficial:** a player makes it, and not The Indie Stone, who make the game.
 
@@ -158,6 +159,7 @@ Two columns need an explanation:
 | A crash breaks water containers and drying racks | After a crash of the game or the server, barrels, wells, troughs and pots on the ground lose their options and take no water, for good. | They work again as if they were new, once their land has loaded. | While land isn't loaded, the game keeps the components of these objects in `entity_data.bin`. When they are missing there, it never makes new ones. The mod does that with `GameEntityFactory`, and a joined player's game asks the server for them. [BrokenWaterContainers.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/server/UnofficialProjectZomboidPatch/BrokenWaterContainers.lua) | [Report on Steam](https://steamcommunity.com/app/108600/discussions/6/691996377956426825/) |
 | Zombies near you change their clothes when you load a save | In single player, a soldier at your fence can be a cook after you load the game. What such a zombie carries changes, too. | The zombies wear the same clothes as before. | A zombie gets its clothes when you first see it. By then, the game has already put it on its list of zombies, without a number for the clothes (`VirtualZombieManager.createRealZombieAlways()`). A save keeps only that list. At the event `OnZombieCreate`, the mod gives each of these zombies a number of its own, and the save keeps which clothes belong to it. [ZombieClothes.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/server/UnofficialProjectZomboidPatch/ZombieClothes.lua) | [Report 102045](https://theindiestone.com/forums/topic/102045-x/) |
 | Zombies that play dead can be naked | A zombie that only plays dead lies there without clothes, or in the clothes of another zombie. In single player, this happens when you come back to it. On a server, it can also happen when you see it for the first time. | It wears its own clothes. | The game dresses a zombie when it draws it for the first time. For one that plays dead, `IsoZombie.render()` does so only while the zombie still needs random clothes, and not when it already has the number of its clothes. The mod dresses these zombies on the first tick after the event `OnZombieCreate`. [ZombiesPlayingDead.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/client/UnofficialProjectZomboidPatch/ZombiesPlayingDead.lua) | None known |
+| Zombies that play dead can fly through the air after you load a save | In single player, such a zombie can be thrown up to 16 floors high when it comes into view, and it lands somewhere else. Most of the others lie there for good, and don't attack you even when you stand beside them. | The zombie lies where it was, and it attacks when you come close. | The game saves that the zombie plays dead, but not that it lies on the floor. So it comes back standing, and falls over as a ragdoll. In the second frame, `RagdollController` takes the whole way of each bone from zero for the movement of one frame, and that throws the zombie. The action state of the ragdoll, `falldown-fakedead-ragdoll`, has no way to an attack. The mod reports the end of the fall (`ActiveAnimFinishing`) before there is a ragdoll, and then the game goes on to `fakedead`, its state for zombies that lie there and wait. [FlyingZombies.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/server/UnofficialProjectZomboidPatch/FlyingZombies.lua) | None known |
 | Frost makes the ground wet without rain | Below 0 °C, the ground gets darker and wetter until it is soaked. At -10 °C, that takes about three minutes of play. On grass, characters then run 17% slower and walk 10% slower, and their clothes get dirty faster. | Frozen ground stays as it is. Rain still makes it wet, and warm air still dries it. This makes winter a little easier. | While no rain falls, `IsoPuddles.update()` dries the ground, and it multiplies by the temperature in °C for that. Below 0 °C, the result is negative, so the ground gets wetter, with or without snow. The similar calculation for drying racks, `DryingCraftLogic.getDryingFactor()`, stops at 0 °C. The mod takes back in each frame what the frost adds. [WetGroundInFrost.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/server/UnofficialProjectZomboidPatch/WetGroundInFrost.lua) | None known |
 | The helicopter can come several times on its day (this fix is off by default) | It comes back again and again for up to four hours, and each time it draws zombies to you. | It comes once. This makes the game a little easier, so you decide whether you want it. | `GameTime.update()` should end the helicopter's hours when it comes, but the line that does it changes nothing. The mod ends them. [HelicopterVisits.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/server/UnofficialProjectZomboidPatch/HelicopterVisits.lua) | [Report 104085](https://theindiestone.com/forums/topic/104085-x/) |
 | A generator that is running when the power goes out needs next to no fuel (this fix is off by default) | Its fuel lasts for months, until something near it is switched on or off, or until you come back from a trip. | It needs its normal amount of fuel. This makes the game a little harder, so you decide whether you want it. | A generator counts only what the power grid doesn't supply. It doesn't count again when the grid ends, so the mod calls `IsoGenerator.setSurroundingElectricity()`. [GeneratorLoad.lua](mod/UnofficialProjectZomboidPatch/42/media/lua/shared/UnofficialProjectZomboidPatch/GeneratorLoad.lua) | [Report 101555](https://theindiestone.com/forums/topic/101555-x/) |
@@ -261,6 +263,9 @@ player in another way. Both repairs should work side by side, but that hasn't be
 - **Zombies' clothes:** `ZombieClothes` knows only what the last save has. So zombies can still change their clothes when you go on after
   a crash. When you take the mod out of a save, the zombies near you wear ordinary clothes from then on. A server doesn't need this
   fix, because zombies get their clothes at once there.
+- **Zombies that play dead:** `FlyingZombies` is for the ones that come back, when you load a save or return to a place. When a zombie
+  falls from a roof in front of you and plays dead, the game's ragdoll moves it, as without the mod. It doesn't attack you until you have
+  loaded the save again.
 - **Frozen ground:** ground that was wet when the frost began stays wet until the air is warmer than 0 °C.
 - **Masks:** `CharacterMasks` has no switch, because you can create a character before the game knows the sandbox settings.
 - **XP boosts:** when you create a character in the main menu, `XpBoosts` is always on. The game doesn't know the sandbox settings yet.
@@ -284,7 +289,7 @@ be gone.
 
 | Test | Result |
 | --- | --- |
-| Checks outside the game, on 31 December 2026 with version 42.23.0 | All 59 checks of the Lua files and all 13 checks of the animations pass |
+| Checks outside the game, on 31 December 2026 with version 42.23.0 | All 60 checks of the Lua files and all 13 checks of the animations pass |
 | Farm plants that the game draws in every frame | 2,371 pictures without the mod, 0 with it |
 | Messages of a server about 175 plants in 12 hours of dry weather | 12,600 without the mod, 1,348 with it |
 | The same in two hours of rain | 2,100 without the mod, 760 with it |
@@ -301,11 +306,12 @@ be gone.
 | The clothes of all zombies near the player, before and after a save is loaded, in the real game in single player with version 0.3.6 | Without the fix, none of 213 zombies wears the same clothes. With it, all 205 do, three times in a row. A second computer gave the same result, with 158 zombies |
 | Zombies that play dead, when a player comes back to them, in the real game in single player with version 0.3.6 | Without the fix, all 10 of them are naked. With it, none is |
 | The same on a server with two players | Without the fix, up to 9 of 12 are naked for one of the players. With it, all 12 wear the same clothes for the server and for both players, in both tests |
+| Zombies that play dead, after a save is loaded, in the real game in single player with version 0.3.8 | Without the fix, 9 of 16 fly through the air, and one that the player goes to doesn't attack. With it, all 16 lie still, three times in a row, and one that the player goes to attacks |
 | Ground in frost, in the real game with version 0.3.4, in single player and on a server with two players | All 11 checks in single player and all 10 on the server passed. At -10 °C, dry ground stays dry with the fix. Without it, the ground is soaked after about three minutes |
 | Hat boxes and three kinds of cigar boxes, 200 of each, in the real game with version 0.3.6, in single player and on a server with two players | Without the fix, all of them are empty. With it, all of them have something in them |
 | A corpse in the trunk and on the back seat of a closed car, in the real game with version 0.3.6 | All 21 checks in single player and all 24 on a server passed. On the server, the corpse fell to the ground beside the car each time that the player put it in. The unchanged game does the same there |
 | An invitation to a faction, in the real game on a server with two players, with version 0.3.6 | Without the fix, the name of the faction is missing. With it, the name is there, and both buttons work |
-| The new parts of version 0.3.6 beside other mods, in the real game | All 35 checks passed in single player with seven other mods, and all 62 on a server with two players and nineteen other mods |
+| The new parts of version 0.3.6 beside other mods, in the real game | All 35 checks passed in single player with seven other mods, and all 62 on a server with two players and nineteen other mods. Version 0.3.7 passed all of its checks on that server, too |
 | A corpse that slips away from a player, in the real game on a server with two players, with version 0.3.7 | Without the fix, the player got stuck in 2 of 3 tries, and no key helped. With it, the player could walk again after about two seconds, 4 times out of 4 |
 | Settings that the game has mixed up before, in the real game in single player, with version 0.3.5 | Without the fix, the mod starts with its default settings. With it, all settings have their values again |
 | The window of a real primitive forge, in the real game in single player, with version 0.3.5 | Without the fix, it shows both recipes for iron from a bloom. With it, it shows only the better one, also after a search and with "Show All Recipes" |

@@ -131,6 +131,7 @@
 [*]A crash breaks water containers and drying racks
 [*]Zombies near you change their clothes when you load a save
 [*]Zombies that play dead can be naked
+[*]Zombies that play dead can fly through the air after you load a save
 [*]Frost makes the ground wet without rain
 [*]The helicopter can come several times on its day (this fix is off by default)
 [*]A generator that is running when the power goes out needs next to no fuel (this fix is off by default)

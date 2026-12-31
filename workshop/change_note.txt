@@ -1,4 +1,4 @@
-0.3.7: fixes 5 more bugs of the game, and improves the fix for zombies' clothes. Each new fix has its own switch in the sandbox settings.
+0.3.8: fixes 6 more bugs of the game, and improves the fix for zombies' clothes. Each new fix has its own switch in the sandbox settings.
 
 Loot:
 - Hat boxes and some cigar boxes are always empty
@@ -12,5 +12,6 @@ Vehicles:
 
 World:
 - Zombies that play dead can be naked
+- Zombies that play dead can fly through the air after you load a save
 
 When you load a save, every zombie near you gets its own clothes back now. Before, some of them got the clothes of a zombie next to them.

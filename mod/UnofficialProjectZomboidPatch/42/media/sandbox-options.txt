@@ -416,6 +416,14 @@ option UnofficialProjectZomboidPatch.ZombiesPlayingDead
     translation = UnofficialProjectZomboidPatch_ZombiesPlayingDead,
 }
 
+option UnofficialProjectZomboidPatch.FlyingZombies
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_FlyingZombies,
+}
+
 option UnofficialProjectZomboidPatch.WetGroundInFrost
 {
     type = boolean,

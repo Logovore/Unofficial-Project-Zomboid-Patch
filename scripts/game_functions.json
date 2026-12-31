@@ -561,6 +561,18 @@
                 "execute": "e49acf636cdd",
                 "exit": "9552ba77e03c"
             }
+        },
+        "FlyingZombies": {
+            "zombie.popman.ZombiePopulationManager": {
+                "addZombieStanding": "4a9f598fa3ee"
+            },
+            "zombie.characters.IsoGameCharacter": {
+                "canRagdoll": "9248779e3779",
+                "reportEvent": "c71a9f35da03"
+            },
+            "zombie.core.physics.RagdollController": {
+                "getBoneTransformVelocitiesFromAnimation": "e381de858f97"
+            }
         }
     }
 }

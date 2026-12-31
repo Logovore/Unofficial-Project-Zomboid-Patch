@@ -20,7 +20,7 @@ end
 ---@return IsoPlayer character one who stands still
 local function newPlayer()
     local character = newGameCharacter()
-    startActionStates(character)
+    startActionStates(character, "player")
     return character
 end
 
