@@ -1,27 +1,53 @@
 -- Test tool only, never part of the mod.
--- Zombies that play dead come back when a save is loaded. The zombies and the rules for their action states are the game's own. Only the ground
--- under them is a stand-in, because the game's needs a whole world.
+-- Zombies play dead: after a save is loaded, and after they have fallen from a roof. The zombies and the rules for their action states are
+-- the game's own. The ground, the poses and the ragdolls are stand-ins, because the game's need a whole world and a screen.
 
 load(TOOLS .. "/game_items.lua")
 loadFix()
 startGameWorld()
 
 local FRAMES_IN_TEN_SECONDS = 600
+local FRAMES_OF_A_RAGDOLL = 60
 local LIES_AND_WAITS, IS_RAGDOLL = "fakedead", "falldown-fakedead-ragdoll"
+local LIES_AS_IT_SHOULD, MOVES_AS_A_RAGDOLL = LIES_AND_WAITS .. ", plays dead, on the floor", IS_RAGDOLL .. ", plays dead, on the floor"
 
----@type table<IsoZombie, table?>
-local squares = {}
-local timesReported = 0
+---What the game does with a zombie besides its action states
+---@class Body
+---@field isInWorld boolean
+---@field isSeen boolean the game has a pose only for a zombie that the player sees
+---@field ragdollFrames integer? how long the ragdoll has moved
+---@field ragdollsWithoutPose integer ragdolls of a zombie that had no pose when it began to fall over. In the game, those can fly
+---@field hadPose boolean
+
+---@type table<IsoZombie, Body>
+local bodies = {}
+---@type IsoZombie[]
+local zombies = {}
+function getCell() return { getZombieList = function() return javaList(zombies) end } end
+
+local timesReported, timesStoodUp, timesPoseForgotten = 0, 0, 0
 local zombieFunctions = __classmetatables[IsoZombie.class].__index
-local originalReportEvent = zombieFunctions.reportEvent
-function zombieFunctions.getCurrentSquare(zombie) return squares[zombie] end
+local originalReportEvent, originalSetDefaultState = zombieFunctions.reportEvent, zombieFunctions.setDefaultState
+function zombieFunctions.getCurrentSquare(zombie) return bodies[zombie].isInWorld and {} or nil end
+function zombieFunctions.canUseCurrentPoseForCorpse(zombie) return bodies[zombie].isSeen end
+function zombieFunctions.isRagdoll(zombie) return bodies[zombie].ragdollFrames ~= nil end
+function zombieFunctions.setSceneCulled() end
+function zombieFunctions.releaseAnimationPlayer() timesPoseForgotten = timesPoseForgotten + 1 end
 function zombieFunctions.reportEvent(zombie, event)
     timesReported = timesReported + 1
     originalReportEvent(zombie, event)
 end
+function zombieFunctions.setDefaultState(zombie)
+    timesStoodUp = timesStoodUp + 1
+    originalSetDefaultState(zombie)
+end
 
----@type IsoZombie[]
-local zombies = {}
+local function countAgain() timesReported, timesStoodUp, timesPoseForgotten = 0, 0, 0 end
+
+---@param name string
+local function checkThatNothingIsDone(name)
+    check(name, timesReported + timesStoodUp + timesPoseForgotten == 0, timesReported .. ", " .. timesStoodUp .. ", " .. timesPoseForgotten)
+end
 
 ---The game says only after OnZombieCreate that a zombie plays dead, see ZombiePopulationManager.addZombieStanding().
 ---@param zombie IsoZombie
@@ -31,7 +57,7 @@ local function bringIntoWorld(zombie, isPlayingDead)
     startActionStates(zombie, "zombie")
     zombie:setOnFloor(false)
     zombie:setFakeDead(false)
-    squares[zombie] = {}
+    bodies[zombie] = { isInWorld = true, isSeen = false, ragdollsWithoutPose = 0, hadPose = false }
     fire("OnZombieCreate", zombie)
     zombie:setFakeDead(isPlayingDead)
     zombies[#zombies + 1] = zombie
@@ -42,11 +68,34 @@ end
 ---@return IsoZombie
 local function newZombie(isPlayingDead) return bringIntoWorld(IsoZombie.new(nil, SurvivorDesc.new(), 0), isPlayingDead) end
 
+---The ragdoll begins with the zombie's pose, moves for a second and lies still. Without a pose, the game takes it away again, see
+---AnimationPlayer.updateRagdoll().
+---@param zombie IsoZombie
+local function moveRagdoll(zombie)
+    local body, state = bodies[zombie], zombie:getActionStateName()
+    if state == "falldown-fakedead" then body.hadPose = body.isSeen end
+    if not body.isSeen or (state ~= IS_RAGDOLL and state ~= LIES_AND_WAITS) then
+        body.ragdollFrames = nil
+    elseif body.ragdollFrames then
+        body.ragdollFrames = body.ragdollFrames + 1
+    elseif state == IS_RAGDOLL then
+        body.ragdollFrames = 1
+        if not body.hadPose then body.ragdollsWithoutPose = body.ragdollsWithoutPose + 1 end
+    end
+    local hasRagdoll = body.ragdollFrames ~= nil
+    zombie:setVariable("isRagdoll", hasRagdoll)
+    zombie:setVariable("isSimulationActive", hasRagdoll and body.ragdollFrames < FRAMES_OF_A_RAGDOLL)
+    if hasRagdoll then zombie:setOnFloor(true) end
+end
+
 ---The game first moves the zombies that are there, and then it's the mods' turn.
 ---@param frames integer
 local function pass(frames)
     for _ = 1, frames do
-        for i = 1, #zombies do updateActionState(zombies[i]) end
+        for i = 1, #zombies do
+            updateActionState(zombies[i])
+            moveRagdoll(zombies[i])
+        end
         fire("OnTick")
     end
 end
@@ -60,18 +109,23 @@ end
 local first, second, standing = newZombie(true), newZombie(true), newZombie(false)
 fire("OnTick")
 pass(5)
-checkBug("a zombie that plays dead becomes a ragdoll", first:getActionStateName() == IS_RAGDOLL and second:getActionStateName() == IS_RAGDOLL,
-    describe(first))
+checkBug("a zombie that plays dead becomes a ragdoll",
+    first:getActionStateName() == IS_RAGDOLL and second:getActionStateName() == IS_RAGDOLL, describe(first))
 if IS_FIXED then
-    check("it lies on the floor and plays dead", describe(first) == LIES_AND_WAITS .. ", plays dead, on the floor", describe(first))
-    check("so does the next one", describe(second) == describe(first), describe(second))
+    check("it lies on the floor and plays dead", describe(first) == LIES_AS_IT_SHOULD, describe(first))
+    check("so does the next one", describe(second) == LIES_AS_IT_SHOULD, describe(second))
+    check("the game makes the picture of both with its own lying pose", timesPoseForgotten == 2, timesPoseForgotten)
 end
 SAME("a zombie that stands", describe(standing))
-timesReported = 0
+countAgain()
 local before = describe(first)
+bodies[first].isSeen, bodies[second].isSeen = true, false
 pass(FRAMES_IN_TEN_SECONDS)
-check("it stays like that for ten seconds", describe(first) == before, describe(first))
-check("the fix does nothing more", timesReported == 0, timesReported)
+if IS_FIXED then check("it stays like that for ten seconds, also when the player sees it", describe(first) == before, describe(first)) end
+checkBug("the ragdoll begins without a pose when the player sees it", bodies[first].ragdollsWithoutPose == 1,
+    bodies[first].ragdollsWithoutPose)
+checkBug("a zombie that the player doesn't see never gets out of its fall", second:getActionStateName() == IS_RAGDOLL, describe(second))
+checkThatNothingIsDone("the fix does nothing more")
 
 -- The game moves a zombie that nobody sees only now and then.
 zombies = {}
@@ -82,29 +136,96 @@ check("a zombie that the game doesn't move yet still stands", distant:getActionS
 zombies = { distant }
 pass(5)
 checkBug("a zombie that moves ten seconds later becomes a ragdoll", distant:getActionStateName() == IS_RAGDOLL, describe(distant))
-if IS_FIXED then check("it lies on the floor, too", describe(distant) == LIES_AND_WAITS .. ", plays dead, on the floor", describe(distant)) end
+if IS_FIXED then check("it lies on the floor, too", describe(distant) == LIES_AS_IT_SHOULD, describe(distant)) end
 
--- A zombie falls from a roof while the player looks on.
+---The zombie falls for half a second, and then the game does what it does when a zombie lands, see IsoZombie.handleLandingImpact().
+---@param playsDead boolean
+---@param isSeen boolean
+---@return IsoZombie
+local function letFall(playsDead, isSeen)
+    zombies = {}
+    local zombie = newZombie(false)
+    bodies[zombie].isSeen = isSeen
+    pass(5)
+    zombie:setZ(2)
+    zombie:setbFalling(true)
+    pass(30)
+    check("a zombie falls through the air", zombie:getActionStateName() == "falling", describe(zombie))
+    countAgain()
+    zombie:setZ(0)
+    zombie:setbFalling(false)
+    zombie:setFakeDead(playsDead)
+    zombie:setFallOnFront(playsDead)
+    return zombie
+end
+
+local seen = letFall(true, true)
+pass(FRAMES_OF_A_RAGDOLL / 2)
+check("a zombie that falls in front of the player is a ragdoll", describe(seen) == MOVES_AS_A_RAGDOLL, describe(seen))
+pass(FRAMES_OF_A_RAGDOLL)
+check("it comes to rest by itself", describe(seen) == LIES_AS_IT_SHOULD, describe(seen))
+check("its ragdoll had a pose to begin with", bodies[seen].ragdollsWithoutPose == 0, bodies[seen].ragdollsWithoutPose)
+bodies[seen].isSeen = false
+pass(FRAMES_IN_TEN_SECONDS)
+check("it still lies there when the player has looked away", describe(seen) == LIES_AS_IT_SHOULD, describe(seen))
+checkThatNothingIsDone("the fix leaves such a fall alone")
+
+local unseen = letFall(true, false)
+pass(FRAMES_IN_TEN_SECONDS)
+checkBug("a zombie that falls behind the player never gets out of its fall", unseen:getActionStateName() == IS_RAGDOLL, describe(unseen))
+if IS_FIXED then
+    check("a zombie that falls behind the player lies on the floor and plays dead", describe(unseen) == LIES_AS_IT_SHOULD, describe(unseen))
+    check("it lies on its front, as the game wants it", unseen:isFallOnFront())
+    check("the game makes its picture with its own lying pose", timesPoseForgotten == 1, timesPoseForgotten)
+end
+bodies[unseen].isSeen = true
+pass(FRAMES_IN_TEN_SECONDS)
+checkBug("its ragdoll begins without a pose when the player turns around", bodies[unseen].ragdollsWithoutPose == 1,
+    bodies[unseen].ragdollsWithoutPose)
+if IS_FIXED then check("it still lies there when the player turns around", describe(unseen) == LIES_AS_IT_SHOULD, describe(unseen)) end
+
+local turnedAway = letFall(true, true)
+pass(FRAMES_OF_A_RAGDOLL / 2)
+check("nothing is wrong while the player looks", describe(turnedAway) == MOVES_AS_A_RAGDOLL, describe(turnedAway))
+bodies[turnedAway].isSeen = false
+pass(FRAMES_IN_TEN_SECONDS)
+checkBug("a zombie loses its ragdoll when the player turns away, and never gets out of its fall",
+    turnedAway:getActionStateName() == IS_RAGDOLL, describe(turnedAway))
+if IS_FIXED then
+    check("it lies on the floor and plays dead then", describe(turnedAway) == LIES_AS_IT_SHOULD, describe(turnedAway))
+    check("the fix has laid it down once", timesStoodUp == 1 and timesPoseForgotten == 1, timesStoodUp .. ", " .. timesPoseForgotten)
+end
+
+local unhurt = letFall(false, true)
+pass(5)
+SAME("a zombie that stands up again after a fall", describe(unhurt))
+checkThatNothingIsDone("the fix leaves that one alone")
+
+-- The fix looks at 50 zombies in each frame. The last one of 170 has to have its turn, too.
 zombies = {}
-local falling = newZombie(false)
+for _ = 1, 170 do newZombie(false) end
 pass(5)
-timesReported = 0
-falling:setFakeDead(true)
-pass(5)
-check("a zombie that falls from a roof is still a ragdoll", falling:getActionStateName() == IS_RAGDOLL and timesReported == 0, describe(falling))
+local last = zombies[170]
+countAgain()
+last:setFakeDead(true)
+pass(FRAMES_IN_TEN_SECONDS)
+checkBug("one of many zombies never gets out of its fall", last:getActionStateName() == IS_RAGDOLL, describe(last))
+if IS_FIXED then check("one of many zombies lies on the floor and plays dead", describe(last) == LIES_AS_IT_SHOULD, describe(last)) end
+if IS_FIXED then check("the fix has done something only for that one", timesPoseForgotten == 1, timesPoseForgotten) end
 
 -- A zombie leaves the world before the game has moved it, and the game uses the same object for one that stands.
 zombies = {}
 local used = newZombie(true)
 fire("OnTick")
-squares[used] = nil
+bodies[used].isInWorld = false
 fire("OnTick")
 zombies = {}
+fire("OnTick")
 bringIntoWorld(used, false)
-timesReported = 0
+countAgain()
 fire("OnTick")
 pass(5)
 SAME("a zombie that the game uses again", describe(used))
-check("the fix leaves it alone", timesReported == 0, timesReported)
+checkThatNothingIsDone("the fix leaves it alone")
 
 check("no errors", #errors == 0, errors[1])

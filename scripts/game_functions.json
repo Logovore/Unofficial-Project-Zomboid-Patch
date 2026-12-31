@@ -568,10 +568,24 @@
             },
             "zombie.characters.IsoGameCharacter": {
                 "canRagdoll": "9248779e3779",
-                "reportEvent": "c71a9f35da03"
+                "reportEvent": "c71a9f35da03",
+                "canUseCurrentPoseForCorpse": "5641a026a0b7",
+                "setDefaultState": "04d65fd006d3",
+                "releaseAnimationPlayer": "951403ac0b3a"
             },
             "zombie.core.physics.RagdollController": {
                 "getBoneTransformVelocitiesFromAnimation": "e381de858f97"
+            },
+            "zombie.characters.IsoZombie": {
+                "handleLandingImpact": "c20fb6f3cdab",
+                "render": "8e3b48243477"
+            },
+            "zombie.iso.IsoWorld": {
+                "sceneCullZombies": "8d1c7e852910"
+            },
+            "zombie.core.skinnedmodel.animation.AnimationPlayer": {
+                "updateRagdoll": "7c561808e4c3",
+                "updateRagdollInternal": "ee48ecd60ea5"
             }
         }
     }

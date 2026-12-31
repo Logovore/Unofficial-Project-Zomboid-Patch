@@ -105,7 +105,7 @@
     "Sandbox_UnofficialProjectZomboidPatch_ZombiesPlayingDead": "World: zombies that play dead",
     "Sandbox_UnofficialProjectZomboidPatch_ZombiesPlayingDead_tooltip": "A zombie that plays dead wears its clothes. Without this fix, it can lie there naked, or in the clothes of another zombie.",
     "Sandbox_UnofficialProjectZomboidPatch_FlyingZombies": "World: flying zombies",
-    "Sandbox_UnofficialProjectZomboidPatch_FlyingZombies_tooltip": "In single player, a zombie that plays dead lies still after you load a save, and it attacks when you come close. Without this fix, it can fly through the air, and it usually doesn't attack.",
+    "Sandbox_UnofficialProjectZomboidPatch_FlyingZombies_tooltip": "In single player, a zombie that plays dead after a fall lies still, and it can attack when you come close. Without this fix, it can fly through the air when it comes into view, and it usually doesn't attack.",
     "Sandbox_UnofficialProjectZomboidPatch_WetGroundInFrost": "World: wet ground in frost",
     "Sandbox_UnofficialProjectZomboidPatch_WetGroundInFrost_tooltip": "The ground stays as it is while it freezes. Without this fix, frost makes it wet without any rain, and characters are slower on grass.",
     "Sandbox_UnofficialProjectZomboidPatch_HelicopterVisits": "World: helicopter",

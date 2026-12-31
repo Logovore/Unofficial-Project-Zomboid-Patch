@@ -38,6 +38,7 @@ local getSquares = getCell
 function getCell()
     local cell = getSquares()
     function cell:getAnimals() return javaList({}) end
+    function cell:getZombieList() return javaList({}) end
     function cell:getProcessIsoObjects() return javaList({ generator }) end
     return cell
 end

@@ -1,17 +1,6 @@
-0.3.8: fixes 6 more bugs of the game, and improves the fix for zombies' clothes. Each new fix has its own switch in the sandbox settings.
-
-Loot:
-- Hat boxes and some cigar boxes are always empty
-
-Multiplayer:
-- You can get stuck when you take a corpse out of a vehicle or container
-- The invitation to a faction doesn't say which faction it is
-
-Vehicles:
-- "Grab Corpse From" and "Drop Corpse Into" do nothing at a vehicle that is closed
+0.3.9: improves the fix for zombies that play dead.
 
 World:
-- Zombies that play dead can be naked
-- Zombies that play dead can fly through the air after you load a save
+- Zombies that play dead can fly through the air, and most of them never attack
 
-When you load a save, every zombie near you gets its own clothes back now. Before, some of them got the clothes of a zombie next to them.
+Until now, the fix only worked for zombies that come back when you load a save or return to a place. Now it also works when a zombie falls from a roof near you and plays dead. The zombie comes to rest where it has fallen, and it can attack when you come close.
