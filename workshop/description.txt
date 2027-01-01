@@ -137,6 +137,7 @@
 [h3]World[/h3]
 [list]
 [*]A crash breaks water containers and drying racks
+[*]A crate that you move very often leaves a hole in the map
 [*]Some clothes turn dark when you load a save, such as the veteran's T-shirt
 [*]Zombies near you change their clothes when you load a save
 [*]Zombies that play dead can be naked

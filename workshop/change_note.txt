@@ -1,4 +1,4 @@
-0.4.2: repairs ten more bugs, and improves the fix for zombies that play dead.
+0.4.2: repairs eleven more bugs, and improves the fix for zombies that play dead.
 
 Animals:
 - A trailer with animals can vanish together with the car and everyone in it
@@ -44,6 +44,10 @@ Windows and menus:
 Your character now puts on the clothes and leaves the purse out.
 
 World:
+- A crate that you move very often leaves a hole in the map
+
+When you had picked up the same crate or shelf and put it down again about 255 times, the game couldn't load it any more. Then a piece of land of 8 by 8 tiles was missing, with everything on it. Now you can move furniture as often as you like.
+
 - Some clothes turn dark when you load a save, such as the veteran's T-shirt
 
 The game painted 34 kinds of clothes with the color of their icon. On a server, they were dark from the start. Now they have their own colors again, also in the saves that you already have. Boilersuits and two kinds of T-shirts lost the color that you had picked, and now they keep it.

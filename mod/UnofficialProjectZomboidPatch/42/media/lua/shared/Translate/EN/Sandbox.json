@@ -66,6 +66,8 @@
     "Sandbox_UnofficialProjectZomboidPatch_HeavyItems_tooltip": "A heavy thing on the ground, such as a piece of ore, stays in your hands when you take it. Without this fix, it is back on the ground after a few steps, and on a server, you can't take it at all with a double-click.",
     "Sandbox_UnofficialProjectZomboidPatch_JobsWhileCarrying": "Items: jobs while you carry something",
     "Sandbox_UnofficialProjectZomboidPatch_JobsWhileCarrying_tooltip": "When you carry something in both hands, such as a generator, and choose a job, your character puts it down and does the job. Without this fix, it often only puts it down.",
+    "Sandbox_UnofficialProjectZomboidPatch_MovedFurniture": "Items: furniture that you move often",
+    "Sandbox_UnofficialProjectZomboidPatch_MovedFurniture_tooltip": "You can pick up a crate or a shelf and put it down again as often as you like. Without this fix, the game can't load the thing any more after about 255 times, and a piece of land around it is missing, with everything on it.",
     "Sandbox_UnofficialProjectZomboidPatch_SwitchOutfit": "Items: Switch Outfit",
     "Sandbox_UnofficialProjectZomboidPatch_SwitchOutfit_tooltip": "\"Switch Outfit\" at a mannequin works when you have a wound or a bandage, too. Without this fix, it can stop halfway, or the wound ends up on the mannequin.",
     "Sandbox_UnofficialProjectZomboidPatch_WearingBags": "Items: clothes with a purse among them",

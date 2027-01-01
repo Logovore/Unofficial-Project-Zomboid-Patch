@@ -264,6 +264,14 @@ option UnofficialProjectZomboidPatch.JobsWhileCarrying
     translation = UnofficialProjectZomboidPatch_JobsWhileCarrying,
 }
 
+option UnofficialProjectZomboidPatch.MovedFurniture
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_MovedFurniture,
+}
+
 option UnofficialProjectZomboidPatch.SwitchOutfit
 {
     type = boolean,
