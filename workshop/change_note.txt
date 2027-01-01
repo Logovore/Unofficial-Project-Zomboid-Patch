@@ -1,4 +1,4 @@
-0.4.2: repairs eleven more bugs, and improves the fix for zombies that play dead.
+0.4.3: repairs fifteen more bugs, and improves the fix for zombies that play dead.
 
 Animals:
 - A trailer with animals can vanish together with the car and everyone in it
@@ -38,6 +38,18 @@ On a server, the game forgot the rest of your queue after the first action. "Pla
 
 After you had killed some zombies, about as many new ones stayed invisible. They stood still until another player came closer, and then they were suddenly there, also in areas that you had cleared. Now you see every zombie that is there.
 
+- Servers forget the presets of your radio
+
+When you had changed the presets of a walkie-talkie on your belt, the old ones were back after you had joined the server again. Now the server remembers your changes. When you delete a preset of a radio in a car or on a table, it is now gone for the other players, too.
+
+- A room stays dark after you take a sheet off a glass door
+
+This happened on a server when the sheet was closed. Now it gets light at once.
+
+- An animal that has rotted away stays on your screen
+
+On a server, you still saw the corpse, but you couldn't do anything with it. Now it goes from your screen, too.
+
 Windows and menus:
 - "Wear" causes an error when a purse is among the selected clothes
 
@@ -55,3 +67,7 @@ The game painted 34 kinds of clothes with the color of their icon. On a server, 
 - Zombies that play dead can fly through the air, and most of them never attack
 
 Until now, the fix only worked for zombies that come back when you load a save or return to a place. Now it also works when a zombie falls from a roof near you and plays dead. The zombie comes to rest where it has fallen, and it can attack when you come close.
+
+- Some zombies lie there forever after a shot, and others fall through the floor
+
+This happened in single player. Such a zombie didn't get up, and when it was dead, you couldn't take anything from it. Others hung in the air, and some corpses lay in the room below. It was the same after an explosion or a hit with a car. Now the zombie gets up again, or it becomes a corpse on the floor where it was.

@@ -12,6 +12,12 @@ function ISEquipWeaponAction:complete()
     self.character.hand = self.item
     return true
 end
+-- Another mod can change the same function first, and look at the square. The game's own function doesn't.
+local gamesIsFertilizeValid, seenSquare = ISFarmingMenu.isFertilizeValid, nil
+function ISFarmingMenu:isFertilizeValid(square)
+    seenSquare = square
+    return gamesIsFertilizeValid(self)
+end
 loadFix()
 
 local plants = {}
@@ -112,8 +118,11 @@ end
 
 ---@return boolean
 local function offersFertilizing(character)
-    ISFarmingMenu.cursor = { character = character, sq = newPlant().x }
-    return ISFarmingMenu:isFertilizeValid()
+    local square = newPlant().x
+    ISFarmingMenu.cursor = { character = character, sq = square }
+    local isOffered = ISFarmingMenu:isFertilizeValid(square)
+    if seenSquare ~= square then error("the other mod's function didn't get the square") end
+    return isOffered
 end
 
 for _, side in ipairs({ "single-player", "client" }) do

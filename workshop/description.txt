@@ -108,6 +108,9 @@
 [*]Zombies on a server can be invisible until they appear out of nowhere
 [*]You can get stuck when you take a corpse out of a vehicle or container
 [*]The invitation to a faction doesn't say which faction it is
+[*]Servers forget the presets of your radio
+[*]A room stays dark after you take a sheet off a glass door
+[*]An animal that has rotted away stays on your screen
 [/list]
 
 [h3]Performance[/h3]
@@ -142,6 +145,7 @@
 [*]Zombies near you change their clothes when you load a save
 [*]Zombies that play dead can be naked
 [*]Zombies that play dead can fly through the air, and most of them never attack
+[*]Some zombies lie there forever after a shot, and others fall through the floor
 [*]Frost makes the ground wet without rain
 [*]The helicopter can come several times on its day (this fix is off by default)
 [*]A generator that is running when the power goes out needs next to no fuel (this fix is off by default)

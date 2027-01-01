@@ -57,6 +57,10 @@ function getGameTime()
 end
 function isHelicopterActive() return true end
 
+-- The game's default. Without a player, no land is loaded here where the mod could look for corpses.
+SandboxVars.HoursForCorpseRemoval = 216
+function getNumActivePlayers() return 0 end
+
 -- The game's own puddles need a screen.
 local wetness = 0
 IsoPuddles = { FLOAT_WETGROUND = 1 }
@@ -81,6 +85,8 @@ if not isServer() then
     -- This file opens the game's windows for a new player.
     require("ISUI/PlayerData/ISPlayerData")
     loadCharacterCreation()
+    require("ISUI/ISPanelJoypad")
+    require("RadioCom/RadioWindowModules/RWMChannel")
     removeHandlers("OnCreatePlayer")
 end
 

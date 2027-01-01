@@ -472,6 +472,30 @@ option UnofficialProjectZomboidPatch.FactionInvitation
     translation = UnofficialProjectZomboidPatch_FactionInvitation,
 }
 
+option UnofficialProjectZomboidPatch.RadioPresets
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_RadioPresets,
+}
+
+option UnofficialProjectZomboidPatch.SheetsOnDoors
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_SheetsOnDoors,
+}
+
+option UnofficialProjectZomboidPatch.RottedAnimals
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_RottedAnimals,
+}
+
 option UnofficialProjectZomboidPatch.ClothingColors
 {
     type = boolean,
@@ -502,6 +526,14 @@ option UnofficialProjectZomboidPatch.FlyingZombies
     default = true,
     page = UnofficialProjectZomboidPatch,
     translation = UnofficialProjectZomboidPatch_FlyingZombies,
+}
+
+option UnofficialProjectZomboidPatch.RestlessRagdolls
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_RestlessRagdolls,
 }
 
 option UnofficialProjectZomboidPatch.WetGroundInFrost

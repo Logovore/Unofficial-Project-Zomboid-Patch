@@ -24,10 +24,13 @@ end
 local originalIsFertilizeValid = ISFarmingMenu.isFertilizeValid
 
 ---The game asks this in every frame while the cursor for fertilizing is there.
+---@param square IsoGridSquare
 ---@return boolean
-function ISFarmingMenu:isFertilizeValid()
+function ISFarmingMenu:isFertilizeValid(square)
     local cursor = ISFarmingMenu.cursor
-    if not cursor or not originalIsFertilizeValid(self) then return false end
+    -- The game's own function doesn't look at the square, but the one of another mod can.
+    ---@diagnostic disable-next-line: redundant-parameter
+    if not cursor or not originalIsFertilizeValid(self, square) then return false end
 
     return not Switches.isOn("Fertilizer") or cursor.character:getInventory():containsEvalRecurse(isFertilizer)
 end
