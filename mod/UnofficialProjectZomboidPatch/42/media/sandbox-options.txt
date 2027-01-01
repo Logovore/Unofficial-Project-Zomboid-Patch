@@ -40,6 +40,14 @@ option UnofficialProjectZomboidPatch.DeadPlantSeeds
     translation = UnofficialProjectZomboidPatch_DeadPlantSeeds,
 }
 
+option UnofficialProjectZomboidPatch.Fertilizer
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_Fertilizer,
+}
+
 option UnofficialProjectZomboidPatch.FarmDrawing
 {
     type = boolean,
@@ -184,6 +192,14 @@ option UnofficialProjectZomboidPatch.FoodModels
     translation = UnofficialProjectZomboidPatch_FoodModels,
 }
 
+option UnofficialProjectZomboidPatch.FoodFromContainers
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_FoodFromContainers,
+}
+
 option UnofficialProjectZomboidPatch.LootNames
 {
     type = boolean,
@@ -198,6 +214,14 @@ option UnofficialProjectZomboidPatch.TailorShops
     default = true,
     page = UnofficialProjectZomboidPatch,
     translation = UnofficialProjectZomboidPatch_TailorShops,
+}
+
+option UnofficialProjectZomboidPatch.LootListNames
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_LootListNames,
 }
 
 option UnofficialProjectZomboidPatch.EmptyBoxes
@@ -224,12 +248,36 @@ option UnofficialProjectZomboidPatch.BrokenWaterContainers
     translation = UnofficialProjectZomboidPatch_BrokenWaterContainers,
 }
 
+option UnofficialProjectZomboidPatch.HeavyItems
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_HeavyItems,
+}
+
+option UnofficialProjectZomboidPatch.JobsWhileCarrying
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_JobsWhileCarrying,
+}
+
 option UnofficialProjectZomboidPatch.SwitchOutfit
 {
     type = boolean,
     default = true,
     page = UnofficialProjectZomboidPatch,
     translation = UnofficialProjectZomboidPatch_SwitchOutfit,
+}
+
+option UnofficialProjectZomboidPatch.WearingBags
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_WearingBags,
 }
 
 option UnofficialProjectZomboidPatch.IronIngots

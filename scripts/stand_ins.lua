@@ -113,7 +113,7 @@ end
 -- ---------------------------------------------------------------- timed actions. This follows IsoGameCharacter.update, BaseAction and LuaTimedActionNew.
 LuaTimedActionNew = {}
 function LuaTimedActionNew.new(luaAction, character)
-    local action = { maxTime = luaAction.maxTime, currentTime = -2, delta = 0 }
+    local action = { maxTime = luaAction.maxTime, currentTime = -2, delta = 0, isLooped = luaAction.loopedAction }
     ---As in the game, an error in one of the functions doesn't end the action.
     local function call(name)
         if not luaAction[name] then return nil end
@@ -127,6 +127,7 @@ function LuaTimedActionNew.new(luaAction, character)
     function action:forceComplete() self.isCompleteForced = true end
     function action:getJobDelta() return self.delta end
     function action:setJobDelta(delta) self.delta, self.currentTime = delta, self.maxTime * delta end
+    function action:resetJobDelta() self.delta, self.currentTime = 0, 0 end
     function action:hasStalled() return false end
     function action:isFinished() return not self.waitsForServer and self.currentTime >= self.maxTime and self.maxTime ~= -1 end
     function action:isOver() return self:isFinished() or self.isCompleteForced end
@@ -145,21 +146,28 @@ function LuaTimedActionNew.new(luaAction, character)
         -- The server's word: "done" or "rejected".
         if self.answer == "done" then self.isCompleteForced = true elseif self.answer == "rejected" then self.isStopForced = true end
     end
+    ---The game accepts only true or false here, and takes anything else for false.
+    function action:isValid() return call("isValid") == true end
+    function action:startUnlessWaiting()
+        if call("waitToStart") == false then self:start() end
+    end
     ---One frame of the character's update.
     function action:run()
-        -- The game accepts only true or false here, and takes anything else for false.
-        local isValid = call("isValid") == true
+        local isValid = self:isValid()
         if isValid and not self.started then
-            if call("waitToStart") == false then self:start() end
+            self:startUnlessWaiting()
         elseif isValid and not self:isOver() and not self.isStopForced then
             self:update()
         end
         if isValid and not self:isOver() and not self.isStopForced then return end
 
-        local isOver = self:isOver()
-        if isOver then
+        if self:isOver() then
             call("perform")
             if not isClient() then call("complete") end
+            -- An action that moves several things one after the other has a new time now, and goes on.
+            local goesOn = self.isLooped or not self:isOver()
+            self.isCompleteForced = false
+            if goesOn then return end
         elseif self.started then
             self.isStopped = true
             call("stop")
@@ -167,16 +175,22 @@ function LuaTimedActionNew.new(luaAction, character)
         character:removeAction(self)
     end
     for _, name in pairs({ "setActionAnim", "setAnimVariable", "setOverrideHandModelsObject", "setPathfinding", "setAllowedWhileDraggingCorpses",
-            "setTime", "setCurrentTime", "setOverrideAnimation" }) do
+            "setCurrentTime", "setOverrideAnimation", "stopTimedActionAnim", "setWaitForFinished" }) do
         action[name] = function() end
     end
+    function action:setLoopedAction(isLooped) self.isLooped = isLooped end
+    function action:setTime(time) self.maxTime = time end
     return action
 end
 
 ---@class Character a stand-in for the player, with what timed actions ask for
 function newCharacter()
     local character = { javaType = "IsoPlayer", actions = {}, says = {} }
-    function character:StartAction(action) self.actions = { action } end
+    ---An action can already start here, while the one before it is in perform(). In single player, that is before its complete().
+    function character:StartAction(action)
+        self.actions = { action }
+        if action:isValid() then action:startUnlessWaiting() end
+    end
     function character:removeAction(action) if self.actions[1] == action then self.actions = {} end end
     function character:getCharacterActions() return { contains = function(_, action) return self.actions[1] == action end } end
     function character:getMoodles() return { getMoodleLevel = function() return 0 end } end
@@ -209,6 +223,9 @@ HaloTextHelper = { addBadText = function(character, text) character.says[#charac
 answerDelay = 3
 ---A check puts a function here that brings the results into the player's game.
 function receiveResults() end
+---A check puts a function here if things can be gone. The server looks for a thing by its number, and without it, the job has none.
+---@param value any what an action has in one of its fields
+function isKnownToServer(value) return value ~= nil end
 ---@type { job: table, action: table, framesLeft: integer, answer: string? }[]
 local serverJobs = {}
 
@@ -216,7 +233,7 @@ local serverJobs = {}
 function sendToServer(luaAction)
     local job = {}
     for key, value in pairs(luaAction) do
-        if type(value) ~= "function" then job[key] = value end
+        if type(value) ~= "function" and isKnownToServer(value) then job[key] = value end
     end
     serverJobs[#serverJobs + 1] = { job = setmetatable(job, getmetatable(luaAction)), action = luaAction.action, framesLeft = math.max(luaAction.maxTime, 1) }
 end
@@ -234,7 +251,11 @@ local function runServer()
         local job = serverJobs[i]
         job.framesLeft = job.framesLeft - 1
         if job.framesLeft == 0 and not job.action.isStopped then
-            local isDone = onServer(function() return job.job:complete() end)
+            -- The server's word after an error is the same as after false.
+            local isDone = onServer(function()
+                local hasRun, result = pcall(job.job.complete, job.job)
+                return hasRun and result
+            end)
             job.answer = isDone and "done" or "rejected"
             receiveResults()
         end

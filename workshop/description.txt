@@ -46,6 +46,8 @@
 [*]You get stuck after you fend off a bite with a knife or screwdriver
 [*]A push doesn't stagger a zombie that gets up after sitting or eating
 [*]"Switch Outfit" at a mannequin goes wrong when you have a wound or a bandage
+[*]A heavy thing that you take from the ground doesn't stay in your hands
+[*]You choose a job while you carry a generator, and your character only puts the generator down
 [*]Nothing shows that your character can't sprint
 [*]Smoking hardly helps smokers against unhappiness
 [*]The headache animation for spears never plays
@@ -68,6 +70,7 @@
 [*]A seed packet takes 25 pumpkin or sunflower seeds, and gives back 5
 [*]The sandbox setting "Farming Abundance" does nothing
 [*]Dead plants claim to have seeds
+[*]Fertilizing goes wrong when a bag is empty, or when you only have compost
 [/list]
 
 [h3]Food[/h3]
@@ -75,6 +78,7 @@
 [*]Fridges ignore "Electricity Shutoff: Disabled"
 [*]The can, pot or bowl of an ingredient vanishes in nine recipes
 [*]"Open and Eat" rounds a half or a quarter down to nothing
+[*]Your character forgets the rest of the queue after a meal out of a fridge
 [*]Only the last portion of coffee or tea in a drink helps against tiredness
 [*]A can of old food gives an empty can with each dish
 [*]The last bit of a spice can last forever
@@ -92,6 +96,7 @@
 [list]
 [*]15 misspelled items never turn up where they should
 [*]The tailor's shops in Muldraugh and Rosewood have the loot of any room
+[*]Boxes in a leather workshop and showcases in a classroom are empty
 [*]Hat boxes and some cigar boxes are always empty
 [/list]
 
@@ -121,6 +126,7 @@
 [h3]Windows and menus[/h3]
 [list]
 [*]A right-click opens no menu when a stack has food and something else in it
+[*]"Wear" causes an error when a purse is among the selected clothes
 [*]Mods can lose their settings when you save the game's options
 [*]Belt tooltips vanish after a drive or Esc
 [*]The masks of doctors and engineers count as hats

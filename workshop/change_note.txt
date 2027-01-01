@@ -1,9 +1,33 @@
-0.4.1: repairs four more bugs, and improves the fix for zombies that play dead.
+0.4.2: repairs ten more bugs, and improves the fix for zombies that play dead.
 
 Animals:
 - A trailer with animals can vanish together with the car and everyone in it
 
 This can happen on a server, also when a friend hosts the game. An animal was in the trailer and next to it at the same time, and the trailer pushed itself off the map. Now the trailer stays where it is.
+
+Characters and combat:
+- A heavy thing that you take from the ground doesn't stay in your hands
+
+A piece of ore or a large stone was back on the ground after a few steps. On a server, you couldn't take it at all. Now you carry it until you put it down.
+
+- You choose a job while you carry a generator, and your character only puts the generator down
+
+This happened with jobs that take a thing in each hand, such as putting a laser on a pistol or cleaning up blood. Now your character puts the generator down and does the job.
+
+Farming:
+- Fertilizing goes wrong when a bag is empty, or when you only have compost
+
+When a bag was empty, your character forgot the rest of the queue. Now the next bag comes, or the next job. With only compost, the cursor for fertilizing used up the tool in your hand. Now it works only when you have fertilizer.
+
+Food:
+- Your character forgets the rest of the queue after a meal out of a fridge
+
+This happened in single player when something out of a fridge or another container was eaten or used up. Now your character goes on, and the pot gets back into the fridge.
+
+Loot:
+- Boxes in a leather workshop and showcases in a classroom are empty
+
+This is about the leather workshop in Rosewood and the classroom about the Middle Ages in Louisville. Containers that you have already opened stay as they are.
 
 Multiplayer:
 - Servers drop queued actions
@@ -13,6 +37,11 @@ On a server, the game forgot the rest of your queue after the first action. "Pla
 - Zombies on a server can be invisible until they appear out of nowhere
 
 After you had killed some zombies, about as many new ones stayed invisible. They stood still until another player came closer, and then they were suddenly there, also in areas that you had cleared. Now you see every zombie that is there.
+
+Windows and menus:
+- "Wear" causes an error when a purse is among the selected clothes
+
+Your character now puts on the clothes and leaves the purse out.
 
 World:
 - Some clothes turn dark when you load a save, such as the veteran's T-shirt
