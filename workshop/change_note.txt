@@ -1,11 +1,24 @@
-0.4.0: repairs the queue on servers, and improves the fix for zombies that play dead.
+0.4.1: repairs four more bugs, and improves the fix for zombies that play dead.
+
+Animals:
+- A trailer with animals can vanish together with the car and everyone in it
+
+This can happen on a server, also when a friend hosts the game. An animal was in the trailer and next to it at the same time, and the trailer pushed itself off the map. Now the trailer stays where it is.
 
 Multiplayer:
 - Servers drop queued actions
 
-On a server, the game forgot the rest of your queue after the first action. "Place All" put down one can of six, and only the first of three trees was cut down. Now your character does everything that you have queued. That works for about 80 kinds of actions, such as farming, removing grass, taking parts off a car and treating wounds. It replaces the fix for queued farm jobs, and its switch is called "Servers: queued actions".
+On a server, the game forgot the rest of your queue after the first action. "Place All" put down one can of six, and only the first of three trees was cut down. Now your character does everything that you have queued. That works for about 80 kinds of actions, such as farming, removing grass, taking parts off a car and treating wounds. It also works when Neat Crafting puts your tools back. This replaces the fix for queued farm jobs, and its switch is called "Servers: queued actions".
+
+- Zombies on a server can be invisible until they appear out of nowhere
+
+After you had killed some zombies, about as many new ones stayed invisible. They stood still until another player came closer, and then they were suddenly there, also in areas that you had cleared. Now you see every zombie that is there.
 
 World:
+- Some clothes turn dark when you load a save, such as the veteran's T-shirt
+
+The game painted 34 kinds of clothes with the color of their icon. On a server, they were dark from the start. Now they have their own colors again, also in the saves that you already have. Boilersuits and two kinds of T-shirts lost the color that you had picked, and now they keep it.
+
 - Zombies that play dead can fly through the air, and most of them never attack
 
 Until now, the fix only worked for zombies that come back when you load a save or return to a place. Now it also works when a zombie falls from a roof near you and plays dead. The zombie comes to rest where it has fallen, and it can attack when you come close.

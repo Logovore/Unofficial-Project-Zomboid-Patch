@@ -273,6 +273,21 @@ answerDelay = 3
 local count = countDone(newSquares(fertilizing.prepare), fertilizing.newJob, fertilizing.isDone)
 check("fertilizing doesn't have this bug, and works as before", count == 3, count)
 
+-- An action that a mod derives from the game's
+ISOtherModsPillAction = ISTakePillAction:derive("ISOtherModsPillAction")
+local function countPillsOfOtherMod()
+    return countDone(newSquares(), function(square)
+        pills[square] = newItem(1)
+        return ISOtherModsPillAction:new(character, pills[square])
+    end, function(_, square) return pills[square].uses == 0 end)
+end
+count = countPillsOfOtherMod()
+checkBug("the queue drops the actions that a mod derives from the game's", count == 1, count)
+if IS_FIXED then check("the player does all three of them", count == 3 and #errors == 0, count .. " " .. tostring(errors[1])) end
+function ISOtherModsPillAction:perform() ISTakePillAction.perform(self) end
+count = countPillsOfOtherMod()
+check("the fix leaves them alone if the mod has written its own perform()", count == 1, count)
+
 -- An action of another mod: its perform() may need what is gone by then, so the fix leaves it alone.
 ISOtherModsAction = ISBaseTimedAction:derive("ISOtherModsAction")
 function ISOtherModsAction:isValid() return isThere(self.thing) end

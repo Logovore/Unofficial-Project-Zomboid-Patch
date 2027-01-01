@@ -22,8 +22,7 @@ local Switches = require("UnofficialProjectZomboidPatch/Switches")
 ---In milliseconds.
 local LONGEST_WAIT = 1000
 
----The game's actions that their own result makes invalid. Each of them has been tried on a server with this file. Actions of other mods
----aren't here, because their perform() may need things that are gone by then.
+---The game's actions that their own result makes invalid. Each of them has been tried on a server with this file.
 ---@type string[]
 local waitingActions = {
     -- plants, ground, windows and furniture
@@ -75,7 +74,22 @@ local performNeedsContainer = {
 ---@field isValid fun(self: ISBaseTimedAction): boolean
 ---@field item InventoryItem?
 ---@field invalidSince number? the time in milliseconds. While it is set, the action waits for the server's word.
----@field isPrepared boolean? whether waitForServer() has changed the action's functions already
+---@field waitingKind string? the action's name in waitingActions, as soon as waitForServer() has changed the action's functions
+
+---Mods derive actions of their own from the game's. Such an action can wait, too, if it has the game's perform(). One that a mod has
+---written may need things that are gone by then.
+---@param action UnofficialProjectZomboidPatch.QueuedAction
+---@return string? name in waitingActions
+local function findWaitingKind(action)
+    ---@type ISBaseTimedAction?
+    local class = action
+    while class and not canWait[class.Type] do
+        local parent = class.SuperType
+        ---@cast parent ISBaseTimedAction?
+        class = parent
+    end
+    return class and class.perform == action.perform and class.Type or nil
+end
 
 local function doNothing() end
 
@@ -83,7 +97,7 @@ local function doNothing() end
 ---@param originalIsValid fun(self: ISBaseTimedAction): boolean
 ---@return boolean
 local function askIsValid(action, originalIsValid)
-    if action.Type ~= "ISMoveablesAction" then return originalIsValid(action) end
+    if action.waitingKind ~= "ISMoveablesAction" then return originalIsValid(action) end
 
     -- ISMoveablesAction:isValid() calls stop() itself, and that would empty the queue.
     local originalStop = action.stop
@@ -97,9 +111,12 @@ end
 local function waitForServer(action)
     action.invalidSince = nil
     -- The game can begin the same action again.
-    if action.isPrepared then return end
+    if action.waitingKind then return end
 
-    action.isPrepared = true
+    local waitingKind = findWaitingKind(action)
+    if not waitingKind then return end
+
+    action.waitingKind = waitingKind
     local originalIsValid = action.isValid
     local originalUpdate = action.update
     local originalPerform = action.perform
@@ -124,7 +141,7 @@ local function waitForServer(action)
     ---The game calls this when the server has sent its word.
     ---@param self UnofficialProjectZomboidPatch.QueuedAction
     function action.perform(self)
-        local item = performNeedsContainer[self.Type] and self.item
+        local item = performNeedsContainer[waitingKind] and self.item
         if not item or item:getContainer() then
             originalPerform(self)
             return
@@ -141,7 +158,7 @@ local originalBegin = ISBaseTimedAction.begin
 
 function ISBaseTimedAction:begin()
     -- Only a joined player has to wait for a server.
-    if isClient() and canWait[self.Type] and Switches.isOn("QueuedActions") then waitForServer(self) end
+    if isClient() and Switches.isOn("QueuedActions") then waitForServer(self) end
 
     originalBegin(self)
 end

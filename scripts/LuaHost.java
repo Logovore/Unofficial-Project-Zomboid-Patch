@@ -4,9 +4,11 @@ import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.*;
+import java.util.concurrent.ExecutorService;
 import java.util.jar.*;
 import java.util.stream.Collectors;
 
@@ -198,8 +200,13 @@ public class LuaHost {
         call("zombie.characters.skills.PerkFactory", "init");
         call("zombie.scripting.ScriptManager", "Load");
         call("zombie.ZomboidFileSystem", "loadFileGuidTable");
+        // Without this, the game can't load a garment's look. It doesn't do that yet, see loadClothingItems().
+        Object assetManagers = staticField(type("zombie.GameWindow"), "assetManagers");
+        Object assetType = staticField(type("zombie.core.skinnedmodel.population.ClothingItem"), "ASSET_TYPE");
+        Object clothingLoader = staticField(type("zombie.core.skinnedmodel.population.ClothingItemAssetManager"), "instance");
+        clothingLoader.getClass().getMethod("create", assetType.getClass(), assetManagers.getClass()).invoke(clothingLoader, assetType, assetManagers);
         // What a character needs: a body, clothes and noises
-        for (String name : List.of("HairStyles", "BeardStyles", "VoiceStyles", "OutfitManager", "PopTemplateManager"))
+        for (String name : List.of("ClothingDecals", "HairStyles", "BeardStyles", "VoiceStyles", "OutfitManager", "PopTemplateManager"))
             call("zombie.core.skinnedmodel.population." + name, "init");
         setField(type("zombie.SoundManager"), null, "instance", type("zombie.DummySoundManager").getConstructor().newInstance());
         setField(type("zombie.audio.BaseSoundBank"), null, "instance", type("zombie.audio.DummySoundBank").getConstructor().newInstance());
@@ -244,6 +251,30 @@ public class LuaHost {
         Object states = character.getClass().getMethod("getActionContext").invoke(character);
         states.getClass().getMethod("update").invoke(states);
         return null;
+    }
+
+    /** Loads what the game's garments look like. The game does it in the background while it starts, and until then, a garment has no look at all. */
+    static Object loadClothingItems() throws Exception {
+        Object files = staticField(type("zombie.GameWindow"), "fileSystem");
+        Method hasWork = files.getClass().getMethod("hasWork"), update = files.getClass().getMethod("updateAsyncTransactions");
+        while ((Boolean) hasWork.invoke(files)) update.invoke(files);
+        // Its threads would keep Java running after the check.
+        Field threads = files.getClass().getDeclaredField("executor");
+        threads.setAccessible(true);
+        ((ExecutorService) threads.get(files)).shutdown();
+        return null;
+    }
+
+    /** Saves an item of the game and loads it again, as a save does, or a server that sends it to a player. */
+    static Object saveAndLoad(Object item) throws Exception {
+        Class<?> itemType = type("zombie.inventory.InventoryItem");
+        ByteBuffer bytes = ByteBuffer.allocate(1 << 16);
+        itemType.getMethod("saveWithSize", ByteBuffer.class, boolean.class).invoke(item, bytes, false);
+        bytes.flip();
+        // A save names the kind of item by its number in the world's dictionary. There is no world here, so the game gets a new item to fill.
+        Object copy = call("zombie.inventory.InventoryItemFactory", "CreateItem", itemType.getMethod("getFullType").invoke(item));
+        Method load = itemType.getMethod("loadItem", ByteBuffer.class, int.class, boolean.class, itemType);
+        return load.invoke(null, bytes, call("zombie.iso.IsoWorld", "getWorldVersion"), true, copy);
     }
 
     static Object writeFile(String path, String text) throws IOException {
@@ -336,6 +367,8 @@ public class LuaHost {
         define("takeGameErrors", a -> takeGameErrors());
         define("startActionStates", a -> startActionStates(a.get(0), (String) a.get(1)));
         define("updateActionState", a -> updateActionState(a.get(0)));
+        define("loadClothingItems", a -> loadClothingItems());
+        define("saveAndLoad", a -> saveAndLoad(a.get(0)));
         // The game's Java code looks for the player of this computer in a list of its own.
         define("setFirstPlayer", a -> { ((Object[]) staticField(type("zombie.characters.IsoPlayer"), "players"))[0] = a.get(0); return null; });
         define("readFile", a -> Files.readString(Paths.get((String) a.get(0))));

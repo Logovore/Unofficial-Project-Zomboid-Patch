@@ -88,6 +88,14 @@ option UnofficialProjectZomboidPatch.FallingAnimals
     translation = UnofficialProjectZomboidPatch_FallingAnimals,
 }
 
+option UnofficialProjectZomboidPatch.AnimalTrailers
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_AnimalTrailers,
+}
+
 option UnofficialProjectZomboidPatch.FullHutch
 {
     type = boolean,
@@ -376,6 +384,14 @@ option UnofficialProjectZomboidPatch.MissingLand
     translation = UnofficialProjectZomboidPatch_MissingLand,
 }
 
+option UnofficialProjectZomboidPatch.InvisibleZombies
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_InvisibleZombies,
+}
+
 option UnofficialProjectZomboidPatch.RadioAtLogin
 {
     type = boolean,
@@ -398,6 +414,14 @@ option UnofficialProjectZomboidPatch.FactionInvitation
     default = true,
     page = UnofficialProjectZomboidPatch,
     translation = UnofficialProjectZomboidPatch_FactionInvitation,
+}
+
+option UnofficialProjectZomboidPatch.ClothingColors
+{
+    type = boolean,
+    default = true,
+    page = UnofficialProjectZomboidPatch,
+    translation = UnofficialProjectZomboidPatch_ClothingColors,
 }
 
 option UnofficialProjectZomboidPatch.ZombieClothes

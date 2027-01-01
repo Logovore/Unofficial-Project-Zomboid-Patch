@@ -37,6 +37,7 @@
 [list]
 [*]The game stops when a baby animal grows up at the water's edge
 [*]The game fails when an animal lands hard after a fall
+[*]A trailer with animals can vanish together with the car and everyone in it
 [*]A chicken vanishes when you put it into a full hutch
 [/list]
 
@@ -99,6 +100,7 @@
 [*]Servers drop queued actions
 [*]A translation or an add-on in your main menu can get you kicked from servers
 [*]The map can stop loading on a server
+[*]Zombies on a server can be invisible until they appear out of nowhere
 [*]You can get stuck when you take a corpse out of a vehicle or container
 [*]The invitation to a faction doesn't say which faction it is
 [/list]
@@ -129,6 +131,7 @@
 [h3]World[/h3]
 [list]
 [*]A crash breaks water containers and drying racks
+[*]Some clothes turn dark when you load a save, such as the veteran's T-shirt
 [*]Zombies near you change their clothes when you load a save
 [*]Zombies that play dead can be naked
 [*]Zombies that play dead can fly through the air, and most of them never attack

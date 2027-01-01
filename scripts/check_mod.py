@@ -323,9 +323,8 @@ def run_check(game, scratch, fix, run):
     done = subprocess.run(command, cwd=(game / "media").resolve().parent, capture_output=True, text=True, encoding="utf-8", timeout=900)
     lines = done.stdout.splitlines()
     if done.returncode != 0:
-        # Java writes the first line when the computer has settings for it in the environment. The game writes the second one for each piece of
-        # clothing, because there is no screen that needs its model.
-        error = [line for line in done.stderr.splitlines() if not line.startswith(("Picked up ", "Failed to load ClothingItem: "))]
+        # Java writes this line when the computer has settings for it in the environment.
+        error = [line for line in done.stderr.splitlines() if not line.startswith("Picked up ")]
         lines.append("FAIL the check stops with an error   " + "\n".join(error[-12:]))
     return lines
 
