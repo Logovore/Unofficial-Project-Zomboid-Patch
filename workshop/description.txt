@@ -14,7 +14,7 @@
 [*]In single player, can only change settings when you start a new world
 [*][b]Add or remove anytime[/b]
 [*]Does [u]not[/u] add or change vanilla
-[*]Fixes that require Java simply do nothing if you don't have ZombieBuddy
+[*][b]No fixes currently require Java[/b] (if any ever do, and you don't want ZombieBuddy they simply won't work for you but everything else will)
 [*]No replaced game files
 [*]No known conflicts
 [/list]
